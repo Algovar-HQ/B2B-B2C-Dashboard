@@ -64,23 +64,40 @@ export interface PaginatedResponse<T> {
 
 export interface AuthTokens {
   access_token: string;
-  refresh_token?: string;
+  refresh_token: string;
   token_type: string;
-  expires_in: string | number;
+  expires_in: number;
 }
 
 export interface UserProfile {
   id: string;
-  email: string;
-  full_name: string | null;
+  email: string | null;
   phone: string | null;
+  email_verified_at: string | null;
+  phone_verified_at: string | null;
+  full_name: string;
   avatar_url: string | null;
-  status: string;
+  locale: string;
+  country_code: string | null;
+  phone_country_code: string | null;
+  timezone: string | null;
+  mfa_enabled: boolean;
+  marketing_opt_in: boolean;
+  referral_code: string | null;
+  is_active: boolean;
   roles: string[];
   permissions: string[];
-  mfa_enabled?: boolean;
-  email_verified_at?: string | null;
-  phone_verified_at?: string | null;
+  last_login_at: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface SessionSummary {
+  id: string;
+  ip_address: string | null;
+  user_agent: string | null;
+  last_used_at: string | null;
+  expires_at: string;
+  created_at: string;
+  is_current: boolean;
 }

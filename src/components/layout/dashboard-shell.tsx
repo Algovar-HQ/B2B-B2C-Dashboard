@@ -2,14 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
   Bell,
   ChevronRight,
   ChevronsUpDown,
+  LogOut,
   Menu,
   Search,
+  Settings,
   ShieldCheck,
   Store,
 } from "lucide-react";
@@ -18,9 +20,25 @@ import {
   sellerNavGroups,
   type NavGroup,
 } from "@/config/navigation";
+import {
+  hasAllPermissions,
+  hasAnyRole,
+  isPlatformAdmin,
+  isSellerUser,
+} from "@/lib/auth/permissions";
 import { cn } from "@/lib/utils";
+import { useLogout } from "@/features/auth/hooks/use-auth";
+import { useAuthContext } from "@/providers/auth-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -35,6 +53,14 @@ import { ThemeToggle } from "@/components/layout/theme-toggle";
 interface DashboardShellProps {
   portal: "admin" | "seller";
   children: React.ReactNode;
+}
+
+function getUserInitials(name: string | undefined): string {
+  if (!name) return "U";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "U";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
 function resolvePageLabel(pathname: string, navGroups: NavGroup[]): string {
@@ -55,11 +81,15 @@ function SidebarContent({
   portal,
   navGroups,
   pathname,
+  canSwitchPortal,
+  userRoleLabel,
   onNavigate,
 }: {
   portal: "admin" | "seller";
   navGroups: NavGroup[];
   pathname: string;
+  canSwitchPortal: boolean;
+  userRoleLabel: string;
   onNavigate?: () => void;
 }) {
   const isAdmin = portal === "admin";
@@ -67,7 +97,6 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      {/* Workspace Header Card matching clean SaaS sidebar pattern */}
       <div className="p-3">
         <div className="flex items-center justify-between gap-2 rounded-md border border-sidebar-border bg-card px-2.5 py-2">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -78,8 +107,8 @@ function SidebarContent({
               <p className="truncate text-xs font-semibold text-foreground">
                 {isAdmin ? "Platform Admin" : "Seller Storefront"}
               </p>
-              <p className="truncate text-[11px] text-muted-foreground">
-                {isAdmin ? "Super Admin Plan" : "B2B & B2C Workspace"}
+              <p className="truncate text-[11px] capitalize text-muted-foreground">
+                {userRoleLabel}
               </p>
             </div>
           </div>
@@ -133,29 +162,74 @@ function SidebarContent({
         ))}
       </nav>
 
-      <div className="border-t border-sidebar-border p-3">
-        <Link
-          href={isAdmin ? "/seller" : "/admin"}
-          onClick={onNavigate}
-          className="flex items-center justify-between rounded-md border border-sidebar-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
-        >
-          <span>Switch to {isAdmin ? "Seller Portal" : "Super Admin"}</span>
-          <ArrowLeftRight className="size-3.5 text-muted-foreground" />
-        </Link>
-      </div>
+      {canSwitchPortal ? (
+        <div className="border-t border-sidebar-border p-3">
+          <Link
+            href={isAdmin ? "/seller" : "/admin"}
+            onClick={onNavigate}
+            className="flex items-center justify-between rounded-md border border-sidebar-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
+          >
+            <span>Switch to {isAdmin ? "Seller Portal" : "Super Admin"}</span>
+            <ArrowLeftRight className="size-3.5 text-muted-foreground" />
+          </Link>
+        </div>
+      ) : null}
     </div>
   );
 }
 
 export function DashboardShell({ portal, children }: DashboardShellProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
-  const navGroups: NavGroup[] =
+
+  const { user, clearAuth } = useAuthContext();
+  const logoutMutation = useLogout();
+
+  const rawGroups: NavGroup[] =
     portal === "admin" ? adminNavGroups : sellerNavGroups;
+
+  const filteredNavGroups = React.useMemo(() => {
+    return rawGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => {
+          if (item.roles && !hasAnyRole(user?.roles, item.roles)) {
+            return false;
+          }
+          if (
+            item.permissions &&
+            !hasAllPermissions(user?.permissions, item.permissions)
+          ) {
+            return false;
+          }
+          return true;
+        }),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [rawGroups, user?.roles, user?.permissions]);
+
+  const canSwitchPortal =
+    isPlatformAdmin(user?.roles) && isSellerUser(user?.roles);
+
+  const userRoleLabel =
+    user?.roles?.[0]?.replace(/_/g, " ") ??
+    (portal === "admin" ? "Super Admin" : "Seller");
 
   const workspaceLabel =
     portal === "admin" ? "Platform Admin" : "Seller Storefront";
-  const currentPageLabel = resolvePageLabel(pathname, navGroups);
+  const currentPageLabel = resolvePageLabel(pathname, filteredNavGroups);
+  const settingsHref =
+    portal === "admin" ? "/admin/settings" : "/seller/settings";
+
+  const handleLogout = async () => {
+    try {
+      await logoutMutation.mutateAsync();
+    } finally {
+      clearAuth();
+      router.replace("/login");
+    }
+  };
 
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
@@ -163,8 +237,10 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
         <div className="sticky top-0 h-screen">
           <SidebarContent
             portal={portal}
-            navGroups={navGroups}
+            navGroups={filteredNavGroups}
             pathname={pathname}
+            canSwitchPortal={canSwitchPortal}
+            userRoleLabel={userRoleLabel}
           />
         </div>
       </aside>
@@ -189,8 +265,10 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
                 </SheetHeader>
                 <SidebarContent
                   portal={portal}
-                  navGroups={navGroups}
+                  navGroups={filteredNavGroups}
                   pathname={pathname}
+                  canSwitchPortal={canSwitchPortal}
+                  userRoleLabel={userRoleLabel}
                   onNavigate={() => setMobileOpen(false)}
                 />
               </SheetContent>
@@ -236,19 +314,54 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
             >
               <Bell className="size-4" />
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              asChild
-              className="hidden rounded-md sm:inline-flex"
-            >
-              <Link href="/login">Sign In</Link>
-            </Button>
-            <Avatar className="size-8 rounded-md border border-border">
-              <AvatarFallback className="rounded-md bg-accent text-xs font-semibold text-accent-foreground">
-                {portal === "admin" ? "SA" : "SL"}
-              </AvatarFallback>
-            </Avatar>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Account menu"
+                  className="flex cursor-pointer items-center gap-2 rounded-md border border-border bg-background px-1.5 py-1 transition-colors hover:bg-muted"
+                >
+                  <Avatar className="size-7 rounded-sm">
+                    <AvatarFallback className="rounded-sm bg-accent text-[11px] font-semibold text-accent-foreground">
+                      {getUserInitials(user?.full_name)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="hidden max-w-28 truncate text-xs font-medium text-foreground sm:inline">
+                    {user?.full_name ?? "Account"}
+                  </span>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-md">
+                <DropdownMenuLabel className="space-y-0.5">
+                  <p className="truncate text-xs font-semibold text-foreground">
+                    {user?.full_name ?? "Authenticated User"}
+                  </p>
+                  <p className="truncate text-[11px] font-normal text-muted-foreground">
+                    {user?.email ?? ""}
+                  </p>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild className="rounded-sm text-xs">
+                  <Link href={settingsHref}>
+                    <Settings className="size-3.5" />
+                    <span>Security &amp; Settings</span>
+                  </Link>
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  variant="destructive"
+                  disabled={logoutMutation.isPending}
+                  onClick={handleLogout}
+                  className="rounded-sm text-xs"
+                >
+                  <LogOut className="size-3.5" />
+                  <span>
+                    {logoutMutation.isPending ? "Signing out..." : "Sign out"}
+                  </span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         </header>
 

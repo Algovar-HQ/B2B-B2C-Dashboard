@@ -1,5 +1,5 @@
 import { env } from "@/lib/env";
-import { parseApiError } from "@/lib/api/errors";
+import { ApiError, parseApiError } from "@/lib/api/errors";
 import { tokenStorage } from "@/lib/auth/token-storage";
 
 export type QueryValue = string | number | boolean | null | undefined;
@@ -9,9 +9,15 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   query?: Record<string, QueryValue>;
   skipAuth?: boolean;
   skipRefresh?: boolean;
+  timeoutMs?: number;
 }
 
 let refreshInFlight: Promise<string | null> | null = null;
+let unauthorizedHandler: (() => void) | null = null;
+
+export function setOnUnauthorizedHandler(handler: (() => void) | null): void {
+  unauthorizedHandler = handler;
+}
 
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
   const normalizedBase = env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
@@ -29,7 +35,7 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
   return url.toString();
 }
 
-async function refreshAccessToken(): Promise<string | null> {
+export async function refreshAccessToken(): Promise<string | null> {
   if (refreshInFlight) return refreshInFlight;
 
   refreshInFlight = (async () => {
@@ -45,11 +51,12 @@ async function refreshAccessToken(): Promise<string | null> {
 
       if (!response.ok) {
         tokenStorage.clear();
+        unauthorizedHandler?.();
         return null;
       }
 
       const data = (await response.json()) as {
-        tokens?: { access_token?: string };
+        tokens?: { access_token?: string } | null;
       };
       const nextToken = data.tokens?.access_token ?? null;
       tokenStorage.setAccessToken(nextToken);
@@ -74,6 +81,8 @@ export async function apiRequest<T>(
     query,
     skipAuth = false,
     skipRefresh = false,
+    timeoutMs = 25_000,
+    signal: externalSignal,
     headers: customHeaders,
     ...fetchInit
   } = options;
@@ -93,18 +102,53 @@ export async function apiRequest<T>(
     }
   }
 
-  const execute = () =>
-    fetch(buildUrl(path, query), {
-      ...fetchInit,
-      headers,
-      credentials: "include",
-      body:
-        body === undefined
-          ? undefined
-          : isFormData
-            ? body
-            : JSON.stringify(body),
-    });
+  const execute = async (): Promise<Response> => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    const onExternalAbort = () => controller.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort();
+      } else {
+        externalSignal.addEventListener("abort", onExternalAbort, {
+          once: true,
+        });
+      }
+    }
+
+    try {
+      return await fetch(buildUrl(path, query), {
+        ...fetchInit,
+        headers,
+        credentials: "include",
+        signal: controller.signal,
+        body:
+          body === undefined
+            ? undefined
+            : isFormData
+              ? body
+              : JSON.stringify(body),
+      });
+    } catch (error) {
+      if (
+        error instanceof DOMException &&
+        error.name === "AbortError" &&
+        !externalSignal?.aborted
+      ) {
+        throw new ApiError({
+          message:
+            "Request timed out waiting for the backend server. Check Render logs (SMTP/Redis) and try again.",
+          statusCode: 408,
+          code: "REQUEST_TIMEOUT",
+        });
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+      externalSignal?.removeEventListener("abort", onExternalAbort);
+    }
+  };
 
   let response = await execute();
 
@@ -113,6 +157,8 @@ export async function apiRequest<T>(
     if (refreshedToken) {
       headers.set("Authorization", `Bearer ${refreshedToken}`);
       response = await execute();
+    } else {
+      unauthorizedHandler?.();
     }
   }
 

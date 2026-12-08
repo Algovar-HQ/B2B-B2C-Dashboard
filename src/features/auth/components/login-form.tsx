@@ -1,27 +1,43 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { LockKeyhole, Mail } from "lucide-react";
 import { ApiError } from "@/lib/api/errors";
 import { getDefaultPortalPath } from "@/lib/auth/permissions";
 import { authApi } from "@/features/auth/api/auth.api";
 import { useLogin } from "@/features/auth/hooks/use-auth";
 import { loginSchema } from "@/features/auth/schemas/auth.schema";
+import { useAuthContext } from "@/providers/auth-provider";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+function isSafeInternalRedirect(nextPath: string | null): nextPath is string {
+  return Boolean(
+    nextPath &&
+      nextPath.startsWith("/") &&
+      !nextPath.startsWith("//") &&
+      !nextPath.startsWith("/login"),
+  );
+}
+
 export function LoginForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const nextParam = searchParams.get("next");
+
   const loginMutation = useLogin();
+  const { setPendingMfaToken, setAuthenticatedUser } = useAuthContext();
 
   const [email, setEmail] = React.useState("");
   const [password, setPassword] = React.useState("");
@@ -52,15 +68,25 @@ export function LoginForm() {
 
     try {
       const result = await loginMutation.mutateAsync(parsed.data);
-      if (result.mfa_required) {
-        setFormError(
-          "MFA verification is required for this account. MFA challenge view will be connected in the Auth milestone.",
-        );
+
+      if (result.mfa_required && result.mfa_token) {
+        setPendingMfaToken(result.mfa_token);
+        const target = isSafeInternalRedirect(nextParam)
+          ? `/mfa-verify?next=${encodeURIComponent(nextParam)}`
+          : "/mfa-verify";
+        router.push(target);
         return;
       }
 
-      const me = await authApi.getMe();
-      router.push(getDefaultPortalPath(me.roles));
+      const user = result.user ?? (await authApi.getMe());
+      setAuthenticatedUser(user);
+
+      if (isSafeInternalRedirect(nextParam)) {
+        router.push(nextParam);
+        return;
+      }
+
+      router.push(getDefaultPortalPath(user.roles));
     } catch (error) {
       if (error instanceof ApiError) {
         setFormError(error.message);
@@ -71,12 +97,12 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-md rounded-md border-border bg-card">
+    <Card className="w-full max-w-md rounded-md border-border bg-card shadow-none">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-xl font-semibold">
+        <CardTitle className="text-xl font-semibold tracking-tight">
           Sign in to Control Center
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-xs">
           Access Super Admin or Seller workspace using your platform credentials.
         </CardDescription>
       </CardHeader>
@@ -89,7 +115,9 @@ export function LoginForm() {
           ) : null}
 
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="email" className="text-xs font-medium">
+              Email
+            </Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
               <Input
@@ -109,7 +137,17 @@ export function LoginForm() {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="password">Password</Label>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="password" className="text-xs font-medium">
+                Password
+              </Label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-primary hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <div className="relative">
               <LockKeyhole className="pointer-events-none absolute top-2.5 left-3 size-4 text-muted-foreground" />
               <Input
@@ -137,6 +175,17 @@ export function LoginForm() {
           </Button>
         </form>
       </CardContent>
+      <CardFooter className="flex flex-col gap-2 border-t border-border pt-4 text-xs text-muted-foreground">
+        <div className="flex w-full items-center justify-between">
+          <span>Want to sell on our platform?</span>
+          <Link
+            href="/register"
+            className="font-medium text-primary hover:underline"
+          >
+            Create seller account
+          </Link>
+        </div>
+      </CardFooter>
     </Card>
   );
 }
