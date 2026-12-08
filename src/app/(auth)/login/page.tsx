@@ -19,8 +19,10 @@ export default function LoginPage() {
         <ThemeToggle />
       </header>
 
-      <main className="flex flex-1 items-center justify-center p-4">
-        <Suspense fallback={<Skeleton className="h-96 w-full max-w-md rounded-md" />}>
+      <main className="flex flex-1 items-center justify-center p-4 sm:p-6">
+        <Suspense
+          fallback={<Skeleton className="h-[460px] w-full max-w-[420px] rounded-md" />}
+        >
           <LoginForm />
         </Suspense>
       </main>
