@@ -1,0 +1,47 @@
+export const queryKeys = {
+  auth: {
+    all: ["auth"] as const,
+    me: () => [...queryKeys.auth.all, "me"] as const,
+    sessions: () => [...queryKeys.auth.all, "sessions"] as const,
+  },
+  users: {
+    all: ["users"] as const,
+    list: (params?: Record<string, unknown>) =>
+      [...queryKeys.users.all, "list", params ?? {}] as const,
+    detail: (id: string) => [...queryKeys.users.all, "detail", id] as const,
+  },
+  platformStaff: {
+    all: ["platform-staff"] as const,
+    list: (params?: Record<string, unknown>) =>
+      [...queryKeys.platformStaff.all, "list", params ?? {}] as const,
+    invitations: (params?: Record<string, unknown>) =>
+      [...queryKeys.platformStaff.all, "invitations", params ?? {}] as const,
+  },
+  sellers: {
+    all: ["sellers"] as const,
+    mine: () => [...queryKeys.sellers.all, "mine"] as const,
+    detail: (id: string) => [...queryKeys.sellers.all, "detail", id] as const,
+    verifications: (id: string) =>
+      [...queryKeys.sellers.all, "verifications", id] as const,
+    members: (id: string) =>
+      [...queryKeys.sellers.all, "members", id] as const,
+    invitations: (id: string) =>
+      [...queryKeys.sellers.all, "invitations", id] as const,
+    payoutMethods: (id: string) =>
+      [...queryKeys.sellers.all, "payout-methods", id] as const,
+    policies: (id: string) =>
+      [...queryKeys.sellers.all, "policies", id] as const,
+  },
+  companies: {
+    all: ["companies"] as const,
+    me: () => [...queryKeys.companies.all, "me"] as const,
+    detail: (id: string) => [...queryKeys.companies.all, "detail", id] as const,
+  },
+  documents: {
+    all: ["documents"] as const,
+    types: () => [...queryKeys.documents.all, "types"] as const,
+    list: (params?: Record<string, unknown>) =>
+      [...queryKeys.documents.all, "list", params ?? {}] as const,
+    detail: (id: string) => [...queryKeys.documents.all, "detail", id] as const,
+  },
+} as const;

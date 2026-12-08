@@ -1,0 +1,140 @@
+import type { LucideIcon } from "lucide-react";
+import {
+  Building2,
+  CreditCard,
+  FileCheck2,
+  LayoutDashboard,
+  Settings,
+  ShieldCheck,
+  Store,
+  UserCog,
+  Users,
+} from "lucide-react";
+import type { PermissionCode, RoleCode } from "@/types/api";
+
+export interface NavItem {
+  title: string;
+  href: string;
+  icon: LucideIcon;
+  roles?: readonly RoleCode[];
+  permissions?: readonly PermissionCode[];
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+export const adminNavGroups: NavGroup[] = [
+  {
+    label: "Platform Overview",
+    items: [
+      {
+        title: "Overview",
+        href: "/admin",
+        icon: LayoutDashboard,
+      },
+      {
+        title: "Users & RBAC",
+        href: "/admin/users",
+        icon: Users,
+        permissions: ["users:read"],
+      },
+      {
+        title: "Platform Staff",
+        href: "/admin/platform-staff",
+        icon: UserCog,
+        roles: ["super_admin", "platform_admin"],
+      },
+    ],
+  },
+  {
+    label: "Verification & Compliance",
+    items: [
+      {
+        title: "Sellers",
+        href: "/admin/sellers",
+        icon: Store,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "B2B Companies",
+        href: "/admin/companies",
+        icon: Building2,
+        permissions: ["company:read"],
+      },
+      {
+        title: "KYC Documents",
+        href: "/admin/documents",
+        icon: FileCheck2,
+      },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      {
+        title: "Security & Settings",
+        href: "/admin/settings",
+        icon: Settings,
+      },
+    ],
+  },
+];
+
+export const sellerNavGroups: NavGroup[] = [
+  {
+    label: "Store Workspace",
+    items: [
+      {
+        title: "Overview",
+        href: "/seller",
+        icon: LayoutDashboard,
+      },
+      {
+        title: "Store Onboarding",
+        href: "/seller/onboarding",
+        icon: Store,
+      },
+      {
+        title: "Profile & Policies",
+        href: "/seller/profile",
+        icon: ShieldCheck,
+        permissions: ["seller:read"],
+      },
+    ],
+  },
+  {
+    label: "Operations & Compliance",
+    items: [
+      {
+        title: "KYC Verifications",
+        href: "/seller/verifications",
+        icon: FileCheck2,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Team & Invitations",
+        href: "/seller/team",
+        icon: Users,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Payout Methods",
+        href: "/seller/payouts",
+        icon: CreditCard,
+        permissions: ["seller:read"],
+      },
+    ],
+  },
+  {
+    label: "Account",
+    items: [
+      {
+        title: "Security & Settings",
+        href: "/seller/settings",
+        icon: Settings,
+      },
+    ],
+  },
+];

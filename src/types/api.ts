@@ -1,0 +1,86 @@
+export type PlatformRoleCode = "super_admin" | "platform_admin";
+
+export type SellerRoleCode =
+  | "seller"
+  | "seller_owner"
+  | "seller_manager"
+  | "seller_staff";
+
+export type RoleCode =
+  | PlatformRoleCode
+  | SellerRoleCode
+  | "customer"
+  | "b2b_buyer";
+
+export type PermissionCode =
+  | "users:read"
+  | "users:write"
+  | "roles:read"
+  | "roles:write"
+  | "company:read"
+  | "company:write"
+  | "po:create"
+  | "rfq:create"
+  | "seller:read"
+  | "seller:write"
+  | "seller_members:write"
+  | "seller_invitations:write"
+  | "seller_payouts:write"
+  | "listings:write"
+  | "seller_orders:write";
+
+export interface ApiErrorDetail {
+  field?: string;
+  message: string;
+  code?: string;
+}
+
+export interface ApiErrorPayload {
+  code: string;
+  message: string;
+  details?: ApiErrorDetail[];
+}
+
+export interface ApiErrorResponse {
+  success: false;
+  status_code: number;
+  error: ApiErrorPayload;
+  timestamp: string;
+  path: string;
+  request_id?: string;
+}
+
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  total_pages: number;
+}
+
+export interface PaginatedResponse<T> {
+  items: T[];
+  meta: PaginationMeta;
+}
+
+export interface AuthTokens {
+  access_token: string;
+  refresh_token?: string;
+  token_type: string;
+  expires_in: string | number;
+}
+
+export interface UserProfile {
+  id: string;
+  email: string;
+  full_name: string | null;
+  phone: string | null;
+  avatar_url: string | null;
+  status: string;
+  roles: string[];
+  permissions: string[];
+  mfa_enabled?: boolean;
+  email_verified_at?: string | null;
+  phone_verified_at?: string | null;
+  created_at: string;
+  updated_at: string;
+}
