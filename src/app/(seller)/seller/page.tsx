@@ -27,6 +27,7 @@ import {
   TodaySummaryCard,
   type TodayMetricItem,
 } from "@/components/common/today-summary-card";
+import { SellerOverviewStatus } from "@/features/sellers/components/seller-overview-status";
 import { Button } from "@/components/ui/button";
 
 const todaySellerItems: TodayMetricItem[] = [
@@ -133,6 +134,8 @@ export default function SellerOverviewPage() {
         }
       />
 
+      <SellerOverviewStatus />
+
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-8">
           <TodaySummaryCard items={todaySellerItems} />
@@ -148,6 +151,8 @@ export default function SellerOverviewPage() {
           />
         </div>
       </div>
+
+      <SellerOverviewStatus />
 
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-8">
