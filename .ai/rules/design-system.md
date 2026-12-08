@@ -1,16 +1,17 @@
 # Rule: Design System & Theme Discipline
 
+- **Visual Pattern & Color Palette:**
+  - **Day-Light First:** Warm alabaster canvas (`--background`), crisp pure white cards/sidebar (`--card`, `--sidebar`), subtle 1px neutral borders (`--border`), and deep charcoal foreground (`--foreground`).
+  - **Brand Accent:** Vivid flame orange (`--primary`) for primary CTAs, active navigation highlight (`--sidebar-accent` / `--sidebar-accent-foreground`), active chart tab underline, and breakdown bars.
+  - **Chart Pair:** Terracotta orange (`--chart-1`) and royal violet (`--chart-2`) with subtle vertical gradient fills and hollow circular data markers.
+  - **Attention Callout:** Soft warm blush surface (`--attention`, `--attention-border`, `--attention-foreground`) paired with a primary CTA button.
+  - **Typography:** `Inter` (`--font-inter`) for UI and headings, `JetBrains Mono` (`--font-jetbrains-mono`) for code/endpoints/shortcuts, and `tabular-nums` for all numeric KPIs, percentages, and currency figures.
 - **Global CSS Variables Only:**
-  - All colors must be defined in `src/app/globals.css` under `:root` (Day-Light theme) and `.dark` (Dark theme), and exposed via `@theme inline`.
-  - Components, pages, status indicators, and Recharts charts must ONLY reference semantic tokens (`bg-background`, `bg-card`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `bg-success/15`, `text-success`, `var(--chart-1)`, `var(--popover)`, etc.).
-  - Hardcoded hex (`#fff`), `rgb()`, `hsl()`, `oklch()`, or palette color utilities (`bg-blue-500`, `text-slate-600`, `text-white`, `bg-black`) are strictly forbidden in `src/components/`, `src/features/`, and `src/app/`.
-- **Day-Light Default Theme:**
-  - `ThemeProvider` defaults to `defaultTheme="light"` and toggles the `.dark` class cleanly via `ThemeToggle`.
-  - Every UI state and chart must remain readable and balanced in both Day-Light and Dark modes.
+  - All colors must live in `src/app/globals.css` under `:root` (Day-Light) and `.dark` (Dark).
+  - Never hardcode hex, `rgb()`, `hsl()`, `oklch()`, or Tailwind color utilities (`bg-orange-500`, `text-slate-600`, `text-white`, `bg-black`) in `src/components/`, `src/features/`, or `src/app/`.
 - **Border Radius Cap (`max sm/md`):**
-  - `--radius` is set to `0.375rem` (`6px`).
+  - `--radius` is `0.375rem` (`6px`).
   - Allowed radius classes are `rounded-none`, `rounded-xs`, `rounded-sm` (`4px`), and `rounded-md` (`6px`).
   - `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`, and `rounded-full` are forbidden across all cards, buttons, badges, inputs, sheets, dropdowns, and avatars.
 - **Consistent Pattern:**
-  - Every page uses `PageHeader` at the top and consistent `gap-4` / `gap-6` grid spacing.
-  - Status labels always render through `StatusBadge` (`src/components/common/status-badge.tsx`) so statuses share identical colors and shapes across Admin and Seller views.
+  - Overview pages reuse `PageHeader`, `TodaySummaryCard`, `CompactStatStrip`, `AttentionCard`, `MetricTrendCard`, `ChannelBreakdownCard`, and `StatusBadge`.

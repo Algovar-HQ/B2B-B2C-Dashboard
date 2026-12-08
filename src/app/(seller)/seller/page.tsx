@@ -1,99 +1,170 @@
-import { CreditCard, FileCheck2, ShieldCheck, Store } from "lucide-react";
-import { ChartCard } from "@/components/charts/chart-card";
 import {
-  OverviewAreaChart,
-  type OverviewSeriesPoint,
-} from "@/components/charts/overview-area-chart";
+  Calendar,
+  CreditCard,
+  FileCheck2,
+  Package,
+  ShoppingBag,
+  Store,
+  Tag,
+  Truck,
+  Users,
+} from "lucide-react";
+import {
+  MetricTrendCard,
+  type MetricTrendTab,
+} from "@/components/charts/metric-trend-card";
+import { AttentionCard } from "@/components/common/attention-card";
+import {
+  ChannelBreakdownCard,
+  type BreakdownItem,
+} from "@/components/common/channel-breakdown-card";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { PageHeader } from "@/components/common/page-header";
-import { StatusBadge } from "@/components/common/status-badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  TodaySummaryCard,
+  type TodayMetricItem,
+} from "@/components/common/today-summary-card";
+import { Button } from "@/components/ui/button";
 
-const sellerChartData: OverviewSeriesPoint[] = [
-  { label: "Mon", primary: 12000, secondary: 8400 },
-  { label: "Tue", primary: 15800, secondary: 10200 },
-  { label: "Wed", primary: 14100, secondary: 11800 },
-  { label: "Thu", primary: 21500, secondary: 14900 },
-  { label: "Fri", primary: 24300, secondary: 17100 },
-  { label: "Sat", primary: 19600, secondary: 13200 },
-  { label: "Sun", primary: 26800, secondary: 18900 },
+const todaySellerItems: TodayMetricItem[] = [
+  {
+    label: "Orders received",
+    value: "230",
+    caption: "All B2B & B2C orders, excluding open",
+    icon: ShoppingBag,
+    tone: "primary",
+  },
+  {
+    label: "Delivered",
+    value: "198",
+    caption: "All sales (inc. tax), before returns",
+    icon: Truck,
+    tone: "success",
+  },
+  {
+    label: "Money received",
+    value: "৳12,989.00",
+    caption: "Refunds · Reports · Payouts",
+    icon: CreditCard,
+    tone: "info",
+  },
 ];
 
-const sellerSummaryCards = [
+const compactSellerStats: CompactStatItem[] = [
+  { label: "Products", value: "45", unit: "Listed", icon: Package },
+  { label: "SKUs", value: "119", unit: "variants", icon: Tag },
+  { label: "Team", value: "12", unit: "total", icon: Users },
+  { label: "KYC Docs", value: "4", unit: "Verified", icon: FileCheck2 },
+];
+
+const sellerTrendTabs: MetricTrendTab[] = [
   {
-    title: "Store Status",
-    value: "Pending",
-    hint: "Connect GET /api/v1/sellers/mine",
-    icon: Store,
-    status: "pending_review",
+    key: "revenue",
+    label: "Revenue",
+    value: "$128,420",
+    delta: "+18.4%",
+    series: [
+      { label: "Sep 1", current: 28, previous: 78 },
+      { label: "Sep 6", current: 6, previous: 76 },
+      { label: "Sep 11", current: 94, previous: 149 },
+      { label: "Sep 16", current: 64, previous: 143 },
+      { label: "Sep 21", current: 60, previous: 145 },
+      { label: "Sep 30", current: 18, previous: 98 },
+    ],
   },
   {
-    title: "KYC Documents",
-    value: "0 / 4",
-    hint: "Trade license, TIN, ID, Bank proof",
-    icon: FileCheck2,
-    status: "submitted",
+    key: "orders",
+    label: "Orders",
+    value: "1,824",
+    delta: "+12.1%",
+    series: [
+      { label: "Sep 1", current: 32, previous: 54 },
+      { label: "Sep 6", current: 28, previous: 61 },
+      { label: "Sep 11", current: 78, previous: 112 },
+      { label: "Sep 16", current: 69, previous: 105 },
+      { label: "Sep 21", current: 84, previous: 118 },
+      { label: "Sep 30", current: 58, previous: 92 },
+    ],
   },
   {
-    title: "Team Members",
-    value: "—",
-    hint: "Owner, Manager, Staff roles",
-    icon: ShieldCheck,
-    status: "active",
+    key: "aov",
+    label: "Avg. order value",
+    value: "$70.41",
+    delta: "+5.6%",
+    series: [
+      { label: "Sep 1", current: 54, previous: 62 },
+      { label: "Sep 6", current: 58, previous: 66 },
+      { label: "Sep 11", current: 72, previous: 78 },
+      { label: "Sep 16", current: 68, previous: 74 },
+      { label: "Sep 21", current: 74, previous: 80 },
+      { label: "Sep 30", current: 70, previous: 76 },
+    ],
   },
-  {
-    title: "Payout Setup",
-    value: "—",
-    hint: "Bank & MFS payout methods",
-    icon: CreditCard,
-    status: "draft",
-  },
+];
+
+const sellerBreakdownItems: BreakdownItem[] = [
+  { label: "Website (B2C)", sharePercent: 58.0, value: "$74,480" },
+  { label: "B2B Wholesale", sharePercent: 18.0, value: "$23,120" },
+  { label: "Marketplace", sharePercent: 13.0, value: "$16,690" },
+  { label: "Direct RFQ", sharePercent: 7.0, value: "$8,990" },
+  { label: "Physical Store", sharePercent: 4.0, value: "$5,140" },
 ];
 
 export default function SellerOverviewPage() {
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
-        title="Seller Store Overview"
-        description="Monitor store onboarding, KYC compliance, team access, and commercial readiness."
+        title="Dashboard"
+        description="Seller Storefront · Last 30 days · Compared with previous period (sample layout preview)"
+        actions={
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="h-8 rounded-md text-xs">
+              <Store className="size-3.5 text-muted-foreground" />
+              <span>Storefront</span>
+            </Button>
+            <Button variant="outline" size="sm" className="h-8 rounded-md text-xs">
+              <Calendar className="size-3.5 text-muted-foreground" />
+              <span>Last 30 days</span>
+            </Button>
+          </div>
+        }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {sellerSummaryCards.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Card key={item.title} className="rounded-md">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  {item.title}
-                </CardTitle>
-                <Icon className="size-4 text-primary" />
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <div className="text-2xl font-semibold tracking-tight">
-                  {item.value}
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-muted-foreground">
-                    {item.hint}
-                  </span>
-                  <StatusBadge status={item.status} />
-                </div>
-              </CardContent>
-            </Card>
-          );
-        })}
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-8">
+          <TodaySummaryCard items={todaySellerItems} />
+          <CompactStatStrip items={compactSellerStats} />
+        </div>
+        <div className="lg:col-span-4">
+          <AttentionCard
+            count={4}
+            subject="Pending KYC steps"
+            description="Complete store verification documents and payout setup to unlock live settlements."
+            actionLabel="Complete verifications"
+            actionHref="/seller/verifications"
+          />
+        </div>
       </div>
 
-      <ChartCard
-        title="B2B & B2C Volume Preview"
-        description="Sample Recharts series using global theme variables (ready for orders & revenue endpoints)."
-      >
-        <OverviewAreaChart
-          data={sellerChartData}
-          primaryLabel="B2B Volume"
-          secondaryLabel="B2C Volume"
-        />
-      </ChartCard>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <MetricTrendCard tabs={sellerTrendTabs} />
+        </div>
+        <div className="lg:col-span-4">
+          <ChannelBreakdownCard
+            title="Sales by channel"
+            periodLabel="Last 30 days"
+            metricCaption="Net sales"
+            headlineValue="$128,420"
+            items={sellerBreakdownItems}
+            footerLabel="Manage store profile"
+            footerHref="/seller/profile"
+          />
+        </div>
+      </div>
     </div>
   );
 }

@@ -3,15 +3,25 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeftRight, Menu, Shield, Store } from "lucide-react";
+import {
+  ArrowLeftRight,
+  Bell,
+  ChevronRight,
+  ChevronsUpDown,
+  Menu,
+  Search,
+  ShieldCheck,
+  Store,
+} from "lucide-react";
 import {
   adminNavGroups,
   sellerNavGroups,
   type NavGroup,
 } from "@/config/navigation";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import {
   Sheet,
@@ -27,6 +37,20 @@ interface DashboardShellProps {
   children: React.ReactNode;
 }
 
+function resolvePageLabel(pathname: string, navGroups: NavGroup[]): string {
+  for (const group of navGroups) {
+    for (const item of group.items) {
+      if (pathname === item.href) return item.title;
+    }
+  }
+  const segment = pathname.split("/").filter(Boolean).at(-1);
+  if (!segment) return "Dashboard";
+  return segment
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 function SidebarContent({
   portal,
   navGroups,
@@ -39,28 +63,35 @@ function SidebarContent({
   onNavigate?: () => void;
 }) {
   const isAdmin = portal === "admin";
-  const PortalIcon = isAdmin ? Shield : Store;
+  const PortalIcon = isAdmin ? ShieldCheck : Store;
 
   return (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex h-14 items-center gap-2.5 border-b border-sidebar-border px-4">
-        <div className="flex size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-          <PortalIcon className="size-4" />
-        </div>
-        <div className="flex min-w-0 flex-col">
-          <span className="truncate text-sm font-semibold tracking-tight">
-            B2B &amp; B2C Suite
-          </span>
-          <span className="text-[11px] text-muted-foreground">
-            {isAdmin ? "Super Admin Console" : "Seller Workspace"}
-          </span>
+      {/* Workspace Header Card matching clean SaaS sidebar pattern */}
+      <div className="p-3">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-sidebar-border bg-card px-2.5 py-2">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-md bg-success/15 text-success">
+              <PortalIcon className="size-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-xs font-semibold text-foreground">
+                {isAdmin ? "Platform Admin" : "Seller Storefront"}
+              </p>
+              <p className="truncate text-[11px] text-muted-foreground">
+                {isAdmin ? "Super Admin Plan" : "B2B & B2C Workspace"}
+              </p>
+            </div>
+          </div>
+          <ChevronsUpDown className="size-3.5 shrink-0 text-muted-foreground" />
         </div>
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-        {navGroups.map((group) => (
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-1">
+        {navGroups.map((group, index) => (
           <div key={group.label} className="space-y-1">
-            <p className="px-2.5 text-[11px] font-medium tracking-wider text-muted-foreground uppercase">
+            {index > 0 ? <Separator className="my-2" /> : null}
+            <p className="px-2.5 pb-0.5 text-[11px] font-medium tracking-wide text-muted-foreground">
               {group.label}
             </p>
             <div className="space-y-0.5">
@@ -79,10 +110,10 @@ function SidebarContent({
                     href={item.href}
                     onClick={onNavigate}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
+                      "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-colors",
                       active
                         ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent/60 hover:text-sidebar-foreground",
+                        : "text-sidebar-foreground/80 hover:bg-muted hover:text-foreground",
                     )}
                   >
                     <Icon
@@ -106,9 +137,9 @@ function SidebarContent({
         <Link
           href={isAdmin ? "/seller" : "/admin"}
           onClick={onNavigate}
-          className="flex items-center justify-between rounded-md border border-sidebar-border bg-background px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-accent"
+          className="flex items-center justify-between rounded-md border border-sidebar-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:bg-muted"
         >
-          <span>Switch to {isAdmin ? "Seller Portal" : "Admin Console"}</span>
+          <span>Switch to {isAdmin ? "Seller Portal" : "Super Admin"}</span>
           <ArrowLeftRight className="size-3.5 text-muted-foreground" />
         </Link>
       </div>
@@ -122,9 +153,13 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
   const navGroups: NavGroup[] =
     portal === "admin" ? adminNavGroups : sellerNavGroups;
 
+  const workspaceLabel =
+    portal === "admin" ? "Platform Admin" : "Seller Storefront";
+  const currentPageLabel = resolvePageLabel(pathname, navGroups);
+
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
-      <aside className="hidden w-64 shrink-0 border-r border-sidebar-border lg:block">
+      <aside className="hidden w-60 shrink-0 border-r border-sidebar-border bg-sidebar lg:block">
         <div className="sticky top-0 h-screen">
           <SidebarContent
             portal={portal}
@@ -135,8 +170,8 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border bg-card/95 px-4 backdrop-blur-xs lg:px-6">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border bg-card px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -148,7 +183,7 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
                   <Menu className="size-4" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-64 p-0">
+              <SheetContent side="left" className="w-60 p-0">
                 <SheetHeader className="sr-only">
                   <SheetTitle>Dashboard Navigation</SheetTitle>
                 </SheetHeader>
@@ -161,25 +196,64 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
               </SheetContent>
             </Sheet>
 
-            <Badge variant="info" className="rounded-sm">
-              {portal === "admin" ? "Super Admin" : "Seller"}
-            </Badge>
-            <Separator orientation="vertical" className="hidden h-4 sm:block" />
-            <span className="hidden text-xs text-muted-foreground sm:inline">
-              API Contract: snake_case · /api/v1
-            </span>
+            <nav
+              aria-label="Breadcrumb"
+              className="flex items-center gap-1.5 text-xs"
+            >
+              <span className="hidden text-muted-foreground sm:inline">
+                {workspaceLabel}
+              </span>
+              <ChevronRight className="hidden size-3.5 text-muted-foreground sm:inline" />
+              <span className="font-medium text-foreground">
+                {currentPageLabel}
+              </span>
+            </nav>
+          </div>
+
+          <div className="hidden max-w-sm flex-1 md:flex">
+            <div className="relative w-full">
+              <Search className="pointer-events-none absolute top-2.5 left-3 size-3.5 text-muted-foreground" />
+              <Input
+                type="search"
+                readOnly
+                placeholder="Search users, sellers, documents..."
+                className="h-8 rounded-md border-border bg-background pr-12 pl-8 text-xs"
+              />
+              <kbd className="pointer-events-none absolute top-1.5 right-2 rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+                ⌘K
+              </kbd>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" asChild className="rounded-md">
+            <ThemeToggle />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Notifications"
+              className="rounded-md"
+            >
+              <Bell className="size-4" />
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              asChild
+              className="hidden rounded-md sm:inline-flex"
+            >
               <Link href="/login">Sign In</Link>
             </Button>
-            <ThemeToggle />
+            <Avatar className="size-8 rounded-md border border-border">
+              <AvatarFallback className="rounded-md bg-accent text-xs font-semibold text-accent-foreground">
+                {portal === "admin" ? "SA" : "SL"}
+              </AvatarFallback>
+            </Avatar>
           </div>
         </header>
 
         <main className="flex-1 p-4 lg:p-6">
-          <div className="mx-auto w-full max-w-7xl space-y-6">{children}</div>
+          <div className="mx-auto w-full max-w-7xl space-y-5">{children}</div>
         </main>
       </div>
     </div>
