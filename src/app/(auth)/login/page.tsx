@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { LoginForm } from "@/features/auth/components/login-form";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function LoginPage() {
   return (
@@ -18,7 +20,9 @@ export default function LoginPage() {
       </header>
 
       <main className="flex flex-1 items-center justify-center p-4">
-        <LoginForm />
+        <Suspense fallback={<Skeleton className="h-96 w-full max-w-md rounded-md" />}>
+          <LoginForm />
+        </Suspense>
       </main>
     </div>
   );

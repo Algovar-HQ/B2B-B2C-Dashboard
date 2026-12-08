@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ShieldCheck, Store } from "lucide-react";
+import { ArrowRight, ShieldCheck, Store, UserPlus } from "lucide-react";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,6 +26,12 @@ export default function HomePage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild className="rounded-md">
+              <Link href="/register">
+                <UserPlus className="size-3.5" />
+                <span>Become a Seller</span>
+              </Link>
+            </Button>
+            <Button size="sm" asChild className="rounded-md">
               <Link href="/login">Sign In</Link>
             </Button>
             <ThemeToggle />
@@ -36,22 +42,19 @@ export default function HomePage() {
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-8 px-4 py-12 sm:px-6">
         <div className="max-w-2xl space-y-3">
           <Badge variant="info" className="rounded-sm">
-            Initial Project Setup · Day-Light &amp; Dark Theme Ready
+            Super Admin &amp; Seller Operations Portal
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            Unified Super Admin &amp; Seller Operations Dashboard
+            Unified Super Admin &amp; Seller Control Center
           </h1>
           <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
-            Built with Next.js App Router, TypeScript, Tailwind CSS v4,
-            shadcn/ui, Zod, TanStack Query, Recharts, and Lucide Icons—aligned
-            with the NestJS <code className="font-mono text-xs">/api/v1</code>{" "}
-            <code className="font-mono text-xs">snake_case</code> backend
-            contract.
+            Sign in with your platform or seller credentials, or register a new
+            seller account to launch your store and complete KYC onboarding.
           </p>
         </div>
 
         <div className="grid gap-6 md:grid-cols-2">
-          <Card className="rounded-md">
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div className="flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary">
@@ -77,32 +80,37 @@ export default function HomePage() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-md">
+          <Card className="rounded-md shadow-none">
             <CardHeader>
               <div className="flex items-center justify-between">
                 <div className="flex size-9 items-center justify-center rounded-md bg-primary/10 text-primary">
                   <Store className="size-5" />
                 </div>
                 <Badge variant="secondary" className="rounded-sm">
-                  seller_owner · manager · staff
+                  seller · seller_owner · manager · staff
                 </Badge>
               </div>
               <CardTitle className="pt-2 text-lg">Seller Workspace</CardTitle>
               <CardDescription>
-                Complete store onboarding, submit KYC verification documents,
-                configure store policies, invite team members, and manage
-                payouts.
+                Register as a seller, create your storefront, upload KYC
+                documents, invite team members, and manage payout methods.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-2 sm:flex-row">
               <Button
                 variant="outline"
                 asChild
-                className="w-full justify-between rounded-md"
+                className="flex-1 justify-between rounded-md"
               >
                 <Link href="/seller">
-                  <span>Open Seller Workspace</span>
+                  <span>Open Seller Portal</span>
                   <ArrowRight className="size-4" />
+                </Link>
+              </Button>
+              <Button asChild className="flex-1 justify-between rounded-md">
+                <Link href="/register">
+                  <span>Register as Seller</span>
+                  <UserPlus className="size-4" />
                 </Link>
               </Button>
             </CardContent>

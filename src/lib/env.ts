@@ -4,7 +4,7 @@ const envSchema = z.object({
   NEXT_PUBLIC_API_URL: z
     .string()
     .url()
-    .default("http://localhost:3000/api/v1"),
+    .default("http://localhost:5000/api/v1"),
   NEXT_PUBLIC_APP_NAME: z.string().min(1).default("B2B & B2C Dashboard"),
 });
 
