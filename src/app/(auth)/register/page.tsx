@@ -17,7 +17,7 @@ export default function RegisterPage() {
         <ThemeToggle />
       </header>
 
-      <main className="flex flex-1 items-center justify-center p-4">
+      <main className="flex flex-1 items-center justify-center p-4 sm:p-6">
         <SellerRegisterForm />
       </main>
     </div>
