@@ -8,6 +8,10 @@ export const queryKeys = {
     all: ["admin"] as const,
     profile: () => [...queryKeys.admin.all, "profile"] as const,
     securityStatus: () => [...queryKeys.admin.all, "security-status"] as const,
+    roles: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "roles", params ?? {}] as const,
+    permissions: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "permissions", params ?? {}] as const,
   },
   users: {
     all: ["users"] as const,
