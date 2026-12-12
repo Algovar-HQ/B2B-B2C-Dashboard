@@ -71,16 +71,50 @@ export interface AuthTokens {
 
 export interface UserProfile {
   id: string;
-  email: string;
+  email: string | null;
   full_name: string | null;
   phone: string | null;
   avatar_url: string | null;
-  status: string;
+  locale?: string;
+  country_code?: string | null;
+  phone_country_code?: string | null;
+  timezone?: string | null;
+  is_active?: boolean;
+  status?: string;
   roles: string[];
   permissions: string[];
   mfa_enabled?: boolean;
   email_verified_at?: string | null;
   phone_verified_at?: string | null;
+  last_login_at?: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface AdminProfile extends UserProfile {
+  staff_role_code: string;
+  staff_role_name: string;
+  staff_status: "active" | "inactive" | "suspended" | string;
+  staff_created_at: string;
+  staff_updated_at: string;
+}
+
+export interface AdminSecurityStatus {
+  user_id: string;
+  staff_role_code: string;
+  staff_status: string;
+  mfa_enabled: boolean;
+  active_sessions_count: number;
+  password_changed_at: string | null;
+  last_login_at: string | null;
+}
+
+export interface SessionSummary {
+  id: string;
+  ip_address: string | null;
+  user_agent: string | null;
+  last_used_at: string | null;
+  expires_at: string;
+  created_at: string;
+  is_current: boolean;
 }

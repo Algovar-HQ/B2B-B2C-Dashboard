@@ -4,6 +4,11 @@ export const queryKeys = {
     me: () => [...queryKeys.auth.all, "me"] as const,
     sessions: () => [...queryKeys.auth.all, "sessions"] as const,
   },
+  admin: {
+    all: ["admin"] as const,
+    profile: () => [...queryKeys.admin.all, "profile"] as const,
+    securityStatus: () => [...queryKeys.admin.all, "security-status"] as const,
+  },
   users: {
     all: ["users"] as const,
     list: (params?: Record<string, unknown>) =>
