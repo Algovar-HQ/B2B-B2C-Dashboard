@@ -15,3 +15,5 @@
   - `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`, and `rounded-full` are forbidden across all cards, buttons, badges, inputs, sheets, dropdowns, and avatars.
 - **Consistent Pattern:**
   - Overview pages reuse `PageHeader`, `TodaySummaryCard`, `CompactStatStrip`, `AttentionCard`, `MetricTrendCard`, `ChannelBreakdownCard`, and `StatusBadge`.
+- **Table Empty States:**
+  - Every data table (`<Table>` / `<TableBody>`) must render `<TableEmptyRow colSpan={...} />` (defaulting to `"No data found."`) inside `<TableBody>` whenever its dataset is empty, rather than leaving an empty `<tbody>` or replacing the table with an external div.

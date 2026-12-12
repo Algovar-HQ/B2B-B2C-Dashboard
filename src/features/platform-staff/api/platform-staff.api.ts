@@ -17,8 +17,8 @@ export interface PlatformInvitation {
   email: string | null;
   phone: string | null;
   role_code: string;
-  role_name: string;
-  status: string;
+  role_name?: string;
+  status?: string;
   expires_at: string;
   accepted_at: string | null;
   revoked_at: string | null;

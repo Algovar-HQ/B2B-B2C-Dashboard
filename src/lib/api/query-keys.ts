@@ -12,6 +12,10 @@ export const queryKeys = {
       [...queryKeys.admin.all, "roles", params ?? {}] as const,
     permissions: (params?: Record<string, unknown>) =>
       [...queryKeys.admin.all, "permissions", params ?? {}] as const,
+    auditLogs: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "audit-logs", params ?? {}] as const,
+    auditLogDetail: (id: string) =>
+      [...queryKeys.admin.all, "audit-logs", "detail", id] as const,
   },
   users: {
     all: ["users"] as const,

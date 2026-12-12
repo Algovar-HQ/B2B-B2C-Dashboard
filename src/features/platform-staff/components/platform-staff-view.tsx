@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Plus, Shield, Trash2, UserPlus } from "lucide-react";
+import { Pencil, Plus, Shield, Trash2, UserPlus } from "lucide-react";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -14,6 +14,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -21,13 +29,17 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableEmptyRow,
   TableHead,
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
-import type { AdminRole } from "@/features/platform-staff/api/platform-staff.api";
+import type {
+  AdminRole,
+  PlatformStaffMember,
+} from "@/features/platform-staff/api/platform-staff.api";
 import {
   useAdminPermissions,
   useAdminRoles,
@@ -77,6 +89,13 @@ export function PlatformStaffView() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [nowMs] = React.useState(() => Date.now());
+  const [editingStaff, setEditingStaff] =
+    React.useState<PlatformStaffMember | null>(null);
+  const [editRoleCode, setEditRoleCode] = React.useState<string>("platform_admin");
+  const [editStatus, setEditStatus] = React.useState<
+    "active" | "inactive" | "suspended"
+  >("active");
 
   const [inviteEmail, setInviteEmail] = React.useState("");
   const [inviteRoleCode, setInviteRoleCode] = React.useState<
@@ -301,7 +320,10 @@ export function PlatformStaffView() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {(staffQuery.data ?? []).map((member) => (
+                    {(staffQuery.data ?? []).length === 0 ? (
+                      <TableEmptyRow colSpan={4} />
+                    ) : (
+                      (staffQuery.data ?? []).map((member) => (
                       <TableRow key={member.user_id}>
                         <TableCell>
                           <div className="font-medium text-foreground">
@@ -312,107 +334,62 @@ export function PlatformStaffView() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {superAdmin ? (
-                            <select
-                              value={member.role_code}
-                              disabled={updateStaffMutation.isPending}
-                              onChange={async (e) => {
-                                setStaffNotice(null);
-                                try {
-                                  await updateStaffMutation.mutateAsync({
-                                    userId: member.user_id,
-                                    payload: { role_code: e.target.value },
-                                  });
-                                  setStaffNotice({
-                                    type: "success",
-                                    text: `Updated role for ${member.full_name}.`,
-                                  });
-                                } catch (err) {
-                                  setStaffNotice({
-                                    type: "error",
-                                    text: formatError(err),
-                                  });
-                                }
-                              }}
-                              className="h-8 rounded-md border border-input bg-transparent px-2 text-xs"
-                            >
-                              <option value="super_admin">Super Admin</option>
-                              <option value="platform_admin">
-                                Platform Admin
-                              </option>
-                            </select>
-                          ) : (
-                            <Badge variant="secondary">
-                              {member.role_name}
-                            </Badge>
-                          )}
+                          <Badge variant="secondary">
+                            {member.role_name}
+                          </Badge>
                         </TableCell>
                         <TableCell>
-                          {superAdmin ? (
-                            <select
-                              value={member.status}
-                              disabled={updateStaffMutation.isPending}
-                              onChange={async (e) => {
-                                setStaffNotice(null);
-                                try {
-                                  await updateStaffMutation.mutateAsync({
-                                    userId: member.user_id,
-                                    payload: {
-                                      status: e.target.value as
-                                        | "active"
-                                        | "inactive"
-                                        | "suspended",
-                                    },
-                                  });
-                                  setStaffNotice({
-                                    type: "success",
-                                    text: `Updated status for ${member.full_name}.`,
-                                  });
-                                } catch (err) {
-                                  setStaffNotice({
-                                    type: "error",
-                                    text: formatError(err),
-                                  });
-                                }
-                              }}
-                              className="h-8 rounded-md border border-input bg-transparent px-2 text-xs"
-                            >
-                              <option value="active">active</option>
-                              <option value="inactive">inactive</option>
-                              <option value="suspended">suspended</option>
-                            </select>
-                          ) : (
-                            <StatusBadge status={member.status} />
-                          )}
+                          <StatusBadge status={member.status} />
                         </TableCell>
                         <TableCell className="text-right">
-                          {superAdmin &&
-                          member.user_id !== currentUser?.id ? (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              disabled={removeStaffMutation.isPending}
-                              onClick={async () => {
-                                setStaffNotice(null);
-                                try {
-                                  await removeStaffMutation.mutateAsync(
-                                    member.user_id,
+                          {superAdmin && member.role_code !== "super_admin" ? (
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  setEditingStaff(member);
+                                  setEditRoleCode(member.role_code);
+                                  setEditStatus(
+                                    (member.status as
+                                      | "active"
+                                      | "inactive"
+                                      | "suspended") || "active",
                                   );
-                                  setStaffNotice({
-                                    type: "success",
-                                    text: `Removed ${member.full_name} from platform staff.`,
-                                  });
-                                } catch (err) {
-                                  setStaffNotice({
-                                    type: "error",
-                                    text: formatError(err),
-                                  });
-                                }
-                              }}
-                            >
-                              <Trash2 className="size-3.5 text-destructive" />
-                            </Button>
+                                }}
+                              >
+                                <Pencil className="size-3.5" />
+                                Edit
+                              </Button>
+                              {member.user_id !== currentUser?.id ? (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  disabled={removeStaffMutation.isPending}
+                                  onClick={async () => {
+                                    setStaffNotice(null);
+                                    try {
+                                      await removeStaffMutation.mutateAsync(
+                                        member.user_id,
+                                      );
+                                      setStaffNotice({
+                                        type: "success",
+                                        text: `Removed ${member.full_name} from platform staff.`,
+                                      });
+                                    } catch (err) {
+                                      setStaffNotice({
+                                        type: "error",
+                                        text: formatError(err),
+                                      });
+                                    }
+                                  }}
+                                >
+                                  <Trash2 className="size-3.5 text-destructive" />
+                                </Button>
+                              ) : null}
+                            </div>
                           ) : (
                             <span className="text-xs text-muted-foreground">
                               —
@@ -420,7 +397,8 @@ export function PlatformStaffView() {
                           )}
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ))
+                    )}
                   </TableBody>
                 </Table>
               )}
@@ -511,55 +489,75 @@ export function PlatformStaffView() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {(invitationsQuery.data ?? []).map((inv) => (
-                        <TableRow key={inv.id}>
-                          <TableCell className="text-xs font-medium">
-                            {inv.email || inv.phone || "—"}
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            {inv.role_name}
-                          </TableCell>
-                          <TableCell>
-                            <StatusBadge status={inv.status} />
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {new Date(inv.expires_at).toLocaleDateString()}
-                          </TableCell>
-                          <TableCell className="text-right">
-                            {inv.status === "pending" ? (
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                disabled={revokeInviteMutation.isPending}
-                                onClick={async () => {
-                                  setInviteNotice(null);
-                                  try {
-                                    await revokeInviteMutation.mutateAsync(
-                                      inv.id,
-                                    );
-                                    setInviteNotice({
-                                      type: "success",
-                                      text: "Invitation revoked.",
-                                    });
-                                  } catch (err) {
-                                    setInviteNotice({
-                                      type: "error",
-                                      text: formatError(err),
-                                    });
-                                  }
-                                }}
-                              >
-                                Revoke
-                              </Button>
-                            ) : (
-                              <span className="text-xs text-muted-foreground">
-                                —
-                              </span>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))}
+                      {(invitationsQuery.data ?? []).length === 0 ? (
+                        <TableEmptyRow colSpan={5} />
+                      ) : (
+                        (invitationsQuery.data ?? []).map((inv) => {
+                          const invStatus =
+                            inv.status ??
+                            (inv.revoked_at
+                              ? "revoked"
+                              : inv.accepted_at
+                                ? "accepted"
+                                : new Date(inv.expires_at).getTime() <= nowMs
+                                  ? "expired"
+                                  : "pending");
+                          const roleLabel =
+                            inv.role_name ??
+                            roles.find((r) => r.code === inv.role_code)?.name ??
+                            inv.role_code;
+
+                          return (
+                            <TableRow key={inv.id}>
+                              <TableCell className="text-xs font-medium">
+                                {inv.email || inv.phone || "—"}
+                              </TableCell>
+                              <TableCell className="text-xs">
+                                {roleLabel}
+                              </TableCell>
+                              <TableCell>
+                                <StatusBadge status={invStatus} />
+                              </TableCell>
+                              <TableCell className="text-xs text-muted-foreground">
+                                {new Date(inv.expires_at).toLocaleDateString()}
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {invStatus === "pending" ? (
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    disabled={revokeInviteMutation.isPending}
+                                    onClick={async () => {
+                                      setInviteNotice(null);
+                                      try {
+                                        await revokeInviteMutation.mutateAsync(
+                                          inv.id,
+                                        );
+                                        setInviteNotice({
+                                          type: "success",
+                                          text: "Invitation revoked.",
+                                        });
+                                      } catch (err) {
+                                        setInviteNotice({
+                                          type: "error",
+                                          text: formatError(err),
+                                        });
+                                      }
+                                    }}
+                                  >
+                                    Revoke
+                                  </Button>
+                                ) : (
+                                  <span className="text-xs text-muted-foreground">
+                                    —
+                                  </span>
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
+                      )}
                     </TableBody>
                   </Table>
                 )}
@@ -802,6 +800,102 @@ export function PlatformStaffView() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <Dialog
+        open={Boolean(editingStaff)}
+        onOpenChange={(open) => {
+          if (!open) setEditingStaff(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Platform Staff</DialogTitle>
+            <DialogDescription>
+              {editingStaff
+                ? `Update role and status for ${editingStaff.full_name} (${editingStaff.email ?? "—"}).`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!editingStaff) return;
+              setStaffNotice(null);
+              try {
+                await updateStaffMutation.mutateAsync({
+                  userId: editingStaff.user_id,
+                  payload: {
+                    role_code: editRoleCode,
+                    status: editStatus,
+                  },
+                });
+                setStaffNotice({
+                  type: "success",
+                  text: `Updated ${editingStaff.full_name}.`,
+                });
+                setEditingStaff(null);
+              } catch (err) {
+                setStaffNotice({
+                  type: "error",
+                  text: formatError(err),
+                });
+              }
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-staff-role">Role</Label>
+              <select
+                id="edit-staff-role"
+                value={editRoleCode}
+                onChange={(e) => setEditRoleCode(e.target.value)}
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+              >
+                {(roles.length > 0
+                  ? roles
+                  : [
+                      { code: "platform_admin", name: "Platform Admin" },
+                      { code: "super_admin", name: "Super Admin" },
+                    ]
+                ).map((role) => (
+                  <option key={role.code} value={role.code}>
+                    {role.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-staff-status">Status</Label>
+              <select
+                id="edit-staff-status"
+                value={editStatus}
+                onChange={(e) =>
+                  setEditStatus(
+                    e.target.value as "active" | "inactive" | "suspended",
+                  )
+                }
+                className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+              >
+                <option value="active">active</option>
+                <option value="inactive">inactive</option>
+                <option value="suspended">suspended</option>
+              </select>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditingStaff(null)}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={updateStaffMutation.isPending}>
+                {updateStaffMutation.isPending ? "Saving..." : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
