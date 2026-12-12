@@ -71,12 +71,13 @@ export const adminNavGroups: NavGroup[] = [
     ],
   },
   {
-    label: "Account",
+    label: "System",
     items: [
       {
-        title: "Security & Settings",
+        title: "Platform Settings",
         href: "/admin/settings",
         icon: Settings,
+        roles: ["super_admin", "platform_admin"],
       },
     ],
   },

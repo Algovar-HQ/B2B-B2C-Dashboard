@@ -41,10 +41,36 @@ export function isSellerUser(roles: readonly string[] | undefined): boolean {
   return hasAnyRole(roles, SELLER_PORTAL_ROLES);
 }
 
+/**
+ * Strict portal barrier:
+ * - Admin portal is strictly for platform admins (and never seller accounts).
+ * - Seller portal is strictly for seller accounts (and never platform admins).
+ */
+export function canAccessAdminPortal(
+  roles: readonly string[] | undefined,
+): boolean {
+  return isPlatformAdmin(roles) && !isSellerUser(roles);
+}
+
+export function canAccessSellerPortal(
+  roles: readonly string[] | undefined,
+): boolean {
+  return isSellerUser(roles) && !isPlatformAdmin(roles);
+}
+
+export function canAccessPortal(
+  portal: "admin" | "seller",
+  roles: readonly string[] | undefined,
+): boolean {
+  return portal === "admin"
+    ? canAccessAdminPortal(roles)
+    : canAccessSellerPortal(roles);
+}
+
 export function getDefaultPortalPath(
   roles: readonly string[] | undefined,
 ): "/admin" | "/seller" | "/unauthorized" {
-  if (isPlatformAdmin(roles)) return "/admin";
-  if (isSellerUser(roles)) return "/seller";
+  if (canAccessAdminPortal(roles)) return "/admin";
+  if (canAccessSellerPortal(roles)) return "/seller";
   return "/unauthorized";
 }

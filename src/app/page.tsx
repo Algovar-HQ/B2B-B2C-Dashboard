@@ -26,7 +26,10 @@ export default function HomePage() {
           </div>
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" asChild className="rounded-md">
-              <Link href="/login">Sign In</Link>
+              <Link href="/seller/login">Seller Sign In</Link>
+            </Button>
+            <Button size="sm" asChild className="rounded-md">
+              <Link href="/admin/login">Admin Sign In</Link>
             </Button>
             <ThemeToggle />
           </div>
@@ -69,7 +72,7 @@ export default function HomePage() {
             </CardHeader>
             <CardContent>
               <Button asChild className="w-full justify-between rounded-md">
-                <Link href="/admin">
+                <Link href="/admin/login">
                   <span>Open Super Admin Console</span>
                   <ArrowRight className="size-4" />
                 </Link>
@@ -100,7 +103,7 @@ export default function HomePage() {
                 asChild
                 className="w-full justify-between rounded-md"
               >
-                <Link href="/seller">
+                <Link href="/seller/login">
                   <span>Open Seller Workspace</span>
                   <ArrowRight className="size-4" />
                 </Link>
