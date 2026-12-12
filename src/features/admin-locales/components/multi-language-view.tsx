@@ -182,14 +182,6 @@ export function MultiLanguageView() {
       <PageHeader
         title="Multi-Language Management"
         description="Manage supported platform languages and choose the default language used for visitors."
-        actions={
-          canWrite ? (
-            <Button type="button" onClick={handleOpenCreate}>
-              <Plus className="size-4" />
-              Add Language
-            </Button>
-          ) : undefined
-        }
       />
 
       {errorText ? (
@@ -199,11 +191,19 @@ export function MultiLanguageView() {
       ) : null}
 
       <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Supported Languages</CardTitle>
-          <CardDescription className="text-xs">
-            Visitors without a saved preference will default to the active default language.
-          </CardDescription>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <div>
+            <CardTitle className="text-base">Supported Languages</CardTitle>
+            <CardDescription className="text-xs">
+              Visitors without a saved preference will default to the active default language.
+            </CardDescription>
+          </div>
+          {canWrite ? (
+            <Button type="button" size="sm" onClick={handleOpenCreate}>
+              <Plus className="size-4" />
+              Add Language
+            </Button>
+          ) : null}
         </CardHeader>
         <CardContent className="p-0">
           {localesQuery.isLoading ? (
