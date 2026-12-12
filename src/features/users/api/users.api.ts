@@ -64,4 +64,19 @@ export const usersApi = {
       method: "POST",
     });
   },
+
+  sendVerificationEmail(id: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(
+      `/users/${id}/send-verification-email`,
+      {
+        method: "POST",
+      },
+    );
+  },
+
+  sendPasswordReset(id: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(`/users/${id}/send-password-reset`, {
+      method: "POST",
+    });
+  },
 };

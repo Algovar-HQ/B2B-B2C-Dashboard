@@ -2,13 +2,17 @@
 
 import * as React from "react";
 import {
+  Eye,
   KeyRound,
   LockOpen,
+  MailCheck,
+  MailQuestion,
   Search,
   ShieldAlert,
   UserCheck,
   UserX,
 } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +25,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -37,6 +48,8 @@ import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import {
   useAssignUserRoles,
   useResetUserMfa,
+  useSendUserPasswordReset,
+  useSendUserVerificationEmail,
   useUnlockUser,
   useUpdateUserStatus,
   useUserDetail,
@@ -76,10 +89,7 @@ export function UsersView() {
     null,
   );
   const [draftRoles, setDraftRoles] = React.useState<string[] | null>(null);
-  const [notice, setNotice] = React.useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const [errorText, setErrorText] = React.useState<string | null>(null);
 
   const usersQuery = useUsersList({
     page,
@@ -97,11 +107,13 @@ export function UsersView() {
   const items = usersQuery.data?.items ?? [];
   const meta = usersQuery.data?.meta;
 
-  const activeUserId = selectedUserId ?? items[0]?.id ?? null;
-  const userDetailQuery = useUserDetail(activeUserId, Boolean(activeUserId));
+  const userDetailQuery = useUserDetail(
+    selectedUserId,
+    Boolean(selectedUserId),
+  );
   const selectedUser =
     userDetailQuery.data ??
-    items.find((item) => item.id === activeUserId) ??
+    items.find((item) => item.id === selectedUserId) ??
     null;
 
   const currentRoles = draftRoles ?? selectedUser?.roles ?? [];
@@ -110,6 +122,8 @@ export function UsersView() {
   const updateStatusMutation = useUpdateUserStatus();
   const unlockMutation = useUnlockUser();
   const resetMfaMutation = useResetUserMfa();
+  const sendVerificationMutation = useSendUserVerificationEmail();
+  const sendPasswordResetMutation = useSendUserPasswordReset();
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -117,75 +131,91 @@ export function UsersView() {
     setAppliedSearch(searchInput.trim());
   };
 
-  const handleSelectUser = (id: string) => {
+  const handleOpenUser = (id: string) => {
     setSelectedUserId(id);
     setDraftRoles(null);
-    setNotice(null);
+    setErrorText(null);
   };
 
   const handleSaveRoles = async () => {
     if (!selectedUser || currentRoles.length === 0) return;
-    setNotice(null);
+    setErrorText(null);
     try {
       await assignRolesMutation.mutateAsync({
         id: selectedUser.id,
         roles: currentRoles,
       });
       setDraftRoles(null);
-      setNotice({
-        type: "success",
-        text: `Updated roles for ${selectedUser.email ?? selectedUser.full_name}.`,
-      });
+      toast.success(
+        `Updated roles for ${selectedUser.email ?? selectedUser.full_name}.`,
+      );
     } catch (err) {
-      setNotice({ type: "error", text: formatError(err) });
+      setErrorText(formatError(err));
     }
   };
 
   const handleToggleStatus = async () => {
     if (!selectedUser) return;
-    setNotice(null);
+    setErrorText(null);
     try {
       const nextActive = !selectedUser.is_active;
       await updateStatusMutation.mutateAsync({
         id: selectedUser.id,
         isActive: nextActive,
       });
-      setNotice({
-        type: "success",
-        text: nextActive
+      toast.success(
+        nextActive
           ? "User account activated."
           : "User account deactivated and sessions revoked.",
-      });
+      );
     } catch (err) {
-      setNotice({ type: "error", text: formatError(err) });
+      setErrorText(formatError(err));
     }
   };
 
   const handleUnlock = async () => {
     if (!selectedUser) return;
-    setNotice(null);
+    setErrorText(null);
     try {
       await unlockMutation.mutateAsync(selectedUser.id);
-      setNotice({
-        type: "success",
-        text: "Cleared login lockout counters for user.",
-      });
+      toast.success("Cleared login lockout counters for user.");
     } catch (err) {
-      setNotice({ type: "error", text: formatError(err) });
+      setErrorText(formatError(err));
     }
   };
 
   const handleResetMfa = async () => {
     if (!selectedUser) return;
-    setNotice(null);
+    setErrorText(null);
     try {
       await resetMfaMutation.mutateAsync(selectedUser.id);
-      setNotice({
-        type: "success",
-        text: "MFA disabled, backup codes cleared, and active sessions revoked.",
-      });
+      toast.success(
+        "MFA disabled, backup codes cleared, and active sessions revoked.",
+      );
     } catch (err) {
-      setNotice({ type: "error", text: formatError(err) });
+      setErrorText(formatError(err));
+    }
+  };
+
+  const handleSendVerificationEmail = async () => {
+    if (!selectedUser) return;
+    setErrorText(null);
+    try {
+      const res = await sendVerificationMutation.mutateAsync(selectedUser.id);
+      toast.success(res.message || "Verification email sent.");
+    } catch (err) {
+      setErrorText(formatError(err));
+    }
+  };
+
+  const handleSendPasswordReset = async () => {
+    if (!selectedUser) return;
+    setErrorText(null);
+    try {
+      const res = await sendPasswordResetMutation.mutateAsync(selectedUser.id);
+      toast.success(res.message || "Password reset email sent.");
+    } catch (err) {
+      setErrorText(formatError(err));
     }
   };
 
@@ -193,20 +223,8 @@ export function UsersView() {
     <div className="space-y-6">
       <PageHeader
         title="Users & Account Administration"
-        description="Search marketplace accounts, inspect profile security posture, assign roles, unlock accounts, and reset MFA."
+        description="Search marketplace accounts, inspect user details, assign roles, and manage security or email recovery actions."
       />
-
-      {notice ? (
-        <div
-          className={
-            notice.type === "error"
-              ? "rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive"
-              : "rounded-md border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm text-emerald-700 dark:text-emerald-300"
-          }
-        >
-          {notice.text}
-        </div>
-      ) : null}
 
       <Card>
         <CardContent className="pt-6">
@@ -269,271 +287,350 @@ export function UsersView() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-base">Marketplace Users</CardTitle>
-              <CardDescription className="text-xs">
-                {meta ? `${meta.total} total accounts` : "Loading accounts..."}
-              </CardDescription>
-            </div>
-            {meta && meta.total_pages > 1 ? (
-              <div className="flex items-center gap-2 text-xs">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <span className="text-muted-foreground">
-                  Page {meta.page} of {meta.total_pages}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page >= meta.total_pages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            ) : null}
-          </CardHeader>
-          <CardContent className="p-0">
-            {usersQuery.isLoading ? (
-              <div className="space-y-2 p-6">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Roles</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>MFA</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.length === 0 ? (
-                    <TableEmptyRow colSpan={4} />
-                  ) : (
-                    items.map((user) => {
-                      const isSelected = selectedUser?.id === user.id;
-                      return (
-                        <TableRow
-                          key={user.id}
-                          onClick={() => handleSelectUser(user.id)}
-                          className={
-                            isSelected
-                              ? "cursor-pointer bg-muted/60"
-                              : "cursor-pointer"
-                          }
-                        >
-                          <TableCell>
-                            <div className="font-medium">{user.full_name}</div>
-                            <div className="text-xs text-muted-foreground">
-                              {user.email ?? user.phone ?? `ID #${user.id}`}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-wrap gap-1">
-                              {user.roles.map((role) => (
-                                <Badge
-                                  key={role}
-                                  variant="secondary"
-                                  className="font-mono text-[10px]"
-                                >
-                                  {role}
-                                </Badge>
-                              ))}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <StatusBadge
-                              status={user.is_active ? "active" : "inactive"}
-                            />
-                          </TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={user.mfa_enabled ? "default" : "outline"}
-                              className="text-[10px]"
-                            >
-                              {user.mfa_enabled ? "Enabled" : "Off"}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle className="text-base">
-              {selectedUser ? selectedUser.full_name : "Account Details"}
-            </CardTitle>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-2">
+          <div>
+            <CardTitle className="text-base">Marketplace Users</CardTitle>
             <CardDescription className="text-xs">
-              {selectedUser
-                ? `${selectedUser.email ?? "No email"} · ID #${selectedUser.id}`
-                : "Select a user row to inspect or manage account controls."}
+              {meta ? `${meta.total} total accounts` : "Loading accounts..."}
             </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            {!selectedUser ? (
-              <p className="text-sm text-muted-foreground">
-                No user selected.
-              </p>
-            ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3 rounded-md border border-border/60 bg-muted/20 p-3 text-xs">
-                  <div>
-                    <div className="text-muted-foreground">Country / Locale</div>
-                    <div className="font-medium">
-                      {selectedUser.country_code ?? "—"} · {selectedUser.locale}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground">Timezone</div>
-                    <div className="font-medium">
-                      {selectedUser.timezone ?? "—"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground">Email Verified</div>
-                    <div className="font-medium">
-                      {selectedUser.email_verified_at ? "Verified" : "Unverified"}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground">Phone</div>
-                    <div className="font-medium">
-                      {selectedUser.phone ?? "—"}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Assigned Roles</Label>
-                  <div className="grid gap-1.5 rounded-md border border-border p-3">
-                    {ASSIGNABLE_ROLES.map((role) => {
-                      const checked = currentRoles.includes(role.code);
-                      const checkboxId = `user-role-${role.code}`;
-                      return (
-                        <label
-                          key={role.code}
-                          htmlFor={checkboxId}
-                          className="flex cursor-pointer items-center gap-2.5 rounded-sm p-1 text-xs hover:bg-muted/60"
+          </div>
+          {meta && meta.total_pages > 1 ? (
+            <div className="flex items-center gap-2 text-xs">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-muted-foreground">
+                Page {meta.page} of {meta.total_pages}
+              </span>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                disabled={page >= meta.total_pages}
+                onClick={() => setPage((p) => p + 1)}
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+        </CardHeader>
+        <CardContent className="p-0">
+          {usersQuery.isLoading ? (
+            <div className="space-y-2 p-6">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>User</TableHead>
+                  <TableHead>Roles</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>MFA</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.length === 0 ? (
+                  <TableEmptyRow colSpan={5} />
+                ) : (
+                  items.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell>
+                        <div className="font-medium">{user.full_name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {user.email ?? user.phone ?? `ID #${user.id}`}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex flex-wrap gap-1">
+                          {user.roles.map((role) => (
+                            <Badge
+                              key={role}
+                              variant="secondary"
+                              className="font-mono text-[10px]"
+                            >
+                              {role}
+                            </Badge>
+                          ))}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <StatusBadge
+                          status={user.is_active ? "active" : "inactive"}
+                        />
+                      </TableCell>
+                      <TableCell>
+                        <Badge
+                          variant={user.mfa_enabled ? "default" : "outline"}
+                          className="text-[10px]"
                         >
-                          <Checkbox
-                            id={checkboxId}
-                            checked={checked}
-                            disabled={!canWrite}
-                            onCheckedChange={(value) => {
-                              const isChecked = value === true;
-                              const next = isChecked
-                                ? [...currentRoles, role.code]
-                                : currentRoles.filter((r) => r !== role.code);
-                              setDraftRoles(next);
-                            }}
-                          />
-                          <span className="font-medium">{role.label}</span>
-                          <span className="font-mono text-[11px] text-muted-foreground">
-                            ({role.code})
-                          </span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                  {canWrite ? (
-                    <div className="flex justify-end pt-1">
-                      <Button
-                        type="button"
-                        size="sm"
-                        disabled={
-                          assignRolesMutation.isPending ||
-                          currentRoles.length === 0
-                        }
-                        onClick={handleSaveRoles}
-                      >
-                        {assignRolesMutation.isPending
-                          ? "Saving..."
-                          : "Save Roles"}
-                      </Button>
-                    </div>
-                  ) : null}
-                </div>
+                          {user.mfa_enabled ? "Enabled" : "Off"}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleOpenUser(user.id)}
+                        >
+                          <Eye className="size-3.5" />
+                          View
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
 
+      <Dialog
+        open={Boolean(selectedUserId)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setSelectedUserId(null);
+            setDraftRoles(null);
+            setErrorText(null);
+          }
+        }}
+      >
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>
+              {selectedUser ? selectedUser.full_name : "Account Details"}
+            </DialogTitle>
+            <DialogDescription>
+              {selectedUser
+                ? `${selectedUser.email ?? "No email"} · User ID #${selectedUser.id}`
+                : "Loading user information..."}
+            </DialogDescription>
+          </DialogHeader>
+
+          {errorText ? (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {errorText}
+            </div>
+          ) : null}
+
+          {!selectedUser ? (
+            <Skeleton className="h-48 w-full" />
+          ) : (
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-3 rounded-md border border-border/60 bg-muted/20 p-3 text-xs">
+                <div>
+                  <div className="text-muted-foreground">Account Status</div>
+                  <div className="mt-0.5">
+                    <StatusBadge
+                      status={selectedUser.is_active ? "active" : "inactive"}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Email Verification</div>
+                  <div className="mt-0.5 font-medium">
+                    {selectedUser.email_verified_at
+                      ? "Verified"
+                      : "Unverified"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Phone</div>
+                  <div className="font-medium">
+                    {selectedUser.phone ?? "—"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Phone Verified</div>
+                  <div className="font-medium">
+                    {selectedUser.phone_verified_at ? "Verified" : "Unverified"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Country / Locale</div>
+                  <div className="font-medium">
+                    {selectedUser.country_code ?? "—"} · {selectedUser.locale}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Timezone</div>
+                  <div className="font-medium">
+                    {selectedUser.timezone ?? "—"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">MFA Status</div>
+                  <div className="font-medium">
+                    {selectedUser.mfa_enabled ? "Enabled" : "Off"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Last Login</div>
+                  <div className="font-medium">
+                    {selectedUser.last_login_at
+                      ? new Date(selectedUser.last_login_at).toLocaleString()
+                      : "Never"}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Joined</div>
+                  <div className="font-medium">
+                    {new Date(selectedUser.created_at).toLocaleDateString()}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-muted-foreground">Phone Country</div>
+                  <div className="font-mono font-medium">
+                    {selectedUser.phone_country_code ?? "—"}
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label>Assigned Roles</Label>
+                <div className="grid gap-1.5 rounded-md border border-border p-3 sm:grid-cols-2">
+                  {ASSIGNABLE_ROLES.map((role) => {
+                    const checked = currentRoles.includes(role.code);
+                    const checkboxId = `user-role-${role.code}`;
+                    return (
+                      <label
+                        key={role.code}
+                        htmlFor={checkboxId}
+                        className="flex cursor-pointer items-center gap-2.5 rounded-sm p-1 text-xs hover:bg-muted/60"
+                      >
+                        <Checkbox
+                          id={checkboxId}
+                          checked={checked}
+                          disabled={!canWrite}
+                          onCheckedChange={(value) => {
+                            const isChecked = value === true;
+                            const next = isChecked
+                              ? [...currentRoles, role.code]
+                              : currentRoles.filter((r) => r !== role.code);
+                            setDraftRoles(next);
+                          }}
+                        />
+                        <span className="font-medium">{role.label}</span>
+                      </label>
+                    );
+                  })}
+                </div>
                 {canWrite ? (
-                  <div className="space-y-2 border-t border-border/60 pt-4">
-                    <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                      <ShieldAlert className="size-3.5" />
-                      Security & Recovery Actions
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant={
-                          selectedUser.is_active ? "destructive" : "default"
-                        }
-                        disabled={updateStatusMutation.isPending}
-                        onClick={handleToggleStatus}
-                      >
-                        {selectedUser.is_active ? (
-                          <>
-                            <UserX className="size-3.5" />
-                            Deactivate
-                          </>
-                        ) : (
-                          <>
-                            <UserCheck className="size-3.5" />
-                            Activate
-                          </>
-                        )}
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={unlockMutation.isPending}
-                        onClick={handleUnlock}
-                      >
-                        <LockOpen className="size-3.5" />
-                        Unlock Account
-                      </Button>
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="outline"
-                        disabled={
-                          resetMfaMutation.isPending ||
-                          !selectedUser.mfa_enabled
-                        }
-                        onClick={handleResetMfa}
-                      >
-                        <KeyRound className="size-3.5" />
-                        Reset MFA
-                      </Button>
-                    </div>
+                  <div className="flex justify-end pt-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={
+                        assignRolesMutation.isPending ||
+                        currentRoles.length === 0
+                      }
+                      onClick={handleSaveRoles}
+                    >
+                      {assignRolesMutation.isPending
+                        ? "Saving..."
+                        : "Save Roles"}
+                    </Button>
                   </div>
                 ) : null}
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
+              </div>
+
+              {canWrite ? (
+                <div className="space-y-2 border-t border-border/60 pt-4">
+                  <div className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <ShieldAlert className="size-3.5" />
+                    Account, Security & Email Actions
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={
+                        selectedUser.is_active ? "destructive" : "default"
+                      }
+                      disabled={updateStatusMutation.isPending}
+                      onClick={handleToggleStatus}
+                    >
+                      {selectedUser.is_active ? (
+                        <>
+                          <UserX className="size-3.5" />
+                          Deactivate
+                        </>
+                      ) : (
+                        <>
+                          <UserCheck className="size-3.5" />
+                          Activate
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={unlockMutation.isPending}
+                      onClick={handleUnlock}
+                    >
+                      <LockOpen className="size-3.5" />
+                      Unlock Account
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={
+                        resetMfaMutation.isPending || !selectedUser.mfa_enabled
+                      }
+                      onClick={handleResetMfa}
+                    >
+                      <KeyRound className="size-3.5" />
+                      Reset MFA
+                    </Button>
+                    {!selectedUser.email_verified_at && selectedUser.email ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={sendVerificationMutation.isPending}
+                        onClick={handleSendVerificationEmail}
+                      >
+                        <MailCheck className="size-3.5" />
+                        {sendVerificationMutation.isPending
+                          ? "Sending..."
+                          : "Send Verification Email"}
+                      </Button>
+                    ) : null}
+                    {selectedUser.email && selectedUser.is_active ? (
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        disabled={sendPasswordResetMutation.isPending}
+                        onClick={handleSendPasswordReset}
+                      >
+                        <MailQuestion className="size-3.5" />
+                        {sendPasswordResetMutation.isPending
+                          ? "Sending..."
+                          : "Send Password Reset"}
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

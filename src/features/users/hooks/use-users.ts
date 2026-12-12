@@ -84,3 +84,15 @@ export function useResetUserMfa() {
     },
   });
 }
+
+export function useSendUserVerificationEmail() {
+  return useMutation({
+    mutationFn: (id: string) => usersApi.sendVerificationEmail(id),
+  });
+}
+
+export function useSendUserPasswordReset() {
+  return useMutation({
+    mutationFn: (id: string) => usersApi.sendPasswordReset(id),
+  });
+}

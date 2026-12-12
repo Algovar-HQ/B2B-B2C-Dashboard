@@ -14,6 +14,7 @@ import {
   Trash2,
   UserCog,
 } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -215,10 +216,7 @@ export function AdminSettingsView() {
     try {
       await updateProfileMutation.mutateAsync(parsed.data);
       setProfileDraft(null);
-      setProfileNotice({
-        type: "success",
-        text: "Admin profile updated successfully.",
-      });
+      toast.success("Admin profile updated successfully.");
     } catch (err) {
       setProfileNotice({ type: "error", text: formatError(err) });
     }
@@ -250,7 +248,7 @@ export function AdminSettingsView() {
     setAvatarNotice(null);
     try {
       await uploadAvatarMutation.mutateAsync(file);
-      setAvatarNotice({ type: "success", text: "Avatar updated successfully." });
+      toast.success("Avatar updated successfully.");
     } catch (err) {
       setAvatarNotice({ type: "error", text: formatError(err) });
     }
@@ -260,7 +258,7 @@ export function AdminSettingsView() {
     setAvatarNotice(null);
     try {
       await deleteAvatarMutation.mutateAsync();
-      setAvatarNotice({ type: "success", text: "Avatar removed." });
+      toast.success("Avatar removed.");
     } catch (err) {
       setAvatarNotice({ type: "error", text: formatError(err) });
     }
@@ -292,10 +290,9 @@ export function AdminSettingsView() {
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
-      setPasswordNotice({
-        type: "success",
-        text: res.message || "Password changed and other sessions revoked.",
-      });
+      toast.success(
+        res.message || "Password changed and other sessions revoked.",
+      );
     } catch (err) {
       setPasswordNotice({ type: "error", text: formatError(err) });
     }
@@ -330,10 +327,9 @@ export function AdminSettingsView() {
       setBackupCodes(res.backup_codes);
       setMfaSetupData(null);
       setMfaEnableCode("");
-      setMfaNotice({
-        type: "success",
-        text: "TOTP MFA is now enabled. Save your backup codes securely.",
-      });
+      toast.success(
+        "TOTP MFA is now enabled. Save your backup codes securely.",
+      );
     } catch (err) {
       setMfaNotice({ type: "error", text: formatError(err) });
     }
@@ -360,10 +356,7 @@ export function AdminSettingsView() {
       setDisablePassword("");
       setDisableCode("");
       setBackupCodes(null);
-      setMfaNotice({
-        type: "success",
-        text: res.message || "TOTP MFA has been disabled.",
-      });
+      toast.success(res.message || "TOTP MFA has been disabled.");
     } catch (err) {
       setMfaNotice({ type: "error", text: formatError(err) });
     }
@@ -378,7 +371,7 @@ export function AdminSettingsView() {
         router.replace("/login");
         return;
       }
-      setSessionsNotice({ type: "success", text: "Session revoked." });
+      toast.success("Session revoked.");
     } catch (err) {
       setSessionsNotice({ type: "error", text: formatError(err) });
     }

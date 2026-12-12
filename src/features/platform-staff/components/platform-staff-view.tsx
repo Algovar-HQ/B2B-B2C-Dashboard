@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Pencil, Plus, Shield, Trash2, UserPlus } from "lucide-react";
+import { toast } from "sonner";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -190,10 +191,7 @@ export function PlatformStaffView() {
     try {
       await createInviteMutation.mutateAsync(parsed.data);
       setInviteEmail("");
-      setInviteNotice({
-        type: "success",
-        text: `Invitation sent to ${parsed.data.email}.`,
-      });
+      toast.success(`Invitation sent to ${parsed.data.email}.`);
     } catch (err) {
       setInviteNotice({ type: "error", text: formatError(err) });
     }
@@ -214,10 +212,7 @@ export function PlatformStaffView() {
       setNewRoleDescription("");
       setSelectedRoleId(created.id);
       setRoleDraft(null);
-      setRoleNotice({
-        type: "success",
-        text: `Created role "${created.code}".`,
-      });
+      toast.success(`Created role "${created.code}".`);
     } catch (err) {
       setRoleNotice({ type: "error", text: formatError(err) });
     }
@@ -239,10 +234,7 @@ export function PlatformStaffView() {
         permissionCodes: currentRolePermissions,
       });
       setRoleDraft(null);
-      setRoleNotice({
-        type: "success",
-        text: `Saved role "${activeRole.code}" and permissions.`,
-      });
+      toast.success(`Saved role "${activeRole.code}" and permissions.`);
     } catch (err) {
       setRoleNotice({ type: "error", text: formatError(err) });
     }
@@ -256,10 +248,7 @@ export function PlatformStaffView() {
         setSelectedRoleId(null);
         setRoleDraft(null);
       }
-      setRoleNotice({
-        type: "success",
-        text: `Deleted role "${role.code}".`,
-      });
+      toast.success(`Deleted role "${role.code}".`);
     } catch (err) {
       setRoleNotice({ type: "error", text: formatError(err) });
     }
@@ -346,8 +335,10 @@ export function PlatformStaffView() {
                             <div className="inline-flex items-center justify-end gap-1">
                               <Button
                                 type="button"
-                                variant="outline"
+                                variant="ghost"
                                 size="sm"
+                                title="Edit staff"
+                                aria-label="Edit staff"
                                 onClick={() => {
                                   setEditingStaff(member);
                                   setEditRoleCode(member.role_code);
@@ -360,7 +351,6 @@ export function PlatformStaffView() {
                                 }}
                               >
                                 <Pencil className="size-3.5" />
-                                Edit
                               </Button>
                               {member.user_id !== currentUser?.id ? (
                                 <Button
@@ -374,10 +364,9 @@ export function PlatformStaffView() {
                                       await removeStaffMutation.mutateAsync(
                                         member.user_id,
                                       );
-                                      setStaffNotice({
-                                        type: "success",
-                                        text: `Removed ${member.full_name} from platform staff.`,
-                                      });
+                                      toast.success(
+                                        `Removed ${member.full_name} from platform staff.`,
+                                      );
                                     } catch (err) {
                                       setStaffNotice({
                                         type: "error",
@@ -534,10 +523,7 @@ export function PlatformStaffView() {
                                         await revokeInviteMutation.mutateAsync(
                                           inv.id,
                                         );
-                                        setInviteNotice({
-                                          type: "success",
-                                          text: "Invitation revoked.",
-                                        });
+                                        toast.success("Invitation revoked.");
                                       } catch (err) {
                                         setInviteNotice({
                                           type: "error",
@@ -829,10 +815,7 @@ export function PlatformStaffView() {
                     status: editStatus,
                   },
                 });
-                setStaffNotice({
-                  type: "success",
-                  text: `Updated ${editingStaff.full_name}.`,
-                });
+                toast.success(`Updated ${editingStaff.full_name}.`);
                 setEditingStaff(null);
               } catch (err) {
                 setStaffNotice({
