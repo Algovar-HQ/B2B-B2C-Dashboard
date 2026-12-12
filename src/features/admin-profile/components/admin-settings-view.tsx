@@ -15,6 +15,7 @@ import {
   UserCog,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -157,6 +158,7 @@ export function AdminSettingsView() {
     type: "success" | "error";
     text: string;
   } | null>(null);
+  const [confirmRemoveAvatar, setConfirmRemoveAvatar] = React.useState(false);
 
   const [profileNotice, setProfileNotice] = React.useState<{
     type: "success" | "error";
@@ -261,6 +263,8 @@ export function AdminSettingsView() {
       toast.success("Avatar removed.");
     } catch (err) {
       setAvatarNotice({ type: "error", text: formatError(err) });
+    } finally {
+      setConfirmRemoveAvatar(false);
     }
   };
 
@@ -513,19 +517,20 @@ export function AdminSettingsView() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  disabled={uploadAvatarMutation.isPending}
+                  loading={uploadAvatarMutation.isPending}
                   onClick={() => fileInputRef.current?.click()}
                 >
-                  <Camera className="size-3.5" />
-                  {uploadAvatarMutation.isPending ? "Uploading..." : "Upload Avatar"}
+                  {!uploadAvatarMutation.isPending ? (
+                    <Camera className="size-3.5" />
+                  ) : null}
+                  Upload Avatar
                 </Button>
                 {profile.avatar_url ? (
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    disabled={deleteAvatarMutation.isPending}
-                    onClick={handleDeleteAvatar}
+                    onClick={() => setConfirmRemoveAvatar(true)}
                   >
                     <Trash2 className="size-3.5 text-destructive" />
                     Remove
@@ -647,8 +652,8 @@ export function AdminSettingsView() {
                 </div>
 
                 <div className="flex justify-end">
-                  <Button type="submit" disabled={updateProfileMutation.isPending}>
-                    {updateProfileMutation.isPending ? "Saving..." : "Save Profile"}
+                  <Button type="submit" loading={updateProfileMutation.isPending}>
+                    Save Profile
                   </Button>
                 </div>
               </form>
@@ -920,10 +925,8 @@ export function AdminSettingsView() {
                 </div>
 
                 <div className="flex justify-end">
-                  <Button type="submit" disabled={changePasswordMutation.isPending}>
-                    {changePasswordMutation.isPending
-                      ? "Updating..."
-                      : "Update Password"}
+                  <Button type="submit" loading={changePasswordMutation.isPending}>
+                    Update Password
                   </Button>
                 </div>
               </form>
@@ -1018,6 +1021,16 @@ export function AdminSettingsView() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <ConfirmDialog
+        open={confirmRemoveAvatar}
+        onOpenChange={setConfirmRemoveAvatar}
+        title="Remove Profile Avatar"
+        description="Are you sure you want to remove your profile image?"
+        confirmLabel="Remove Avatar"
+        loading={deleteAvatarMutation.isPending}
+        onConfirm={handleDeleteAvatar}
+      />
     </div>
   );
 }

@@ -17,3 +17,8 @@
   - Overview pages reuse `PageHeader`, `TodaySummaryCard`, `CompactStatStrip`, `AttentionCard`, `MetricTrendCard`, `ChannelBreakdownCard`, and `StatusBadge`.
 - **Table Empty States:**
   - Every data table (`<Table>` / `<TableBody>`) must render `<TableEmptyRow colSpan={...} />` (defaulting to `"No data found."`) inside `<TableBody>` whenever its dataset is empty, rather than leaving an empty `<tbody>` or replacing the table with an external div.
+- **Button Loading States:**
+  - Never replace button text with ellipsis strings like `"Saving..."`, `"Adding..."`, `"Creating..."`, or `"Sending..."`.
+  - Always pass `loading={mutation.isPending}` to `<Button>` (which renders a spinning `Loader2` icon and disables the button) while keeping the clear action label (e.g., `Save Changes`, `Add Language`).
+- **Delete & Destructive Confirmations:**
+  - Every delete, remove, or revoke action must open `<ConfirmDialog />` from `@/components/common/confirm-dialog` before calling the destructive mutation (never trigger deletion directly on click or use browser `window.confirm()`).

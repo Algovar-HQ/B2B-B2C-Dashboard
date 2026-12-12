@@ -532,15 +532,11 @@ export function UsersView() {
                     <Button
                       type="button"
                       size="sm"
-                      disabled={
-                        assignRolesMutation.isPending ||
-                        currentRoles.length === 0
-                      }
+                      loading={assignRolesMutation.isPending}
+                      disabled={currentRoles.length === 0}
                       onClick={handleSaveRoles}
                     >
-                      {assignRolesMutation.isPending
-                        ? "Saving..."
-                        : "Save Roles"}
+                      Save Roles
                     </Button>
                   </div>
                 ) : null}
@@ -601,13 +597,13 @@ export function UsersView() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={sendVerificationMutation.isPending}
+                        loading={sendVerificationMutation.isPending}
                         onClick={handleSendVerificationEmail}
                       >
-                        <MailCheck className="size-3.5" />
-                        {sendVerificationMutation.isPending
-                          ? "Sending..."
-                          : "Send Verification Email"}
+                        {!sendVerificationMutation.isPending ? (
+                          <MailCheck className="size-3.5" />
+                        ) : null}
+                        Send Verification Email
                       </Button>
                     ) : null}
                     {selectedUser.email && selectedUser.is_active ? (
@@ -615,13 +611,13 @@ export function UsersView() {
                         type="button"
                         size="sm"
                         variant="outline"
-                        disabled={sendPasswordResetMutation.isPending}
+                        loading={sendPasswordResetMutation.isPending}
                         onClick={handleSendPasswordReset}
                       >
-                        <MailQuestion className="size-3.5" />
-                        {sendPasswordResetMutation.isPending
-                          ? "Sending..."
-                          : "Send Password Reset"}
+                        {!sendPasswordResetMutation.isPending ? (
+                          <MailQuestion className="size-3.5" />
+                        ) : null}
+                        Send Password Reset
                       </Button>
                     ) : null}
                   </div>

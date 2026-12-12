@@ -91,3 +91,67 @@ export function getTimezoneOptions(): SearchableSelectOption[] {
 
   return cachedTimezoneOptions;
 }
+
+const STANDARD_LANGUAGE_CODES: ReadonlyArray<{ code: string; name: string }> = [
+  { code: "en", name: "English" },
+  { code: "en-US", name: "English (United States)" },
+  { code: "en-GB", name: "English (United Kingdom)" },
+  { code: "bn", name: "Bengali" },
+  { code: "ar", name: "Arabic" },
+  { code: "ar-AE", name: "Arabic (UAE)" },
+  { code: "ar-SA", name: "Arabic (Saudi Arabia)" },
+  { code: "fr", name: "French" },
+  { code: "fr-CA", name: "French (Canada)" },
+  { code: "es", name: "Spanish" },
+  { code: "es-MX", name: "Spanish (Mexico)" },
+  { code: "de", name: "German" },
+  { code: "it", name: "Italian" },
+  { code: "pt", name: "Portuguese" },
+  { code: "pt-BR", name: "Portuguese (Brazil)" },
+  { code: "nl", name: "Dutch" },
+  { code: "ru", name: "Russian" },
+  { code: "uk", name: "Ukrainian" },
+  { code: "pl", name: "Polish" },
+  { code: "tr", name: "Turkish" },
+  { code: "hi", name: "Hindi" },
+  { code: "ur", name: "Urdu" },
+  { code: "ta", name: "Tamil" },
+  { code: "te", name: "Telugu" },
+  { code: "mr", name: "Marathi" },
+  { code: "gu", name: "Gujarati" },
+  { code: "pa", name: "Punjabi" },
+  { code: "zh-CN", name: "Chinese (Simplified)" },
+  { code: "zh-TW", name: "Chinese (Traditional)" },
+  { code: "ja", name: "Japanese" },
+  { code: "ko", name: "Korean" },
+  { code: "vi", name: "Vietnamese" },
+  { code: "th", name: "Thai" },
+  { code: "id", name: "Indonesian" },
+  { code: "ms", name: "Malay" },
+  { code: "fil", name: "Filipino" },
+  { code: "fa", name: "Persian" },
+  { code: "he", name: "Hebrew" },
+  { code: "el", name: "Greek" },
+  { code: "cs", name: "Czech" },
+  { code: "ro", name: "Romanian" },
+  { code: "hu", name: "Hungarian" },
+  { code: "sv", name: "Swedish" },
+  { code: "da", name: "Danish" },
+  { code: "fi", name: "Finnish" },
+  { code: "no", name: "Norwegian" },
+  { code: "sw", name: "Swahili" },
+];
+
+let cachedLanguageCodeOptions: SearchableSelectOption[] | null = null;
+
+export function getLanguageCodeOptions(): SearchableSelectOption[] {
+  if (cachedLanguageCodeOptions) return cachedLanguageCodeOptions;
+
+  cachedLanguageCodeOptions = STANDARD_LANGUAGE_CODES.map(({ code, name }) => ({
+    value: code,
+    label: `${code} — ${name}`,
+    keywords: `${code} ${name}`,
+  }));
+
+  return cachedLanguageCodeOptions;
+}

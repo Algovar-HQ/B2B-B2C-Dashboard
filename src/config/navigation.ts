@@ -3,6 +3,7 @@ import {
   Building2,
   CreditCard,
   FileCheck2,
+  Languages,
   LayoutDashboard,
   ScrollText,
   Settings,
@@ -79,6 +80,13 @@ export const adminNavGroups: NavGroup[] = [
         href: "/admin/settings",
         icon: Settings,
         roles: ["super_admin", "platform_admin"],
+      },
+      {
+        title: "Multi-Language",
+        href: "/admin/multi-language",
+        icon: Languages,
+        roles: ["super_admin", "platform_admin"],
+        permissions: ["roles:read"],
       },
       {
         title: "Audit Logs",

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Pencil, Plus, Shield, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -39,6 +40,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCurrentUser } from "@/features/auth/hooks/use-auth";
 import type {
   AdminRole,
+  PlatformInvitation,
   PlatformStaffMember,
 } from "@/features/platform-staff/api/platform-staff.api";
 import {
@@ -97,6 +99,13 @@ export function PlatformStaffView() {
   const [editStatus, setEditStatus] = React.useState<
     "active" | "inactive" | "suspended"
   >("active");
+  const [removingStaff, setRemovingStaff] =
+    React.useState<PlatformStaffMember | null>(null);
+  const [revokingInvite, setRevokingInvite] =
+    React.useState<PlatformInvitation | null>(null);
+  const [deletingRole, setDeletingRole] = React.useState<AdminRole | null>(
+    null,
+  );
 
   const [inviteEmail, setInviteEmail] = React.useState("");
   const [inviteRoleCode, setInviteRoleCode] = React.useState<
@@ -240,17 +249,20 @@ export function PlatformStaffView() {
     }
   };
 
-  const handleDeleteRole = async (role: AdminRole) => {
+  const handleDeleteRole = async () => {
+    if (!deletingRole) return;
     setRoleNotice(null);
     try {
-      await deleteRoleMutation.mutateAsync(role.id);
-      if (selectedRoleId === role.id) {
+      await deleteRoleMutation.mutateAsync(deletingRole.id);
+      if (selectedRoleId === deletingRole.id) {
         setSelectedRoleId(null);
         setRoleDraft(null);
       }
-      toast.success(`Deleted role "${role.code}".`);
+      toast.success(`Deleted role "${deletingRole.code}".`);
+      setDeletingRole(null);
     } catch (err) {
       setRoleNotice({ type: "error", text: formatError(err) });
+      setDeletingRole(null);
     }
   };
 
@@ -357,23 +369,9 @@ export function PlatformStaffView() {
                                   type="button"
                                   variant="ghost"
                                   size="sm"
-                                  disabled={removeStaffMutation.isPending}
-                                  onClick={async () => {
-                                    setStaffNotice(null);
-                                    try {
-                                      await removeStaffMutation.mutateAsync(
-                                        member.user_id,
-                                      );
-                                      toast.success(
-                                        `Removed ${member.full_name} from platform staff.`,
-                                      );
-                                    } catch (err) {
-                                      setStaffNotice({
-                                        type: "error",
-                                        text: formatError(err),
-                                      });
-                                    }
-                                  }}
+                                  title="Remove platform staff"
+                                  aria-label="Remove platform staff"
+                                  onClick={() => setRemovingStaff(member)}
                                 >
                                   <Trash2 className="size-3.5 text-destructive" />
                                 </Button>
@@ -437,11 +435,11 @@ export function PlatformStaffView() {
                       <option value="super_admin">Super Admin</option>
                     </select>
                   </div>
-                  <Button type="submit" disabled={createInviteMutation.isPending}>
-                    <UserPlus className="size-3.5" />
-                    {createInviteMutation.isPending
-                      ? "Sending..."
-                      : "Send Invite"}
+                  <Button type="submit" loading={createInviteMutation.isPending}>
+                    {!createInviteMutation.isPending ? (
+                      <UserPlus className="size-3.5" />
+                    ) : null}
+                    Send Invite
                   </Button>
                 </form>
 
@@ -516,21 +514,7 @@ export function PlatformStaffView() {
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    disabled={revokeInviteMutation.isPending}
-                                    onClick={async () => {
-                                      setInviteNotice(null);
-                                      try {
-                                        await revokeInviteMutation.mutateAsync(
-                                          inv.id,
-                                        );
-                                        toast.success("Invitation revoked.");
-                                      } catch (err) {
-                                        setInviteNotice({
-                                          type: "error",
-                                          text: formatError(err),
-                                        });
-                                      }
-                                    }}
+                                    onClick={() => setRevokingInvite(inv)}
                                   >
                                     Revoke
                                   </Button>
@@ -599,9 +583,11 @@ export function PlatformStaffView() {
                       required
                     />
                   </div>
-                  <Button type="submit" disabled={createRoleMutation.isPending}>
-                    <Plus className="size-3.5" />
-                    {createRoleMutation.isPending ? "Creating..." : "Add Role"}
+                  <Button type="submit" loading={createRoleMutation.isPending}>
+                    {!createRoleMutation.isPending ? (
+                      <Plus className="size-3.5" />
+                    ) : null}
+                    Add Role
                   </Button>
                 </form>
               </CardContent>
@@ -658,8 +644,7 @@ export function PlatformStaffView() {
                             type="button"
                             variant="ghost"
                             size="icon-sm"
-                            disabled={deleteRoleMutation.isPending}
-                            onClick={() => handleDeleteRole(role)}
+                            onClick={() => setDeletingRole(role)}
                             aria-label={`Delete role ${role.code}`}
                           >
                             <Trash2 className="size-3.5 text-destructive" />
@@ -766,16 +751,13 @@ export function PlatformStaffView() {
                       <div className="flex justify-end">
                         <Button
                           type="button"
-                          disabled={
+                          loading={
                             updateRoleMutation.isPending ||
                             replacePermsMutation.isPending
                           }
                           onClick={handleSaveRoleDetailsAndPermissions}
                         >
-                          {updateRoleMutation.isPending ||
-                          replacePermsMutation.isPending
-                            ? "Saving..."
-                            : "Save Role & Permissions"}
+                          Save Role & Permissions
                         </Button>
                       </div>
                     ) : null}
@@ -872,13 +854,85 @@ export function PlatformStaffView() {
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={updateStaffMutation.isPending}>
-                {updateStaffMutation.isPending ? "Saving..." : "Save Changes"}
+              <Button type="submit" loading={updateStaffMutation.isPending}>
+                Save Changes
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(removingStaff)}
+        onOpenChange={(open) => {
+          if (!open) setRemovingStaff(null);
+        }}
+        title="Remove Platform Staff"
+        description={
+          removingStaff
+            ? `Are you sure you want to remove ${removingStaff.full_name} (${removingStaff.email ?? "—"}) from platform staff?`
+            : ""
+        }
+        confirmLabel="Remove Staff"
+        loading={removeStaffMutation.isPending}
+        onConfirm={async () => {
+          if (!removingStaff) return;
+          setStaffNotice(null);
+          try {
+            await removeStaffMutation.mutateAsync(removingStaff.user_id);
+            toast.success(
+              `Removed ${removingStaff.full_name} from platform staff.`,
+            );
+          } catch (err) {
+            setStaffNotice({ type: "error", text: formatError(err) });
+          } finally {
+            setRemovingStaff(null);
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(revokingInvite)}
+        onOpenChange={(open) => {
+          if (!open) setRevokingInvite(null);
+        }}
+        title="Revoke Staff Invitation"
+        description={
+          revokingInvite
+            ? `Are you sure you want to revoke the pending invitation for ${revokingInvite.email || revokingInvite.phone || "this recipient"}?`
+            : ""
+        }
+        confirmLabel="Revoke Invitation"
+        loading={revokeInviteMutation.isPending}
+        onConfirm={async () => {
+          if (!revokingInvite) return;
+          setInviteNotice(null);
+          try {
+            await revokeInviteMutation.mutateAsync(revokingInvite.id);
+            toast.success("Invitation revoked.");
+          } catch (err) {
+            setInviteNotice({ type: "error", text: formatError(err) });
+          } finally {
+            setRevokingInvite(null);
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deletingRole)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingRole(null);
+        }}
+        title="Delete Custom Role"
+        description={
+          deletingRole
+            ? `Are you sure you want to delete role "${deletingRole.name}" (${deletingRole.code})? This cannot be undone.`
+            : ""
+        }
+        confirmLabel="Delete Role"
+        loading={deleteRoleMutation.isPending}
+        onConfirm={handleDeleteRole}
+      />
     </div>
   );
 }

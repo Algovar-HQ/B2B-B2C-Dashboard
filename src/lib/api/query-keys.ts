@@ -16,6 +16,10 @@ export const queryKeys = {
       [...queryKeys.admin.all, "audit-logs", params ?? {}] as const,
     auditLogDetail: (id: string) =>
       [...queryKeys.admin.all, "audit-logs", "detail", id] as const,
+    settings: () => [...queryKeys.admin.all, "settings"] as const,
+    setting: (key: string) =>
+      [...queryKeys.admin.all, "settings", key] as const,
+    locales: () => [...queryKeys.admin.all, "locales"] as const,
   },
   users: {
     all: ["users"] as const,

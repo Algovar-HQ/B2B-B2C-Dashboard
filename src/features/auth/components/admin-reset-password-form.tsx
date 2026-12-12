@@ -200,10 +200,10 @@ export function AdminResetPasswordForm() {
 
             <Button
               type="submit"
-              disabled={resetMutation.isPending}
+              loading={resetMutation.isPending}
               className="w-full rounded-md"
             >
-              {resetMutation.isPending ? "Resetting..." : "Reset Password"}
+              Reset Password
             </Button>
           </form>
         )}
