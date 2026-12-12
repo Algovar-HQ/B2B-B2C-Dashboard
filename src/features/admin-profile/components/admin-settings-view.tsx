@@ -152,6 +152,11 @@ export function AdminSettingsView() {
     }));
   };
 
+  const [avatarNotice, setAvatarNotice] = React.useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
   const [profileNotice, setProfileNotice] = React.useState<{
     type: "success" | "error";
     text: string;
@@ -224,22 +229,40 @@ export function AdminSettingsView() {
     e.target.value = "";
     if (!file) return;
 
-    setProfileNotice(null);
+    const allowedTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+    if (!allowedTypes.has(file.type)) {
+      setAvatarNotice({
+        type: "error",
+        text: "Only JPEG, PNG, or WebP images are allowed.",
+      });
+      return;
+    }
+
+    const maxBytes = 2 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setAvatarNotice({
+        type: "error",
+        text: "Profile image must be 2 MB or smaller.",
+      });
+      return;
+    }
+
+    setAvatarNotice(null);
     try {
       await uploadAvatarMutation.mutateAsync(file);
-      setProfileNotice({ type: "success", text: "Avatar updated successfully." });
+      setAvatarNotice({ type: "success", text: "Avatar updated successfully." });
     } catch (err) {
-      setProfileNotice({ type: "error", text: formatError(err) });
+      setAvatarNotice({ type: "error", text: formatError(err) });
     }
   };
 
   const handleDeleteAvatar = async () => {
-    setProfileNotice(null);
+    setAvatarNotice(null);
     try {
       await deleteAvatarMutation.mutateAsync();
-      setProfileNotice({ type: "success", text: "Avatar removed." });
+      setAvatarNotice({ type: "success", text: "Avatar removed." });
     } catch (err) {
-      setProfileNotice({ type: "error", text: formatError(err) });
+      setAvatarNotice({ type: "error", text: formatError(err) });
     }
   };
 
@@ -430,11 +453,26 @@ export function AdminSettingsView() {
             <CardHeader>
               <CardTitle>Avatar & Staff Identity</CardTitle>
               <CardDescription>
-                Upload a profile image (JPEG, PNG, or WebP) and review your assigned platform role.
+                Upload a profile image (JPEG, PNG, or WebP, max 2 MB;
+                automatically compressed to WebP) and review your assigned
+                platform role.
               </CardDescription>
             </CardHeader>
-            <CardContent className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
+            <CardContent className="space-y-4">
+              {avatarNotice ? (
+                <div
+                  className={`rounded-lg border px-3 py-2 text-xs ${
+                    avatarNotice.type === "success"
+                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "border-destructive/30 bg-destructive/10 text-destructive"
+                  }`}
+                >
+                  {avatarNotice.text}
+                </div>
+              ) : null}
+
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-4">
                 <Avatar className="size-16 border">
                   <AvatarImage
                     src={resolveAvatarUrl(profile.avatar_url)}
@@ -500,6 +538,7 @@ export function AdminSettingsView() {
                     Remove
                   </Button>
                 ) : null}
+                </div>
               </div>
             </CardContent>
           </Card>
