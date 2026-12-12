@@ -18,7 +18,7 @@ export const updateAdminProfileSchema = z.object({
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .refine((v) => v === null || v.length === 2, {
-      message: "Country code must be 2 letters (e.g. BD, US)",
+      message: "Country code must be 2 letters (e.g. US, GB, DE)",
     }),
   phone_country_code: z
     .string()
@@ -27,7 +27,7 @@ export const updateAdminProfileSchema = z.object({
     .transform((v) => (v === "" ? null : v))
     .nullable()
     .refine((v) => v === null || v.length === 2, {
-      message: "Phone country code must be 2 letters (e.g. BD, US)",
+      message: "Phone country code must be 2 letters (e.g. US, GB, DE)",
     }),
   timezone: z
     .string()

@@ -28,8 +28,14 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  COUNTRY_OPTIONS,
+  getTimezoneOptions,
+  PHONE_COUNTRY_OPTIONS,
+} from "@/lib/data/intl-options";
 import {
   useAdminProfile,
   useAdminSecurityStatus,
@@ -526,7 +532,7 @@ export function AdminSettingsView() {
                       id="admin-full-name"
                       value={fullName}
                       onChange={(e) => updateDraft({ fullName: e.target.value })}
-                      placeholder="Tariq Mahmud"
+                      placeholder="Alex Morgan"
                       required
                     />
                   </div>
@@ -547,7 +553,7 @@ export function AdminSettingsView() {
                       id="admin-phone"
                       value={phone}
                       onChange={(e) => updateDraft({ phone: e.target.value })}
-                      placeholder="+8801712345678"
+                      placeholder="+1 555 010 9988"
                     />
                   </div>
 
@@ -567,38 +573,43 @@ export function AdminSettingsView() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="admin-country">Country Code (ISO-2)</Label>
-                    <Input
+                    <Label htmlFor="admin-country">Country</Label>
+                    <SearchableSelect
                       id="admin-country"
                       value={countryCode}
-                      onChange={(e) =>
-                        updateDraft({ countryCode: e.target.value.toUpperCase() })
-                      }
-                      placeholder="BD"
-                      maxLength={2}
+                      onValueChange={(val) => updateDraft({ countryCode: val })}
+                      options={COUNTRY_OPTIONS}
+                      placeholder="Select country..."
+                      searchPlaceholder="Search country or ISO code..."
+                      emptyText="No country found."
                     />
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="admin-phone-country">Phone Country Code (ISO-2)</Label>
-                    <Input
+                    <Label htmlFor="admin-phone-country">Phone Country Code</Label>
+                    <SearchableSelect
                       id="admin-phone-country"
                       value={phoneCountryCode}
-                      onChange={(e) =>
-                        updateDraft({ phoneCountryCode: e.target.value.toUpperCase() })
+                      onValueChange={(val) =>
+                        updateDraft({ phoneCountryCode: val })
                       }
-                      placeholder="BD"
-                      maxLength={2}
+                      options={PHONE_COUNTRY_OPTIONS}
+                      placeholder="Select phone country code..."
+                      searchPlaceholder="Search country or dial code (+1, +44)..."
+                      emptyText="No calling code found."
                     />
                   </div>
 
                   <div className="space-y-1.5 sm:col-span-2">
                     <Label htmlFor="admin-timezone">Timezone</Label>
-                    <Input
+                    <SearchableSelect
                       id="admin-timezone"
                       value={timezone}
-                      onChange={(e) => updateDraft({ timezone: e.target.value })}
-                      placeholder="Asia/Dhaka"
+                      onValueChange={(val) => updateDraft({ timezone: val })}
+                      options={getTimezoneOptions()}
+                      placeholder="Select timezone..."
+                      searchPlaceholder="Search city, region, or UTC offset..."
+                      emptyText="No timezone found."
                     />
                   </div>
                 </div>
