@@ -163,6 +163,40 @@ export const queryKeys = {
       [...queryKeys.sellers.all, "listings", id, "detail", listingId] as const,
     listingCatalogOptions: (id: string) =>
       [...queryKeys.sellers.all, "listings", id, "catalog-options"] as const,
+    priceTiers: (id: string, variantId: string) =>
+      [...queryKeys.sellers.all, "price-tiers", id, variantId] as const,
+    pricingOptions: (id: string) =>
+      [...queryKeys.sellers.all, "price-lists", id, "options"] as const,
+    priceLists: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "price-lists", id, params] as const)
+        : ([...queryKeys.sellers.all, "price-lists", id] as const),
+    priceListDetail: (id: string, listId: string) =>
+      [...queryKeys.sellers.all, "price-lists", id, "detail", listId] as const,
+    inventoryOptions: (id: string) =>
+      [...queryKeys.sellers.all, "inventory", id, "options"] as const,
+    inventory: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "inventory", id, params] as const)
+        : ([...queryKeys.sellers.all, "inventory", id] as const),
+    supplierPos: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "supplier-pos", id, params] as const)
+        : ([...queryKeys.sellers.all, "supplier-pos", id] as const),
+    goodsReceipts: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "goods-receipts", id, params] as const)
+        : ([...queryKeys.sellers.all, "goods-receipts", id] as const),
+    stockMovements: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "stock-movements", id, params] as const)
+        : ([...queryKeys.sellers.all, "stock-movements", id] as const),
+    shippingOptions: (id: string) =>
+      [...queryKeys.sellers.all, "shipping-methods", id, "options"] as const,
+    shippingMethods: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "shipping-methods", id, params] as const)
+        : ([...queryKeys.sellers.all, "shipping-methods", id] as const),
   },
   companies: {
     all: ["companies"] as const,

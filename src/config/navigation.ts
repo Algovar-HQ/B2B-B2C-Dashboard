@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Award,
+  BadgeDollarSign,
+  Boxes,
   Building2,
   CreditCard,
   Database,
@@ -274,6 +276,24 @@ export const sellerNavGroups: NavGroup[] = [
         title: "Listings",
         href: "/seller/listings",
         icon: Tags,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Price Lists",
+        href: "/seller/price-lists",
+        icon: BadgeDollarSign,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Inventory & POs",
+        href: "/seller/inventory",
+        icon: Boxes,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Shipping",
+        href: "/seller/shipping",
+        icon: Truck,
         permissions: ["seller:read"],
       },
     ],

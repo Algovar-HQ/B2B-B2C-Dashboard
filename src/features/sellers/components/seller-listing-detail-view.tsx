@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertCircle,
   ArrowLeft,
+  Layers,
   Loader2,
   Package,
   Pencil,
@@ -56,6 +57,7 @@ import {
   useUpdateListingVariant,
   useUpdateSellerListing,
 } from "../api/seller-listings.api";
+import { SellerPriceTiersDialog } from "./seller-price-tiers-dialog";
 
 function resolveImageUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -114,6 +116,9 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
     React.useState<ListingVariantDto | null>(null);
   const [deleteTarget, setDeleteTarget] =
     React.useState<ListingVariantDto | null>(null);
+  const [tierTarget, setTierTarget] = React.useState<ListingVariantDto | null>(
+    null,
+  );
 
   const [productVariantId, setProductVariantId] = React.useState("");
   const [sku, setSku] = React.useState("");
@@ -628,6 +633,14 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
                           <Button
                             variant="ghost"
                             size="icon"
+                            onClick={() => setTierTarget(variant)}
+                            title="Quantity price tiers"
+                          >
+                            <Layers className="h-4 w-4" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
                             onClick={() => openEditVariant(variant)}
                             title="Edit variant"
                           >
@@ -841,6 +854,15 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
         confirmLabel="Remove"
         loading={deleteVariant.isPending}
         onConfirm={handleConfirmDelete}
+      />
+
+      <SellerPriceTiersDialog
+        sellerId={sellerId}
+        variant={tierTarget}
+        open={Boolean(tierTarget)}
+        onOpenChange={(open) => {
+          if (!open) setTierTarget(null);
+        }}
       />
     </div>
   );
