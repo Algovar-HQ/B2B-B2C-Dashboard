@@ -143,3 +143,44 @@ export interface SellerWithMembership extends SellerStore {
   my_role: string;
   member_status: string;
 }
+
+export type SellerVerificationStatus = "pending" | "approved" | "rejected";
+
+export interface ListSellersQuery {
+  page?: number;
+  limit?: number;
+  search?: string;
+  verification_status?: SellerVerificationStatus;
+  country_code?: string;
+  payout_hold?: boolean;
+}
+
+export interface SellerVerificationRecord {
+  id: string;
+  seller_id: string;
+  status: string;
+  submitted_at: string;
+  reviewed_at: string | null;
+  review_note: string | null;
+}
+
+export const verifySellerSchema = z
+  .object({
+    decision: z.enum(["approved", "rejected"]),
+    payout_hold: z.boolean().optional(),
+    review_note: z.string().trim().max(500).optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (
+      data.decision === "rejected" &&
+      (!data.review_note || data.review_note.trim().length < 3)
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["review_note"],
+        message: "Review note (min 3 characters) is required when rejecting a store",
+      });
+    }
+  });
+
+export type VerifySellerInput = z.infer<typeof verifySellerSchema>;
