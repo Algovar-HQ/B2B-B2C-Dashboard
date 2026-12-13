@@ -122,3 +122,107 @@ export const updateSellerMemberSchema = z.object({
 });
 
 export type UpdateSellerMemberInput = z.infer<typeof updateSellerMemberSchema>;
+
+export const createSellerPayoutMethodSchema = z.object({
+  type: z.enum(["bank", "mfs"]),
+  provider_name: z.string().trim().min(2, "Provider name is required").max(120),
+  account_holder_name: z
+    .string()
+    .trim()
+    .min(2, "Account holder name is required")
+    .max(160),
+  account_number: z.string().trim().min(4, "Account number is required").max(64),
+  branch_name: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(120).optional()),
+  bank_name: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(120).optional()),
+  iban: z.preprocess(emptyToUndefined, z.string().trim().min(8).max(34).optional()),
+  swift_bic: z.preprocess(emptyToUndefined, z.string().trim().min(8).max(11).optional()),
+  bank_country_code: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().toUpperCase().length(2).optional(),
+  ),
+  account_currency_code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .length(3, "Account currency is required"),
+  is_default: z.boolean().default(false),
+});
+
+export type CreateSellerPayoutMethodInput = z.infer<
+  typeof createSellerPayoutMethodSchema
+>;
+
+export const updateSellerPayoutMethodSchema = z.object({
+  type: z.enum(["bank", "mfs"]).optional(),
+  provider_name: z.string().trim().min(2).max(120).optional(),
+  account_holder_name: z.string().trim().min(2).max(160).optional(),
+  account_number: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().min(4).max(64).optional(),
+  ),
+  branch_name: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(120).nullable().optional()),
+  bank_name: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(120).nullable().optional()),
+  iban: z.preprocess(emptyToUndefined, z.string().trim().min(8).max(34).nullable().optional()),
+  swift_bic: z.preprocess(emptyToUndefined, z.string().trim().min(8).max(11).nullable().optional()),
+  bank_country_code: z.preprocess(
+    emptyToUndefined,
+    z.string().trim().toUpperCase().length(2).nullable().optional(),
+  ),
+  account_currency_code: z.string().trim().toUpperCase().length(3).optional(),
+  is_default: z.boolean().optional(),
+});
+
+export type UpdateSellerPayoutMethodInput = z.infer<
+  typeof updateSellerPayoutMethodSchema
+>;
+
+export const createSellerPolicySchema = z.object({
+  type: z.enum(["return", "shipping", "warranty", "b2b_terms"]),
+  content: z
+    .string()
+    .trim()
+    .min(10, "Policy content must be at least 10 characters")
+    .max(10000),
+  return_window_days: z.preprocess(
+    (v) => (v === "" || v === null || v === undefined ? undefined : Number(v)),
+    z.number().int().min(0).max(365).optional(),
+  ),
+});
+
+export type CreateSellerPolicyInput = z.infer<typeof createSellerPolicySchema>;
+
+export const createSellerTaxRegistrationSchema = z.object({
+  country_code: z.string().trim().toUpperCase().length(2, "Country is required"),
+  tax_type: z.string().trim().toUpperCase().min(2).max(20).default("VAT"),
+  tax_id: z.string().trim().min(2, "Tax ID is required").max(64),
+  is_primary: z.boolean().default(false),
+  expires_on: z.preprocess(
+    emptyToUndefined,
+    z
+      .string()
+      .trim()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Expiry date must be YYYY-MM-DD")
+      .optional(),
+  ),
+});
+
+export type CreateSellerTaxRegistrationInput = z.infer<
+  typeof createSellerTaxRegistrationSchema
+>;
+
+export const updateSellerTaxRegistrationSchema = z.object({
+  country_code: z.string().trim().toUpperCase().length(2).optional(),
+  tax_type: z.string().trim().toUpperCase().min(2).max(20).optional(),
+  tax_id: z.string().trim().min(2).max(64).optional(),
+  is_primary: z.boolean().optional(),
+  expires_on: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Expiry date must be YYYY-MM-DD")
+    .nullable()
+    .optional(),
+});
+
+export type UpdateSellerTaxRegistrationInput = z.infer<
+  typeof updateSellerTaxRegistrationSchema
+>;

@@ -5,8 +5,13 @@ import { queryKeys } from "@/lib/api/query-keys";
 import type {
   CreateSellerInput,
   CreateSellerInvitationInput,
+  CreateSellerPayoutMethodInput,
+  CreateSellerPolicyInput,
+  CreateSellerTaxRegistrationInput,
   UpdateSellerInput,
   UpdateSellerMemberInput,
+  UpdateSellerPayoutMethodInput,
+  UpdateSellerTaxRegistrationInput,
 } from "@/features/sellers/schemas/sellers.schema";
 
 export interface SellerDocumentDto {
@@ -102,6 +107,50 @@ export interface SellerInvitationDto {
   expires_at: string;
   accepted_at: string | null;
   created_at: string;
+}
+
+export interface SellerPayoutMethodDto {
+  id: string;
+  seller_id: string;
+  type: "bank" | "mfs" | string;
+  provider_name: string;
+  account_holder_name: string;
+  account_last4: string;
+  branch_name: string | null;
+  bank_name: string | null;
+  iban: string | null;
+  swift_bic: string | null;
+  bank_country_code: string | null;
+  account_currency_code: string;
+  is_default: boolean;
+  verified_at: string | null;
+  created_at: string;
+}
+
+export interface SellerPolicyDto {
+  id: string;
+  seller_id: string;
+  type: string;
+  version: number;
+  content: string;
+  return_window_days: number | null;
+  effective_from: string;
+  created_at: string;
+}
+
+export interface SellerTaxRegistrationDto {
+  id: string;
+  seller_id: string;
+  country_code: string;
+  tax_type: string;
+  tax_id: string;
+  is_primary: boolean;
+  status: string;
+  rejection_reason: string | null;
+  verified_at: string | null;
+  expires_on: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface CreateSellerFiles {
@@ -327,6 +376,180 @@ export function useUploadSellerDocumentMutation(sellerId: string | undefined) {
       if (sellerId) {
         qc.invalidateQueries({
           queryKey: queryKeys.documents.list({ entity_type: "seller", entity_id: sellerId }),
+        });
+      }
+    },
+  });
+}
+
+export function useSellerPayoutMethodsQuery(sellerId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.sellers.payoutMethods(sellerId ?? ""),
+    queryFn: () =>
+      apiRequest<SellerPayoutMethodDto[]>(`/sellers/${sellerId}/payout-methods`),
+    enabled: Boolean(sellerId),
+  });
+}
+
+export function useAddSellerPayoutMethodMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateSellerPayoutMethodInput) =>
+      apiRequest<SellerPayoutMethodDto>(`/sellers/${sellerId}/payout-methods`, {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.payoutMethods(sellerId) });
+      }
+    },
+  });
+}
+
+export function useUpdateSellerPayoutMethodMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      methodId,
+      input,
+    }: {
+      methodId: string;
+      input: UpdateSellerPayoutMethodInput;
+    }) =>
+      apiRequest<SellerPayoutMethodDto>(
+        `/sellers/${sellerId}/payout-methods/${methodId}`,
+        { method: "PATCH", body: input },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.payoutMethods(sellerId) });
+      }
+    },
+  });
+}
+
+export function useSetDefaultSellerPayoutMethodMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (methodId: string) =>
+      apiRequest<SellerPayoutMethodDto>(
+        `/sellers/${sellerId}/payout-methods/${methodId}/default`,
+        { method: "POST" },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.payoutMethods(sellerId) });
+      }
+    },
+  });
+}
+
+export function useDeleteSellerPayoutMethodMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (methodId: string) =>
+      apiRequest<{ message: string }>(
+        `/sellers/${sellerId}/payout-methods/${methodId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.payoutMethods(sellerId) });
+      }
+    },
+  });
+}
+
+export function useSellerPoliciesQuery(sellerId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.sellers.policies(sellerId ?? ""),
+    queryFn: () => apiRequest<SellerPolicyDto[]>(`/sellers/${sellerId}/policies`),
+    enabled: Boolean(sellerId),
+  });
+}
+
+export function useCreateSellerPolicyMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateSellerPolicyInput) =>
+      apiRequest<SellerPolicyDto>(`/sellers/${sellerId}/policies`, {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.policies(sellerId) });
+      }
+    },
+  });
+}
+
+export function useSellerTaxRegistrationsQuery(sellerId: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.sellers.taxRegistrations(sellerId ?? ""),
+    queryFn: () =>
+      apiRequest<SellerTaxRegistrationDto[]>(
+        `/sellers/${sellerId}/tax-registrations`,
+      ),
+    enabled: Boolean(sellerId),
+  });
+}
+
+export function useCreateSellerTaxRegistrationMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateSellerTaxRegistrationInput) =>
+      apiRequest<SellerTaxRegistrationDto>(
+        `/sellers/${sellerId}/tax-registrations`,
+        { method: "POST", body: input },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({
+          queryKey: queryKeys.sellers.taxRegistrations(sellerId),
+        });
+      }
+    },
+  });
+}
+
+export function useUpdateSellerTaxRegistrationMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      registrationId,
+      input,
+    }: {
+      registrationId: string;
+      input: UpdateSellerTaxRegistrationInput;
+    }) =>
+      apiRequest<SellerTaxRegistrationDto>(
+        `/sellers/${sellerId}/tax-registrations/${registrationId}`,
+        { method: "PATCH", body: input },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({
+          queryKey: queryKeys.sellers.taxRegistrations(sellerId),
+        });
+      }
+    },
+  });
+}
+
+export function useDeleteSellerTaxRegistrationMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (registrationId: string) =>
+      apiRequest<{ message: string }>(
+        `/sellers/${sellerId}/tax-registrations/${registrationId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({
+          queryKey: queryKeys.sellers.taxRegistrations(sellerId),
         });
       }
     },

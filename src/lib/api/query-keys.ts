@@ -137,6 +137,8 @@ export const queryKeys = {
       [...queryKeys.sellers.all, "payout-methods", id] as const,
     policies: (id: string) =>
       [...queryKeys.sellers.all, "policies", id] as const,
+    taxRegistrations: (id: string) =>
+      [...queryKeys.sellers.all, "tax-registrations", id] as const,
   },
   companies: {
     all: ["companies"] as const,

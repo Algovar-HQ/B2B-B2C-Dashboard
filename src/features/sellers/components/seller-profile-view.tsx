@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Loader2, Save, Store } from "lucide-react";
+import { FileText, Globe, Loader2, Save, ShieldCheck, Store } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -17,6 +17,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SellerPoliciesPanel } from "@/features/sellers/components/seller-policies-panel";
+import { SellerTaxRegistrationsPanel } from "@/features/sellers/components/seller-tax-registrations-panel";
 import {
   useMySellerQuery,
   useUpdateSellerMutation,
@@ -157,12 +160,36 @@ export function SellerProfileView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Store Profile"
-        description="Manage your store identity, tax registration details, and international defaults."
+        title="Profile, Policies & Tax"
+        description="Manage your store identity, versioned store policies, and country tax registrations."
         actions={<StatusBadge status={seller.verification_status} />}
       />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <Tabs
+        defaultValue="profile"
+        orientation="vertical"
+        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+      >
+        <Card className="p-2 lg:col-span-3">
+          <TabsList className="flex w-full flex-col items-stretch bg-transparent p-0">
+            <TabsTrigger value="profile" className="justify-start gap-2">
+              <ShieldCheck className="size-4" />
+              Store Profile
+            </TabsTrigger>
+            <TabsTrigger value="policies" className="justify-start gap-2">
+              <FileText className="size-4" />
+              Store Policies
+            </TabsTrigger>
+            <TabsTrigger value="tax" className="justify-start gap-2">
+              <Globe className="size-4" />
+              Tax Registrations
+            </TabsTrigger>
+          </TabsList>
+        </Card>
+
+        <div className="min-w-0 lg:col-span-9">
+          <TabsContent value="profile" className="mt-0">
+            <form onSubmit={handleSubmit} className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>Business &amp; Contact Information</CardTitle>
@@ -390,7 +417,22 @@ export function SellerProfileView() {
             </Button>
           </div>
         ) : null}
-      </form>
+            </form>
+          </TabsContent>
+
+          <TabsContent value="policies" className="mt-0">
+            <SellerPoliciesPanel sellerId={seller.id} canEdit={canEdit} />
+          </TabsContent>
+
+          <TabsContent value="tax" className="mt-0">
+            <SellerTaxRegistrationsPanel
+              sellerId={seller.id}
+              defaultCountryCode={seller.country_code}
+              canEdit={canEdit}
+            />
+          </TabsContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
