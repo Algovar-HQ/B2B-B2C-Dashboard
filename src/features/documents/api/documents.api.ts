@@ -4,10 +4,21 @@ import { tokenStorage } from "@/lib/auth/token-storage";
 import type { PaginatedResponse } from "@/types/api";
 import type {
   DocumentRecord,
+  DocumentTypeRecord,
   ListDocumentsQuery,
+  ReviewDocumentInput,
 } from "@/features/documents/schemas/documents.schema";
 
 export const documentsApi = {
+  listDocumentTypes(
+    includeInactive = true,
+  ): Promise<DocumentTypeRecord[]> {
+    return apiRequest<DocumentTypeRecord[]>("/documents/types", {
+      method: "GET",
+      query: { include_inactive: includeInactive ? "true" : "false" },
+    });
+  },
+
   listDocuments(
     query: ListDocumentsQuery = {},
   ): Promise<PaginatedResponse<DocumentRecord>> {
@@ -15,6 +26,25 @@ export const documentsApi = {
       method: "GET",
       query: { ...query },
     });
+  },
+
+  getDocument(id: string): Promise<DocumentRecord> {
+    return apiRequest<DocumentRecord>(`/documents/${encodeURIComponent(id)}`, {
+      method: "GET",
+    });
+  },
+
+  reviewDocument(
+    id: string,
+    payload: ReviewDocumentInput,
+  ): Promise<DocumentRecord> {
+    return apiRequest<DocumentRecord>(
+      `/documents/${encodeURIComponent(id)}/review`,
+      {
+        method: "PATCH",
+        body: payload,
+      },
+    );
   },
 
   async downloadDocument(id: string, fileName: string): Promise<void> {
