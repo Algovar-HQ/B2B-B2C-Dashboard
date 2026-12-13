@@ -77,6 +77,34 @@ export const queryKeys = {
       params
         ? ([...queryKeys.admin.all, "attributes", attributeId, "options", params] as const)
         : ([...queryKeys.admin.all, "attributes", attributeId, "options"] as const),
+    listings: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "listings", params] as const)
+        : ([...queryKeys.admin.all, "listings"] as const),
+    questions: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "questions", params] as const)
+        : ([...queryKeys.admin.all, "questions"] as const),
+    reviews: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "reviews", params] as const)
+        : ([...queryKeys.admin.all, "reviews"] as const),
+    carriers: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "carriers", params] as const)
+        : ([...queryKeys.admin.all, "carriers"] as const),
+    shippingZones: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "shipping-zones", params] as const)
+        : ([...queryKeys.admin.all, "shipping-zones"] as const),
+    shippingMethods: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "shipping-methods", params] as const)
+        : ([...queryKeys.admin.all, "shipping-methods"] as const),
+    shippingRates: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "shipping-rates", params] as const)
+        : ([...queryKeys.admin.all, "shipping-rates"] as const),
     translations: (params?: Record<string, unknown>) =>
       [...queryKeys.admin.all, "translations", params ?? {}] as const,
     notificationTemplates: (params?: Record<string, unknown>) =>
