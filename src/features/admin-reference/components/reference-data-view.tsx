@@ -9,11 +9,18 @@ import {
   Pencil,
   Plus,
   Ruler,
+  Search,
   Star,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
+import {
+  TablePagination,
+  usePagination,
+} from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -66,6 +73,11 @@ import {
   useCreateCurrency,
   useCreateDocumentType,
   useCreateUnit,
+  useDeleteCountry,
+  useDeleteCountryRegion,
+  useDeleteCurrency,
+  useDeleteDocumentType,
+  useDeleteUnit,
   useUpdateCountry,
   useUpdateCountryRegion,
   useUpdateCurrency,
@@ -105,6 +117,55 @@ export function ReferenceDataView() {
   const updateUnit = useUpdateUnit();
   const createDocType = useCreateDocumentType();
   const updateDocType = useUpdateDocumentType();
+  const deleteCurrency = useDeleteCurrency();
+  const deleteCountry = useDeleteCountry();
+  const deleteRegion = useDeleteCountryRegion();
+  const deleteUnit = useDeleteUnit();
+  const deleteDocType = useDeleteDocumentType();
+
+  const [deleteTarget, setDeleteTarget] = React.useState<
+    | { kind: "currency"; code: string; label: string }
+    | { kind: "country"; code: string; label: string }
+    | { kind: "region"; countryCode: string; id: string; label: string }
+    | { kind: "unit"; code: string; label: string }
+    | { kind: "document_type"; code: string; label: string }
+    | null
+  >(null);
+
+  const isDeleting =
+    deleteCurrency.isPending ||
+    deleteCountry.isPending ||
+    deleteRegion.isPending ||
+    deleteUnit.isPending ||
+    deleteDocType.isPending;
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    try {
+      if (deleteTarget.kind === "currency") {
+        await deleteCurrency.mutateAsync(deleteTarget.code);
+        toast.success(`Deleted currency ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "country") {
+        await deleteCountry.mutateAsync(deleteTarget.code);
+        toast.success(`Deleted country ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "region") {
+        await deleteRegion.mutateAsync({
+          countryCode: deleteTarget.countryCode,
+          regionId: deleteTarget.id,
+        });
+        toast.success(`Deleted region ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "unit") {
+        await deleteUnit.mutateAsync(deleteTarget.code);
+        toast.success(`Deleted unit ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "document_type") {
+        await deleteDocType.mutateAsync(deleteTarget.code);
+        toast.success(`Deleted document type ${deleteTarget.label}.`);
+      }
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(formatError(err));
+    }
+  }
 
   // Currency modal state
   const [currencyModalOpen, setCurrencyModalOpen] = React.useState(false);
@@ -164,11 +225,50 @@ export function ReferenceDataView() {
   const [docActive, setDocActive] = React.useState(true);
   const [docError, setDocError] = React.useState<string | null>(null);
 
-  const currencies = currenciesQuery.data ?? [];
-  const countries = countriesQuery.data ?? [];
+  const currencies = React.useMemo(
+    () => currenciesQuery.data ?? [],
+    [currenciesQuery.data],
+  );
+  const countries = React.useMemo(
+    () => countriesQuery.data ?? [],
+    [countriesQuery.data],
+  );
   const locales = localesQuery.data ?? [];
   const units = unitsQuery.data ?? [];
   const docTypes = docTypesQuery.data ?? [];
+  const regions = regionsQuery.data ?? [];
+
+  const [currSearch, setCurrSearch] = React.useState("");
+  const [countrySearch, setCountrySearch] = React.useState("");
+
+  const filteredCurrencies = React.useMemo(() => {
+    const q = currSearch.trim().toLowerCase();
+    if (!q) return currencies;
+    return currencies.filter(
+      (c) =>
+        c.code.toLowerCase().includes(q) ||
+        c.name.toLowerCase().includes(q) ||
+        c.symbol.toLowerCase().includes(q),
+    );
+  }, [currencies, currSearch]);
+
+  const filteredCountries = React.useMemo(() => {
+    const q = countrySearch.trim().toLowerCase();
+    if (!q) return countries;
+    return countries.filter(
+      (c) =>
+        c.code.toLowerCase().includes(q) ||
+        c.name.toLowerCase().includes(q) ||
+        c.default_currency_code.toLowerCase().includes(q) ||
+        (c.phone_code ?? "").toLowerCase().includes(q),
+    );
+  }, [countries, countrySearch]);
+
+  const currencyPagination = usePagination(filteredCurrencies, 15);
+  const countryPagination = usePagination(filteredCountries, 15);
+  const unitPagination = usePagination(units, 15);
+  const docTypePagination = usePagination(docTypes, 15);
+  const regionPagination = usePagination(regions, 10);
 
   const openCreateCurrency = () => {
     setEditingCurrency(null);
@@ -491,28 +591,43 @@ export function ReferenceDataView() {
                 ) : null}
               </CardHeader>
               <CardContent className="p-0">
+                <div className="border-b border-border px-4 py-3">
+                  <div className="relative max-w-xs">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={currSearch}
+                      onChange={(e) => {
+                        setCurrSearch(e.target.value);
+                        currencyPagination.setPage(1);
+                      }}
+                      placeholder="Search code, name, or symbol..."
+                      className="h-8 pl-8 text-xs"
+                    />
+                  </div>
+                </div>
                 {currenciesQuery.isLoading ? (
                   <div className="p-6">
                     <Skeleton className="h-32 w-full" />
                   </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Code</TableHead>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Symbol</TableHead>
-                        <TableHead>Decimals</TableHead>
-                        <TableHead>Base</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {currencies.length === 0 ? (
-                        <TableEmptyRow colSpan={7} />
-                      ) : (
-                        currencies.map((c) => (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Code</TableHead>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Symbol</TableHead>
+                          <TableHead>Decimals</TableHead>
+                          <TableHead>Base</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {currencyPagination.paginatedItems.length === 0 ? (
+                          <TableEmptyRow colSpan={7} />
+                        ) : (
+                          currencyPagination.paginatedItems.map((c) => (
                           <TableRow key={c.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {c.code}
@@ -543,16 +658,36 @@ export function ReferenceDataView() {
                             </TableCell>
                             <TableCell className="text-right">
                               {canWrite ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  title="Edit currency"
-                                  aria-label="Edit currency"
-                                  onClick={() => openEditCurrency(c)}
-                                >
-                                  <Pencil className="size-3.5" />
-                                </Button>
+                                <div className="inline-flex items-center justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Edit currency"
+                                    aria-label="Edit currency"
+                                    onClick={() => openEditCurrency(c)}
+                                  >
+                                    <Pencil className="size-3.5" />
+                                  </Button>
+                                  {!c.is_base ? (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Delete currency"
+                                      aria-label="Delete currency"
+                                      onClick={() =>
+                                        setDeleteTarget({
+                                          kind: "currency",
+                                          code: c.code,
+                                          label: `${c.code} (${c.name})`,
+                                        })
+                                      }
+                                    >
+                                      <Trash2 className="size-3.5 text-destructive" />
+                                    </Button>
+                                  ) : null}
+                                </div>
                               ) : (
                                 <span className="text-xs text-muted-foreground">
                                   —
@@ -564,6 +699,14 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
+                  <TablePagination
+                    page={currencyPagination.page}
+                    pageSize={currencyPagination.pageSize}
+                    total={currencyPagination.total}
+                    onPageChange={currencyPagination.setPage}
+                    onPageSizeChange={currencyPagination.setPageSize}
+                  />
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -588,28 +731,43 @@ export function ReferenceDataView() {
                 ) : null}
               </CardHeader>
               <CardContent className="p-0">
+                <div className="border-b border-border px-4 py-3">
+                  <div className="relative max-w-xs">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={countrySearch}
+                      onChange={(e) => {
+                        setCountrySearch(e.target.value);
+                        countryPagination.setPage(1);
+                      }}
+                      placeholder="Search code, country, currency..."
+                      className="h-8 pl-8 text-xs"
+                    />
+                  </div>
+                </div>
                 {countriesQuery.isLoading ? (
                   <div className="p-6">
                     <Skeleton className="h-32 w-full" />
                   </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Code</TableHead>
-                        <TableHead>Country</TableHead>
-                        <TableHead>Currency</TableHead>
-                        <TableHead>Locale</TableHead>
-                        <TableHead>Phone</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {countries.length === 0 ? (
-                        <TableEmptyRow colSpan={7} />
-                      ) : (
-                        countries.map((c) => (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Code</TableHead>
+                          <TableHead>Country</TableHead>
+                          <TableHead>Currency</TableHead>
+                          <TableHead>Locale</TableHead>
+                          <TableHead>Phone</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {countryPagination.paginatedItems.length === 0 ? (
+                          <TableEmptyRow colSpan={7} />
+                        ) : (
+                          countryPagination.paginatedItems.map((c) => (
                           <TableRow key={c.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {c.code}
@@ -651,16 +809,34 @@ export function ReferenceDataView() {
                                   Regions
                                 </Button>
                                 {canWrite ? (
-                                  <Button
-                                    type="button"
-                                    size="sm"
-                                    variant="ghost"
-                                    title="Edit country"
-                                    aria-label="Edit country"
-                                    onClick={() => openEditCountry(c)}
-                                  >
-                                    <Pencil className="size-3.5" />
-                                  </Button>
+                                  <>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Edit country"
+                                      aria-label="Edit country"
+                                      onClick={() => openEditCountry(c)}
+                                    >
+                                      <Pencil className="size-3.5" />
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Delete country"
+                                      aria-label="Delete country"
+                                      onClick={() =>
+                                        setDeleteTarget({
+                                          kind: "country",
+                                          code: c.code,
+                                          label: `${c.code} (${c.name})`,
+                                        })
+                                      }
+                                    >
+                                      <Trash2 className="size-3.5 text-destructive" />
+                                    </Button>
+                                  </>
                                 ) : null}
                               </div>
                             </TableCell>
@@ -669,6 +845,14 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
+                  <TablePagination
+                    page={countryPagination.page}
+                    pageSize={countryPagination.pageSize}
+                    total={countryPagination.total}
+                    onPageChange={countryPagination.setPage}
+                    onPageSizeChange={countryPagination.setPageSize}
+                  />
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -696,20 +880,21 @@ export function ReferenceDataView() {
                     <Skeleton className="h-32 w-full" />
                   </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Code</TableHead>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Allows Fraction</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {units.length === 0 ? (
-                        <TableEmptyRow colSpan={4} />
-                      ) : (
-                        units.map((u) => (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Code</TableHead>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Allows Fraction</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {unitPagination.paginatedItems.length === 0 ? (
+                          <TableEmptyRow colSpan={4} />
+                        ) : (
+                          unitPagination.paginatedItems.map((u) => (
                           <TableRow key={u.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {u.code}
@@ -722,16 +907,34 @@ export function ReferenceDataView() {
                             </TableCell>
                             <TableCell className="text-right">
                               {canWrite ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  title="Edit unit"
-                                  aria-label="Edit unit"
-                                  onClick={() => openEditUnit(u)}
-                                >
-                                  <Pencil className="size-3.5" />
-                                </Button>
+                                <div className="inline-flex items-center justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Edit unit"
+                                    aria-label="Edit unit"
+                                    onClick={() => openEditUnit(u)}
+                                  >
+                                    <Pencil className="size-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Delete unit"
+                                    aria-label="Delete unit"
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        kind: "unit",
+                                        code: u.code,
+                                        label: `${u.code} (${u.name})`,
+                                      })
+                                    }
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                </div>
                               ) : (
                                 <span className="text-xs text-muted-foreground">
                                   —
@@ -743,6 +946,14 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
+                  <TablePagination
+                    page={unitPagination.page}
+                    pageSize={unitPagination.pageSize}
+                    total={unitPagination.total}
+                    onPageChange={unitPagination.setPage}
+                    onPageSizeChange={unitPagination.setPageSize}
+                  />
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -772,23 +983,24 @@ export function ReferenceDataView() {
                     <Skeleton className="h-32 w-full" />
                   </div>
                 ) : (
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Code</TableHead>
-                        <TableHead>Name</TableHead>
-                        <TableHead>Applies To</TableHead>
-                        <TableHead>Country</TableHead>
-                        <TableHead>Required</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {docTypes.length === 0 ? (
-                        <TableEmptyRow colSpan={7} />
-                      ) : (
-                        docTypes.map((d) => (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Code</TableHead>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Applies To</TableHead>
+                          <TableHead>Country</TableHead>
+                          <TableHead>Required</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {docTypePagination.paginatedItems.length === 0 ? (
+                          <TableEmptyRow colSpan={7} />
+                        ) : (
+                          docTypePagination.paginatedItems.map((d) => (
                           <TableRow key={d.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {d.code}
@@ -814,16 +1026,34 @@ export function ReferenceDataView() {
                             </TableCell>
                             <TableCell className="text-right">
                               {canWrite ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  title="Edit document type"
-                                  aria-label="Edit document type"
-                                  onClick={() => openEditDoc(d)}
-                                >
-                                  <Pencil className="size-3.5" />
-                                </Button>
+                                <div className="inline-flex items-center justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Edit document type"
+                                    aria-label="Edit document type"
+                                    onClick={() => openEditDoc(d)}
+                                  >
+                                    <Pencil className="size-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Delete document type"
+                                    aria-label="Delete document type"
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        kind: "document_type",
+                                        code: d.code,
+                                        label: `${d.code} (${d.name})`,
+                                      })
+                                    }
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                </div>
                               ) : (
                                 <span className="text-xs text-muted-foreground">
                                   —
@@ -835,6 +1065,14 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
+                  <TablePagination
+                    page={docTypePagination.page}
+                    pageSize={docTypePagination.pageSize}
+                    total={docTypePagination.total}
+                    onPageChange={docTypePagination.setPage}
+                    onPageSizeChange={docTypePagination.setPageSize}
+                  />
+                  </>
                 )}
               </CardContent>
             </Card>
@@ -1136,10 +1374,10 @@ export function ReferenceDataView() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {(regionsQuery.data ?? []).length === 0 ? (
+              {regionPagination.paginatedItems.length === 0 ? (
                 <TableEmptyRow colSpan={5} />
               ) : (
-                (regionsQuery.data ?? []).map((r) => (
+                regionPagination.paginatedItems.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-mono text-xs font-medium">
                       {r.code}
@@ -1152,23 +1390,42 @@ export function ReferenceDataView() {
                       />
                     </TableCell>
                     <TableCell className="text-right">
-                      {canWrite ? (
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant="ghost"
-                          title="Edit region"
-                          aria-label="Edit region"
-                          onClick={() => {
-                            setEditingRegion(r);
-                            setRegionCode(r.code);
-                            setRegionName(r.name);
-                            setRegionKind(r.kind);
-                            setRegionActive(r.is_active);
-                          }}
-                        >
-                          <Pencil className="size-3.5" />
-                        </Button>
+                      {canWrite && regionsCountry ? (
+                        <div className="inline-flex items-center justify-end gap-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            title="Edit region"
+                            aria-label="Edit region"
+                            onClick={() => {
+                              setEditingRegion(r);
+                              setRegionCode(r.code);
+                              setRegionName(r.name);
+                              setRegionKind(r.kind);
+                              setRegionActive(r.is_active);
+                            }}
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="ghost"
+                            title="Delete region"
+                            aria-label="Delete region"
+                            onClick={() =>
+                              setDeleteTarget({
+                                kind: "region",
+                                countryCode: regionsCountry.code,
+                                id: r.id,
+                                label: `${r.code} (${r.name})`,
+                              })
+                            }
+                          >
+                            <Trash2 className="size-3.5 text-destructive" />
+                          </Button>
+                        </div>
                       ) : null}
                     </TableCell>
                   </TableRow>
@@ -1176,6 +1433,13 @@ export function ReferenceDataView() {
               )}
             </TableBody>
           </Table>
+          <TablePagination
+            page={regionPagination.page}
+            pageSize={regionPagination.pageSize}
+            total={regionPagination.total}
+            onPageChange={regionPagination.setPage}
+            onPageSizeChange={regionPagination.setPageSize}
+          />
         </DialogContent>
       </Dialog>
 
@@ -1360,6 +1624,22 @@ export function ReferenceDataView() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={
+          deleteTarget
+            ? `Delete ${deleteTarget.label}? If it is referenced by other records, deletion will be blocked.`
+            : ""
+        }
+        confirmLabel="Delete"
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

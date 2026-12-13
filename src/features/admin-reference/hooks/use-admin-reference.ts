@@ -39,6 +39,15 @@ export function useUpdateCurrency() {
   });
 }
 
+export function useDeleteCurrency() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => adminReferenceApi.deleteCurrency(code),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.currencies() }),
+  });
+}
+
 export function useAdminCountries() {
   return useQuery({
     queryKey: queryKeys.admin.countries(),
@@ -65,6 +74,15 @@ export function useUpdateCountry() {
       code: string;
       payload: Parameters<typeof adminReferenceApi.updateCountry>[1];
     }) => adminReferenceApi.updateCountry(code, payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.countries() }),
+  });
+}
+
+export function useDeleteCountry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => adminReferenceApi.deleteCountry(code),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: queryKeys.admin.countries() }),
   });
@@ -114,6 +132,23 @@ export function useUpdateCountryRegion() {
   });
 }
 
+export function useDeleteCountryRegion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      countryCode,
+      regionId,
+    }: {
+      countryCode: string;
+      regionId: string;
+    }) => adminReferenceApi.deleteCountryRegion(countryCode, regionId),
+    onSuccess: (_data, vars) =>
+      qc.invalidateQueries({
+        queryKey: queryKeys.admin.countryRegions(vars.countryCode),
+      }),
+  });
+}
+
 export function useAdminUnits() {
   return useQuery({
     queryKey: queryKeys.admin.units(),
@@ -139,6 +174,14 @@ export function useUpdateUnit() {
       code: string;
       payload: { name?: string; allows_fraction?: boolean };
     }) => adminReferenceApi.updateUnit(code, payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.units() }),
+  });
+}
+
+export function useDeleteUnit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => adminReferenceApi.deleteUnit(code),
     onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.units() }),
   });
 }
@@ -177,6 +220,15 @@ export function useUpdateDocumentType() {
       code: string;
       payload: Parameters<typeof adminReferenceApi.updateDocumentType>[1];
     }) => adminReferenceApi.updateDocumentType(code, payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.documentTypes() }),
+  });
+}
+
+export function useDeleteDocumentType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (code: string) => adminReferenceApi.deleteDocumentType(code),
     onSuccess: () =>
       qc.invalidateQueries({ queryKey: queryKeys.admin.documentTypes() }),
   });

@@ -155,3 +155,115 @@ export function getLanguageCodeOptions(): SearchableSelectOption[] {
 
   return cachedLanguageCodeOptions;
 }
+
+export interface IsoCurrencyPreset {
+  code: string;
+  name: string;
+  symbol: string;
+  minorUnit: number;
+}
+
+let cachedCurrencyMap: Map<string, IsoCurrencyPreset> | null = null;
+let cachedCurrencyOptions: SearchableSelectOption[] | null = null;
+
+export function getIsoCurrencyMap(): Map<string, IsoCurrencyPreset> {
+  if (cachedCurrencyMap) return cachedCurrencyMap;
+
+  const map = new Map<string, IsoCurrencyPreset>();
+
+  for (const country of worldCountries) {
+    const entries = Object.entries(
+      (country.currencies ?? {}) as Record<
+        string,
+        { name?: string; symbol?: string }
+      >,
+    );
+    for (const [rawCode, info] of entries) {
+      const code = rawCode.toUpperCase();
+      if (!/^[A-Z]{3}$/.test(code) || map.has(code)) continue;
+      let minorUnit = 2;
+      try {
+        const resolved = new Intl.NumberFormat("en", {
+          style: "currency",
+          currency: code,
+        }).resolvedOptions();
+        if (
+          typeof resolved.maximumFractionDigits === "number" &&
+          resolved.maximumFractionDigits >= 0 &&
+          resolved.maximumFractionDigits <= 4
+        ) {
+          minorUnit = resolved.maximumFractionDigits;
+        }
+      } catch {
+        // Keep default 2
+      }
+      map.set(code, {
+        code,
+        name: info?.name?.trim() || code,
+        symbol: info?.symbol?.trim() || code,
+        minorUnit,
+      });
+    }
+  }
+
+  try {
+    const intl = Intl as typeof Intl & {
+      supportedValuesOf?: (key: string) => string[];
+    };
+    const displayNames =
+      typeof Intl.DisplayNames === "function"
+        ? new Intl.DisplayNames(["en"], { type: "currency" })
+        : null;
+    const supported = intl.supportedValuesOf?.("currency") ?? [];
+    for (const rawCode of supported) {
+      const code = rawCode.toUpperCase();
+      if (!/^[A-Z]{3}$/.test(code) || map.has(code)) continue;
+      const name = displayNames?.of(code) || code;
+      let minorUnit = 2;
+      let symbol = code;
+      try {
+        const nf = new Intl.NumberFormat("en", {
+          style: "currency",
+          currency: code,
+        });
+        const resolved = nf.resolvedOptions();
+        if (
+          typeof resolved.maximumFractionDigits === "number" &&
+          resolved.maximumFractionDigits >= 0 &&
+          resolved.maximumFractionDigits <= 4
+        ) {
+          minorUnit = resolved.maximumFractionDigits;
+        }
+        const symPart = nf
+          .formatToParts(0)
+          .find((p) => p.type === "currency")?.value;
+        if (symPart) symbol = symPart;
+      } catch {
+        // Keep defaults
+      }
+      map.set(code, { code, name, symbol, minorUnit });
+    }
+  } catch {
+    // Fallback to world-countries entries only
+  }
+
+  cachedCurrencyMap = map;
+  return map;
+}
+
+export function getCurrencyCodeOptions(): SearchableSelectOption[] {
+  if (cachedCurrencyOptions) return cachedCurrencyOptions;
+
+  const entries = Array.from(getIsoCurrencyMap().values()).sort((a, b) =>
+    a.code.localeCompare(b.code),
+  );
+
+  cachedCurrencyOptions = entries.map((c) => ({
+    value: c.code,
+    label: `${c.code} — ${c.name}`,
+    secondary: c.symbol,
+    keywords: `${c.code} ${c.name} ${c.symbol}`,
+  }));
+
+  return cachedCurrencyOptions;
+}

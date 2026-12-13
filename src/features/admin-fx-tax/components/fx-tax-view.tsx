@@ -1,0 +1,1253 @@
+"use client";
+
+import * as React from "react";
+import {
+  ArrowLeftRight,
+  Landmark,
+  Pencil,
+  Percent,
+  Plus,
+  Tags,
+  Trash2,
+} from "lucide-react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { PageHeader } from "@/components/common/page-header";
+import { StatusBadge } from "@/components/common/status-badge";
+import {
+  TablePagination,
+  usePagination,
+} from "@/components/common/table-pagination";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableEmptyRow,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type {
+  AdminExchangeRate,
+  AdminTaxCategory,
+  AdminTaxJurisdiction,
+  AdminTaxRate,
+  TaxType,
+} from "@/features/admin-fx-tax/api/admin-fx-tax.api";
+import {
+  useCreateExchangeRate,
+  useCreateTaxCategory,
+  useCreateTaxJurisdiction,
+  useCreateTaxRate,
+  useDeleteExchangeRate,
+  useDeleteTaxCategory,
+  useDeleteTaxJurisdiction,
+  useDeleteTaxRate,
+  useExchangeRates,
+  useTaxCategories,
+  useTaxJurisdictions,
+  useTaxRates,
+  useUpdateExchangeRate,
+  useUpdateTaxCategory,
+  useUpdateTaxJurisdiction,
+  useUpdateTaxRate,
+} from "@/features/admin-fx-tax/hooks/use-admin-fx-tax";
+import {
+  useAdminCountries,
+  useAdminCurrencies,
+} from "@/features/admin-reference/hooks/use-admin-reference";
+import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { ApiError } from "@/lib/api/errors";
+import { hasAllPermissions } from "@/lib/auth/permissions";
+
+function formatError(err: unknown): string {
+  if (err instanceof ApiError) {
+    const detail = err.details?.[0]?.message;
+    return detail ? `${err.message}: ${detail}` : err.message;
+  }
+  if (err instanceof Error) return err.message;
+  return "Request failed. Please try again.";
+}
+
+export function FxTaxView() {
+  const { data: currentUser } = useCurrentUser();
+  const canWrite = hasAllPermissions(currentUser?.permissions, ["roles:write"]);
+
+  const currenciesQuery = useAdminCurrencies();
+  const countriesQuery = useAdminCountries();
+  const fxQuery = useExchangeRates();
+  const categoriesQuery = useTaxCategories();
+  const jurisdictionsQuery = useTaxJurisdictions();
+  const ratesQuery = useTaxRates();
+
+  const createFx = useCreateExchangeRate();
+  const updateFx = useUpdateExchangeRate();
+  const deleteFx = useDeleteExchangeRate();
+  const createCategory = useCreateTaxCategory();
+  const updateCategory = useUpdateTaxCategory();
+  const deleteCategory = useDeleteTaxCategory();
+  const createJurisdiction = useCreateTaxJurisdiction();
+  const updateJurisdiction = useUpdateTaxJurisdiction();
+  const deleteJurisdiction = useDeleteTaxJurisdiction();
+  const createRate = useCreateTaxRate();
+  const updateRate = useUpdateTaxRate();
+  const deleteRate = useDeleteTaxRate();
+
+  const [deleteTarget, setDeleteTarget] = React.useState<
+    | { kind: "fx"; id: string; label: string }
+    | { kind: "category"; id: string; label: string }
+    | { kind: "jurisdiction"; id: string; label: string }
+    | { kind: "rate"; id: string; label: string }
+    | null
+  >(null);
+
+  const isDeleting =
+    deleteFx.isPending ||
+    deleteCategory.isPending ||
+    deleteJurisdiction.isPending ||
+    deleteRate.isPending;
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    try {
+      if (deleteTarget.kind === "fx") {
+        await deleteFx.mutateAsync(deleteTarget.id);
+        toast.success(`Deleted exchange rate ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "category") {
+        await deleteCategory.mutateAsync(deleteTarget.id);
+        toast.success(`Deleted tax category ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "jurisdiction") {
+        await deleteJurisdiction.mutateAsync(deleteTarget.id);
+        toast.success(`Deleted tax jurisdiction ${deleteTarget.label}.`);
+      } else if (deleteTarget.kind === "rate") {
+        await deleteRate.mutateAsync(deleteTarget.id);
+        toast.success(`Deleted tax rate ${deleteTarget.label}.`);
+      }
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(formatError(err));
+    }
+  }
+
+  const currencies = currenciesQuery.data ?? [];
+  const countries = countriesQuery.data ?? [];
+  const fxRates = fxQuery.data ?? [];
+  const categories = categoriesQuery.data ?? [];
+  const jurisdictions = jurisdictionsQuery.data ?? [];
+  const taxRates = ratesQuery.data ?? [];
+
+  const fxPagination = usePagination(fxRates, 15);
+  const categoryPagination = usePagination(categories, 15);
+  const jurisdictionPagination = usePagination(jurisdictions, 15);
+  const ratePagination = usePagination(taxRates, 15);
+
+  // FX Modal
+  const [fxOpen, setFxOpen] = React.useState(false);
+  const [editingFx, setEditingFx] = React.useState<AdminExchangeRate | null>(
+    null,
+  );
+  const [fxBase, setFxBase] = React.useState("USD");
+  const [fxQuote, setFxQuote] = React.useState("BDT");
+  const [fxRate, setFxRate] = React.useState("1");
+  const [fxSource, setFxSource] = React.useState("Manual");
+  const [fxError, setFxError] = React.useState<string | null>(null);
+
+  // Category Modal
+  const [catOpen, setCatOpen] = React.useState(false);
+  const [editingCat, setEditingCat] = React.useState<AdminTaxCategory | null>(
+    null,
+  );
+  const [catCode, setCatCode] = React.useState("");
+  const [catName, setCatName] = React.useState("");
+  const [catError, setCatError] = React.useState<string | null>(null);
+
+  // Jurisdiction Modal
+  const [jurOpen, setJurOpen] = React.useState(false);
+  const [editingJur, setEditingJur] =
+    React.useState<AdminTaxJurisdiction | null>(null);
+  const [jurCountry, setJurCountry] = React.useState("US");
+  const [jurCode, setJurCode] = React.useState("");
+  const [jurName, setJurName] = React.useState("");
+  const [jurActive, setJurActive] = React.useState(true);
+  const [jurError, setJurError] = React.useState<string | null>(null);
+
+  // Tax Rate Modal
+  const [rateOpen, setRateOpen] = React.useState(false);
+  const [editingRate, setEditingRate] = React.useState<AdminTaxRate | null>(
+    null,
+  );
+  const [rateCatId, setRateCatId] = React.useState("");
+  const [rateJurId, setRateJurId] = React.useState("");
+  const [rateType, setRateType] = React.useState<TaxType>("VAT");
+  const [rateVal, setRateVal] = React.useState("0.15");
+  const [rateInclusive, setRateInclusive] = React.useState(false);
+  const [rateReverseCharge, setRateReverseCharge] = React.useState(false);
+  const [rateValidFrom, setRateValidFrom] = React.useState("2026-01-01");
+  const [rateValidTo, setRateValidTo] = React.useState("");
+  const [rateActive, setRateActive] = React.useState(true);
+  const [rateError, setRateError] = React.useState<string | null>(null);
+
+  const handleSaveFx = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFxError(null);
+    try {
+      if (editingFx) {
+        await updateFx.mutateAsync({
+          id: editingFx.id,
+          payload: {
+            rate: Number(fxRate),
+            source: fxSource.trim() || null,
+          },
+        });
+        toast.success(
+          `Updated FX rate ${editingFx.base_currency_code}/${editingFx.quote_currency_code}.`,
+        );
+      } else {
+        await createFx.mutateAsync({
+          base_currency_code: fxBase,
+          quote_currency_code: fxQuote,
+          rate: Number(fxRate),
+          source: fxSource.trim() || null,
+        });
+        toast.success(`Recorded FX rate ${fxBase}/${fxQuote}.`);
+      }
+      setFxOpen(false);
+    } catch (err) {
+      setFxError(formatError(err));
+    }
+  };
+
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCatError(null);
+    try {
+      if (editingCat) {
+        await updateCategory.mutateAsync({
+          id: editingCat.id,
+          name: catName.trim(),
+        });
+        toast.success(`Updated tax category "${editingCat.code}".`);
+      } else {
+        const created = await createCategory.mutateAsync({
+          code: catCode.trim().toLowerCase(),
+          name: catName.trim(),
+        });
+        toast.success(`Added tax category "${created.code}".`);
+      }
+      setCatOpen(false);
+    } catch (err) {
+      setCatError(formatError(err));
+    }
+  };
+
+  const handleSaveJurisdiction = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setJurError(null);
+    try {
+      if (editingJur) {
+        await updateJurisdiction.mutateAsync({
+          id: editingJur.id,
+          payload: { name: jurName.trim(), is_active: jurActive },
+        });
+        toast.success(`Updated jurisdiction "${editingJur.code}".`);
+      } else {
+        const created = await createJurisdiction.mutateAsync({
+          country_code: jurCountry,
+          code: jurCode.trim().toUpperCase(),
+          name: jurName.trim(),
+          is_active: jurActive,
+        });
+        toast.success(`Added jurisdiction "${created.code}".`);
+      }
+      setJurOpen(false);
+    } catch (err) {
+      setJurError(formatError(err));
+    }
+  };
+
+  const handleSaveRate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRateError(null);
+    try {
+      if (editingRate) {
+        await updateRate.mutateAsync({
+          id: editingRate.id,
+          payload: {
+            tax_type: rateType,
+            rate: Number(rateVal),
+            is_inclusive: rateInclusive,
+            reverse_charge: rateReverseCharge,
+            valid_from: rateValidFrom,
+            valid_to: rateValidTo || null,
+            is_active: rateActive,
+          },
+        });
+        toast.success("Updated tax rate.");
+      } else {
+        await createRate.mutateAsync({
+          tax_category_id: rateCatId,
+          jurisdiction_id: rateJurId,
+          tax_type: rateType,
+          rate: Number(rateVal),
+          is_inclusive: rateInclusive,
+          reverse_charge: rateReverseCharge,
+          valid_from: rateValidFrom,
+          valid_to: rateValidTo || null,
+          is_active: rateActive,
+        });
+        toast.success("Added tax rate.");
+      }
+      setRateOpen(false);
+    } catch (err) {
+      setRateError(formatError(err));
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="FX & Multi-Jurisdiction Tax Engine"
+        description="Manage currency exchange rate history, tax categories, jurisdictions, and effective tax rates."
+      />
+
+      <Tabs
+        defaultValue="fx"
+        orientation="vertical"
+        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+      >
+        <Card className="p-2 lg:col-span-3">
+          <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
+            <TabsTrigger
+              value="fx"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <ArrowLeftRight className="size-4" />
+              Exchange Rates
+            </TabsTrigger>
+            <TabsTrigger
+              value="categories"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <Tags className="size-4" />
+              Tax Categories
+            </TabsTrigger>
+            <TabsTrigger
+              value="jurisdictions"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <Landmark className="size-4" />
+              Tax Jurisdictions
+            </TabsTrigger>
+            <TabsTrigger
+              value="rates"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <Percent className="size-4" />
+              Tax Rates
+            </TabsTrigger>
+          </TabsList>
+        </Card>
+
+        <div className="lg:col-span-9">
+          <TabsContent value="fx" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base">Exchange Rates</CardTitle>
+                  <CardDescription className="text-xs">
+                    Historical currency conversion rates used for multi-currency snapshots.
+                  </CardDescription>
+                </div>
+                {canWrite ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setEditingFx(null);
+                      setFxBase(currencies[0]?.code ?? "USD");
+                      setFxQuote(currencies[1]?.code ?? "EUR");
+                      setFxRate("1");
+                      setFxSource("Manual");
+                      setFxError(null);
+                      setFxOpen(true);
+                    }}
+                  >
+                    <Plus className="size-4" />
+                    Add Rate
+                  </Button>
+                ) : null}
+              </CardHeader>
+              <CardContent className="p-0">
+                {fxQuery.isLoading ? (
+                  <div className="p-6">
+                    <Skeleton className="h-32 w-full" />
+                  </div>
+                ) : (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Pair</TableHead>
+                          <TableHead>Rate</TableHead>
+                          <TableHead>Effective At</TableHead>
+                          <TableHead>Source</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {fxPagination.paginatedItems.length === 0 ? (
+                          <TableEmptyRow colSpan={5} />
+                        ) : (
+                          fxPagination.paginatedItems.map((r) => (
+                          <TableRow key={r.id}>
+                            <TableCell className="font-mono text-xs font-medium">
+                              {r.base_currency_code} / {r.quote_currency_code}
+                            </TableCell>
+                            <TableCell className="font-mono text-xs tabular-nums">
+                              {r.rate}
+                            </TableCell>
+                            <TableCell className="text-xs text-muted-foreground">
+                              {new Date(r.effective_at).toLocaleString()}
+                            </TableCell>
+                            <TableCell className="text-xs">
+                              {r.source ?? "—"}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {canWrite ? (
+                                <div className="inline-flex items-center justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Edit exchange rate"
+                                    aria-label="Edit exchange rate"
+                                    onClick={() => {
+                                      setEditingFx(r);
+                                      setFxBase(r.base_currency_code);
+                                      setFxQuote(r.quote_currency_code);
+                                      setFxRate(r.rate);
+                                      setFxSource(r.source ?? "");
+                                      setFxError(null);
+                                      setFxOpen(true);
+                                    }}
+                                  >
+                                    <Pencil className="size-3.5" />
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="ghost"
+                                    title="Delete exchange rate"
+                                    aria-label="Delete exchange rate"
+                                    onClick={() =>
+                                      setDeleteTarget({
+                                        kind: "fx",
+                                        id: r.id,
+                                        label: `${r.base_currency_code}/${r.quote_currency_code}`,
+                                      })
+                                    }
+                                  >
+                                    <Trash2 className="size-3.5 text-destructive" />
+                                  </Button>
+                                </div>
+                              ) : null}
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                  <TablePagination
+                    page={fxPagination.page}
+                    pageSize={fxPagination.pageSize}
+                    total={fxPagination.total}
+                    onPageChange={fxPagination.setPage}
+                    onPageSizeChange={fxPagination.setPageSize}
+                  />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="categories" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base">Tax Categories</CardTitle>
+                  <CardDescription className="text-xs">
+                    Catalog tax classifications (e.g. standard, reduced, zero, exempt).
+                  </CardDescription>
+                </div>
+                {canWrite ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setEditingCat(null);
+                      setCatCode("");
+                      setCatName("");
+                      setCatError(null);
+                      setCatOpen(true);
+                    }}
+                  >
+                    <Plus className="size-4" />
+                    Add Category
+                  </Button>
+                ) : null}
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Code</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {categoryPagination.paginatedItems.length === 0 ? (
+                      <TableEmptyRow colSpan={3} />
+                    ) : (
+                      categoryPagination.paginatedItems.map((c) => (
+                        <TableRow key={c.id}>
+                          <TableCell className="font-mono text-xs font-medium">
+                            {c.code}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            {c.name}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {canWrite ? (
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  title="Edit category"
+                                  aria-label="Edit category"
+                                  onClick={() => {
+                                    setEditingCat(c);
+                                    setCatCode(c.code);
+                                    setCatName(c.name);
+                                    setCatError(null);
+                                    setCatOpen(true);
+                                  }}
+                                >
+                                  <Pencil className="size-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  title="Delete category"
+                                  aria-label="Delete category"
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      kind: "category",
+                                      id: c.id,
+                                      label: `${c.code} (${c.name})`,
+                                    })
+                                  }
+                                >
+                                  <Trash2 className="size-3.5 text-destructive" />
+                                </Button>
+                              </div>
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+                <TablePagination
+                  page={categoryPagination.page}
+                  pageSize={categoryPagination.pageSize}
+                  total={categoryPagination.total}
+                  onPageChange={categoryPagination.setPage}
+                  onPageSizeChange={categoryPagination.setPageSize}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="jurisdictions" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base">Tax Jurisdictions</CardTitle>
+                  <CardDescription className="text-xs">
+                    Country-level and regional tax authorities.
+                  </CardDescription>
+                </div>
+                {canWrite ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setEditingJur(null);
+                      setJurCountry(countries[0]?.code ?? "US");
+                      setJurCode("");
+                      setJurName("");
+                      setJurActive(true);
+                      setJurError(null);
+                      setJurOpen(true);
+                    }}
+                  >
+                    <Plus className="size-4" />
+                    Add Jurisdiction
+                  </Button>
+                ) : null}
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Code</TableHead>
+                      <TableHead>Name</TableHead>
+                      <TableHead>Country</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {jurisdictionPagination.paginatedItems.length === 0 ? (
+                      <TableEmptyRow colSpan={5} />
+                    ) : (
+                      jurisdictionPagination.paginatedItems.map((j) => (
+                        <TableRow key={j.id}>
+                          <TableCell className="font-mono text-xs font-medium">
+                            {j.code}
+                          </TableCell>
+                          <TableCell className="font-medium">
+                            {j.name}
+                          </TableCell>
+                          <TableCell className="font-mono text-xs">
+                            {j.country_code}
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge
+                              status={j.is_active ? "active" : "inactive"}
+                            />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {canWrite ? (
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  title="Edit jurisdiction"
+                                  aria-label="Edit jurisdiction"
+                                  onClick={() => {
+                                    setEditingJur(j);
+                                    setJurCountry(j.country_code);
+                                    setJurCode(j.code);
+                                    setJurName(j.name);
+                                    setJurActive(j.is_active);
+                                    setJurError(null);
+                                    setJurOpen(true);
+                                  }}
+                                >
+                                  <Pencil className="size-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  title="Delete jurisdiction"
+                                  aria-label="Delete jurisdiction"
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      kind: "jurisdiction",
+                                      id: j.id,
+                                      label: `${j.code} (${j.name})`,
+                                    })
+                                  }
+                                >
+                                  <Trash2 className="size-3.5 text-destructive" />
+                                </Button>
+                              </div>
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+                <TablePagination
+                  page={jurisdictionPagination.page}
+                  pageSize={jurisdictionPagination.pageSize}
+                  total={jurisdictionPagination.total}
+                  onPageChange={jurisdictionPagination.setPage}
+                  onPageSizeChange={jurisdictionPagination.setPageSize}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="rates" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between gap-2">
+                <div>
+                  <CardTitle className="text-base">Tax Rates</CardTitle>
+                  <CardDescription className="text-xs">
+                    VAT, GST, sales tax, withholding, and customs rules by jurisdiction and category.
+                  </CardDescription>
+                </div>
+                {canWrite ? (
+                  <Button
+                    type="button"
+                    size="sm"
+                    onClick={() => {
+                      setEditingRate(null);
+                      setRateCatId(categories[0]?.id ?? "");
+                      setRateJurId(jurisdictions[0]?.id ?? "");
+                      setRateType("VAT");
+                      setRateVal("0.15");
+                      setRateInclusive(false);
+                      setRateReverseCharge(false);
+                      setRateValidFrom("2026-01-01");
+                      setRateValidTo("");
+                      setRateActive(true);
+                      setRateError(null);
+                      setRateOpen(true);
+                    }}
+                  >
+                    <Plus className="size-4" />
+                    Add Tax Rate
+                  </Button>
+                ) : null}
+              </CardHeader>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Jurisdiction</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Type</TableHead>
+                      <TableHead>Rate</TableHead>
+                      <TableHead>Valid From</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {ratePagination.paginatedItems.length === 0 ? (
+                      <TableEmptyRow colSpan={7} />
+                    ) : (
+                      ratePagination.paginatedItems.map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell className="font-mono text-xs font-medium">
+                            {r.jurisdiction_code}
+                          </TableCell>
+                          <TableCell className="font-mono text-xs">
+                            {r.tax_category_code}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary" className="text-[10px]">
+                              {r.tax_type}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="font-mono text-xs tabular-nums">
+                            {(Number(r.rate) * 100).toFixed(2)}%
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">
+                            {r.valid_from}
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge
+                              status={r.is_active ? "active" : "inactive"}
+                            />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {canWrite ? (
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  title="Edit tax rate"
+                                  aria-label="Edit tax rate"
+                                  onClick={() => {
+                                    setEditingRate(r);
+                                    setRateCatId(r.tax_category_id);
+                                    setRateJurId(r.jurisdiction_id);
+                                    setRateType(r.tax_type);
+                                    setRateVal(r.rate);
+                                    setRateInclusive(r.is_inclusive);
+                                    setRateReverseCharge(r.reverse_charge);
+                                    setRateValidFrom(r.valid_from);
+                                    setRateValidTo(r.valid_to ?? "");
+                                    setRateActive(r.is_active);
+                                    setRateError(null);
+                                    setRateOpen(true);
+                                  }}
+                                >
+                                  <Pencil className="size-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  title="Delete tax rate"
+                                  aria-label="Delete tax rate"
+                                  onClick={() =>
+                                    setDeleteTarget({
+                                      kind: "rate",
+                                      id: r.id,
+                                      label: `${r.jurisdiction_code} / ${r.tax_category_code} (${r.tax_type})`,
+                                    })
+                                  }
+                                >
+                                  <Trash2 className="size-3.5 text-destructive" />
+                                </Button>
+                              </div>
+                            ) : null}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+                <TablePagination
+                  page={ratePagination.page}
+                  pageSize={ratePagination.pageSize}
+                  total={ratePagination.total}
+                  onPageChange={ratePagination.setPage}
+                  onPageSizeChange={ratePagination.setPageSize}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </div>
+      </Tabs>
+
+      {/* FX Modal */}
+      <Dialog open={fxOpen} onOpenChange={setFxOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingFx
+                ? `Edit Exchange Rate (${editingFx.base_currency_code}/${editingFx.quote_currency_code})`
+                : "Record Exchange Rate"}
+            </DialogTitle>
+            <DialogDescription>
+              {editingFx
+                ? "Update the conversion rate or source for this currency pair."
+                : "Add a currency pair rate (e.g. 1 USD = 0.92 EUR)."}
+            </DialogDescription>
+          </DialogHeader>
+          {fxError ? (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {fxError}
+            </div>
+          ) : null}
+          <form onSubmit={handleSaveFx} className="space-y-4">
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="fx-base">Base Currency</Label>
+                <select
+                  id="fx-base"
+                  value={fxBase}
+                  disabled={Boolean(editingFx)}
+                  onChange={(e) => setFxBase(e.target.value)}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                >
+                  {currencies.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="fx-quote">Quote Currency</Label>
+                <select
+                  id="fx-quote"
+                  value={fxQuote}
+                  disabled={Boolean(editingFx)}
+                  onChange={(e) => setFxQuote(e.target.value)}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                >
+                  {currencies.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="fx-rate">Rate</Label>
+                <Input
+                  id="fx-rate"
+                  type="number"
+                  step="any"
+                  min="0.000001"
+                  value={fxRate}
+                  onChange={(e) => setFxRate(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="fx-source">Source</Label>
+                <Input
+                  id="fx-source"
+                  value={fxSource}
+                  onChange={(e) => setFxSource(e.target.value)}
+                  placeholder="ECB"
+                />
+              </div>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setFxOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                loading={createFx.isPending || updateFx.isPending}
+              >
+                {editingFx ? "Save Changes" : "Save Rate"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Category Modal */}
+      <Dialog open={catOpen} onOpenChange={setCatOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingCat
+                ? `Edit Tax Category (${editingCat.code})`
+                : "Add Tax Category"}
+            </DialogTitle>
+            <DialogDescription>
+              Define catalog tax classification.
+            </DialogDescription>
+          </DialogHeader>
+          {catError ? (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {catError}
+            </div>
+          ) : null}
+          <form onSubmit={handleSaveCategory} className="space-y-4">
+            {!editingCat ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="cat-code">Code (snake_case)</Label>
+                <Input
+                  id="cat-code"
+                  value={catCode}
+                  onChange={(e) => setCatCode(e.target.value.toLowerCase())}
+                  placeholder="luxury"
+                  required
+                />
+              </div>
+            ) : null}
+            <div className="space-y-1.5">
+              <Label htmlFor="cat-name">Name</Label>
+              <Input
+                id="cat-name"
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                placeholder="Luxury Goods Rate"
+                required
+              />
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCatOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                loading={createCategory.isPending || updateCategory.isPending}
+              >
+                {editingCat ? "Save Changes" : "Add Category"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Jurisdiction Modal */}
+      <Dialog open={jurOpen} onOpenChange={setJurOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingJur
+                ? `Edit Jurisdiction (${editingJur.code})`
+                : "Add Tax Jurisdiction"}
+            </DialogTitle>
+            <DialogDescription>
+              Configure country-level tax jurisdiction.
+            </DialogDescription>
+          </DialogHeader>
+          {jurError ? (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {jurError}
+            </div>
+          ) : null}
+          <form onSubmit={handleSaveJurisdiction} className="space-y-4">
+            {!editingJur ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="jur-country">Country</Label>
+                  <select
+                    id="jur-country"
+                    value={jurCountry}
+                    onChange={(e) => setJurCountry(e.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  >
+                    {countries.map((c) => (
+                      <option key={c.code} value={c.code}>
+                        {c.code} — {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="jur-code">Code</Label>
+                  <Input
+                    id="jur-code"
+                    value={jurCode}
+                    onChange={(e) => setJurCode(e.target.value.toUpperCase())}
+                    placeholder="US-FED"
+                    required
+                  />
+                </div>
+              </div>
+            ) : null}
+            <div className="space-y-1.5">
+              <Label htmlFor="jur-name">Name</Label>
+              <Input
+                id="jur-name"
+                value={jurName}
+                onChange={(e) => setJurName(e.target.value)}
+                placeholder="United States Federal"
+                required
+              />
+            </div>
+            <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+              <Checkbox
+                checked={jurActive}
+                onCheckedChange={(v) => setJurActive(v === true)}
+              />
+              Active
+            </label>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setJurOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                loading={
+                  createJurisdiction.isPending || updateJurisdiction.isPending
+                }
+              >
+                {editingJur ? "Save Changes" : "Add Jurisdiction"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Tax Rate Modal */}
+      <Dialog open={rateOpen} onOpenChange={setRateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingRate ? "Edit Tax Rate" : "Add Tax Rate"}
+            </DialogTitle>
+            <DialogDescription>
+              Rate is expressed as a decimal between 0 and 1 (e.g. 0.15 = 15%).
+            </DialogDescription>
+          </DialogHeader>
+          {rateError ? (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {rateError}
+            </div>
+          ) : null}
+          <form onSubmit={handleSaveRate} className="space-y-4">
+            {!editingRate ? (
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="rate-jur">Jurisdiction</Label>
+                  <select
+                    id="rate-jur"
+                    value={rateJurId}
+                    onChange={(e) => setRateJurId(e.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  >
+                    {jurisdictions.map((j) => (
+                      <option key={j.id} value={j.id}>
+                        {j.code} ({j.country_code})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="rate-cat">Tax Category</Label>
+                  <select
+                    id="rate-cat"
+                    value={rateCatId}
+                    onChange={(e) => setRateCatId(e.target.value)}
+                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.code} — {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : null}
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="rate-type">Tax Type</Label>
+                <select
+                  id="rate-type"
+                  value={rateType}
+                  onChange={(e) => setRateType(e.target.value as TaxType)}
+                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                >
+                  <option value="VAT">VAT</option>
+                  <option value="GST">GST</option>
+                  <option value="SALES_TAX">SALES_TAX</option>
+                  <option value="WITHHOLDING">WITHHOLDING</option>
+                  <option value="CUSTOMS">CUSTOMS</option>
+                  <option value="OTHER">OTHER</option>
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="rate-val">Decimal Rate (0–1)</Label>
+                <Input
+                  id="rate-val"
+                  type="number"
+                  step="0.0001"
+                  min={0}
+                  max={1}
+                  value={rateVal}
+                  onChange={(e) => setRateVal(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="rate-from">Valid From</Label>
+                <Input
+                  id="rate-from"
+                  type="date"
+                  value={rateValidFrom}
+                  onChange={(e) => setRateValidFrom(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="rate-to">Valid To (Optional)</Label>
+                <Input
+                  id="rate-to"
+                  type="date"
+                  value={rateValidTo}
+                  onChange={(e) => setRateValidTo(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-4">
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+                <Checkbox
+                  checked={rateInclusive}
+                  onCheckedChange={(v) => setRateInclusive(v === true)}
+                />
+                Tax Inclusive
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+                <Checkbox
+                  checked={rateReverseCharge}
+                  onCheckedChange={(v) => setRateReverseCharge(v === true)}
+                />
+                Reverse Charge (B2B)
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-xs font-medium">
+                <Checkbox
+                  checked={rateActive}
+                  onCheckedChange={(v) => setRateActive(v === true)}
+                />
+                Active
+              </label>
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRateOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                loading={createRate.isPending || updateRate.isPending}
+              >
+                {editingRate ? "Save Changes" : "Add Tax Rate"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        title="Confirm Deletion"
+        description={
+          deleteTarget
+            ? `Delete ${deleteTarget.label}? If it is referenced by other records, deletion will be blocked.`
+            : ""
+        }
+        confirmLabel="Delete"
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+      />
+    </div>
+  );
+}

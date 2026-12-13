@@ -22,3 +22,5 @@
   - Always pass `loading={mutation.isPending}` to `<Button>` (which renders a spinning `Loader2` icon and disables the button) while keeping the clear action label (e.g., `Save Changes`, `Add Language`).
 - **Delete & Destructive Confirmations:**
   - Every delete, remove, or revoke action must open `<ConfirmDialog />` from `@/components/common/confirm-dialog` before calling the destructive mutation (never trigger deletion directly on click or use browser `window.confirm()`).
+- **Table Pagination:**
+  - Always add pagination (`<TablePagination />` and `usePagination` from `@/components/common/table-pagination`, or server-side pagination controls) for any long or growing data table (e.g., currencies, countries, regions, FX rates, tax rates, users, logs). Never render unbounded lists in a single table body.

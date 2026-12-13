@@ -94,6 +94,11 @@ export const adminReferenceApi = {
       body: payload,
     });
   },
+  deleteCurrency(code: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(`/admin/currencies/${code}`, {
+      method: "DELETE",
+    });
+  },
 
   listCountries(): Promise<AdminCountry[]> {
     return apiRequest<AdminCountry[]>("/admin/countries", { method: "GET" });
@@ -124,6 +129,11 @@ export const adminReferenceApi = {
     return apiRequest<AdminCountry>(`/admin/countries/${code}`, {
       method: "PATCH",
       body: payload,
+    });
+  },
+  deleteCountry(code: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(`/admin/countries/${code}`, {
+      method: "DELETE",
     });
   },
 
@@ -157,6 +167,15 @@ export const adminReferenceApi = {
       { method: "PATCH", body: payload },
     );
   },
+  deleteCountryRegion(
+    countryCode: string,
+    regionId: string,
+  ): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(
+      `/admin/countries/${countryCode}/regions/${regionId}`,
+      { method: "DELETE" },
+    );
+  },
 
   listUnits(): Promise<AdminUnit[]> {
     return apiRequest<AdminUnit[]>("/admin/units", { method: "GET" });
@@ -178,6 +197,11 @@ export const adminReferenceApi = {
     return apiRequest<AdminUnit>(`/admin/units/${code}`, {
       method: "PATCH",
       body: payload,
+    });
+  },
+  deleteUnit(code: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(`/admin/units/${code}`, {
+      method: "DELETE",
     });
   },
 
@@ -214,6 +238,11 @@ export const adminReferenceApi = {
     return apiRequest<AdminDocumentType>(`/admin/document-types/${code}`, {
       method: "PATCH",
       body: payload,
+    });
+  },
+  deleteDocumentType(code: string): Promise<{ message: string }> {
+    return apiRequest<{ message: string }>(`/admin/document-types/${code}`, {
+      method: "DELETE",
     });
   },
 };

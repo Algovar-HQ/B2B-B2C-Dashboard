@@ -26,6 +26,12 @@ export const queryKeys = {
       [...queryKeys.admin.all, "countries", code, "regions"] as const,
     units: () => [...queryKeys.admin.all, "units"] as const,
     documentTypes: () => [...queryKeys.admin.all, "document-types"] as const,
+    exchangeRates: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "exchange-rates", params ?? {}] as const,
+    taxCategories: () => [...queryKeys.admin.all, "tax-categories"] as const,
+    taxJurisdictions: () =>
+      [...queryKeys.admin.all, "tax-jurisdictions"] as const,
+    taxRates: () => [...queryKeys.admin.all, "tax-rates"] as const,
   },
   users: {
     all: ["users"] as const,
