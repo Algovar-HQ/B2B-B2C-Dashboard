@@ -19,6 +19,8 @@ export const queryKeys = {
   },
   sellers: {
     all: ["sellers"] as const,
+    list: (params?: Record<string, unknown>) =>
+      [...queryKeys.sellers.all, "list", params ?? {}] as const,
     mine: () => [...queryKeys.sellers.all, "mine"] as const,
     detail: (id: string) => [...queryKeys.sellers.all, "detail", id] as const,
     verifications: (id: string) =>
@@ -34,6 +36,8 @@ export const queryKeys = {
   },
   companies: {
     all: ["companies"] as const,
+    list: (params?: Record<string, unknown>) =>
+      [...queryKeys.companies.all, "list", params ?? {}] as const,
     me: () => [...queryKeys.companies.all, "me"] as const,
     detail: (id: string) => [...queryKeys.companies.all, "detail", id] as const,
   },
