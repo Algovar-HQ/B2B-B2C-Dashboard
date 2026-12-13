@@ -4,6 +4,7 @@ import {
   Building2,
   CreditCard,
   Database,
+  Factory,
   FileCheck2,
   FolderTree,
   Globe,
@@ -23,6 +24,7 @@ import {
   Truck,
   UserCog,
   Users,
+  Warehouse,
 } from "lucide-react";
 import type { PermissionCode, RoleCode } from "@/types/api";
 
@@ -247,6 +249,18 @@ export const sellerNavGroups: NavGroup[] = [
         title: "Payout Methods",
         href: "/seller/payouts",
         icon: CreditCard,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Warehouses",
+        href: "/seller/warehouses",
+        icon: Warehouse,
+        permissions: ["seller:read"],
+      },
+      {
+        title: "Suppliers",
+        href: "/seller/suppliers",
+        icon: Factory,
         permissions: ["seller:read"],
       },
     ],

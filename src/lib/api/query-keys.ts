@@ -139,6 +139,14 @@ export const queryKeys = {
       [...queryKeys.sellers.all, "policies", id] as const,
     taxRegistrations: (id: string) =>
       [...queryKeys.sellers.all, "tax-registrations", id] as const,
+    warehouses: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "warehouses", id, params] as const)
+        : ([...queryKeys.sellers.all, "warehouses", id] as const),
+    suppliers: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "suppliers", id, params] as const)
+        : ([...queryKeys.sellers.all, "suppliers", id] as const),
   },
   companies: {
     all: ["companies"] as const,

@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+﻿import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/api/client";
 import { ApiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/api/query-keys";
@@ -8,10 +8,14 @@ import type {
   CreateSellerPayoutMethodInput,
   CreateSellerPolicyInput,
   CreateSellerTaxRegistrationInput,
+  CreateSupplierInput,
+  CreateWarehouseInput,
   UpdateSellerInput,
   UpdateSellerMemberInput,
   UpdateSellerPayoutMethodInput,
   UpdateSellerTaxRegistrationInput,
+  UpdateSupplierInput,
+  UpdateWarehouseInput,
 } from "@/features/sellers/schemas/sellers.schema";
 
 export interface SellerDocumentDto {
@@ -151,6 +155,48 @@ export interface SellerTaxRegistrationDto {
   expires_on: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export interface WarehouseDto {
+  id: string;
+  seller_id: string;
+  name: string;
+  code: string;
+  phone: string | null;
+  line1: string;
+  line2: string | null;
+  city: string;
+  region: string | null;
+  postal_code: string | null;
+  country_code: string;
+  is_default: boolean;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SupplierDto {
+  id: string;
+  seller_id: string;
+  name: string;
+  contact_name: string | null;
+  email: string | null;
+  phone: string | null;
+  address: string | null;
+  country_code: string;
+  region: string | null;
+  tax_id: string | null;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PaginatedSellerList<T> {
+  items: T[];
+  total: number;
+  page: number;
+  limit: number;
+  total_pages: number;
 }
 
 export interface CreateSellerFiles {
@@ -551,6 +597,160 @@ export function useDeleteSellerTaxRegistrationMutation(sellerId: string | undefi
         qc.invalidateQueries({
           queryKey: queryKeys.sellers.taxRegistrations(sellerId),
         });
+      }
+    },
+  });
+}
+
+export function useSellerWarehousesQuery(
+  sellerId: string | undefined,
+  params: { page?: number; limit?: number; search?: string } = {},
+) {
+  return useQuery({
+    queryKey: queryKeys.sellers.warehouses(sellerId ?? "", params),
+    queryFn: () =>
+      apiRequest<PaginatedSellerList<WarehouseDto>>(
+        `/sellers/${sellerId}/warehouses`,
+        { query: params },
+      ),
+    enabled: Boolean(sellerId),
+  });
+}
+
+export function useCreateWarehouseMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateWarehouseInput) =>
+      apiRequest<WarehouseDto>(`/sellers/${sellerId}/warehouses`, {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.warehouses(sellerId) });
+      }
+    },
+  });
+}
+
+export function useUpdateWarehouseMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      warehouseId,
+      input,
+    }: {
+      warehouseId: string;
+      input: UpdateWarehouseInput;
+    }) =>
+      apiRequest<WarehouseDto>(`/sellers/${sellerId}/warehouses/${warehouseId}`, {
+        method: "PATCH",
+        body: input,
+      }),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.warehouses(sellerId) });
+      }
+    },
+  });
+}
+
+export function useSetDefaultWarehouseMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (warehouseId: string) =>
+      apiRequest<WarehouseDto>(
+        `/sellers/${sellerId}/warehouses/${warehouseId}/default`,
+        { method: "POST" },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.warehouses(sellerId) });
+      }
+    },
+  });
+}
+
+export function useDeleteWarehouseMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (warehouseId: string) =>
+      apiRequest<{ message: string }>(
+        `/sellers/${sellerId}/warehouses/${warehouseId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.warehouses(sellerId) });
+      }
+    },
+  });
+}
+
+export function useSellerSuppliersQuery(
+  sellerId: string | undefined,
+  params: { page?: number; limit?: number; search?: string } = {},
+) {
+  return useQuery({
+    queryKey: queryKeys.sellers.suppliers(sellerId ?? "", params),
+    queryFn: () =>
+      apiRequest<PaginatedSellerList<SupplierDto>>(
+        `/sellers/${sellerId}/suppliers`,
+        { query: params },
+      ),
+    enabled: Boolean(sellerId),
+  });
+}
+
+export function useCreateSupplierMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CreateSupplierInput) =>
+      apiRequest<SupplierDto>(`/sellers/${sellerId}/suppliers`, {
+        method: "POST",
+        body: input,
+      }),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.suppliers(sellerId) });
+      }
+    },
+  });
+}
+
+export function useUpdateSupplierMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      supplierId,
+      input,
+    }: {
+      supplierId: string;
+      input: UpdateSupplierInput;
+    }) =>
+      apiRequest<SupplierDto>(`/sellers/${sellerId}/suppliers/${supplierId}`, {
+        method: "PATCH",
+        body: input,
+      }),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.suppliers(sellerId) });
+      }
+    },
+  });
+}
+
+export function useDeleteSupplierMutation(sellerId: string | undefined) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (supplierId: string) =>
+      apiRequest<{ message: string }>(
+        `/sellers/${sellerId}/suppliers/${supplierId}`,
+        { method: "DELETE" },
+      ),
+    onSuccess: () => {
+      if (sellerId) {
+        qc.invalidateQueries({ queryKey: queryKeys.sellers.suppliers(sellerId) });
       }
     },
   });

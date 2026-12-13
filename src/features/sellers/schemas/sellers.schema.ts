@@ -226,3 +226,76 @@ export const updateSellerTaxRegistrationSchema = z.object({
 export type UpdateSellerTaxRegistrationInput = z.infer<
   typeof updateSellerTaxRegistrationSchema
 >;
+
+export const createWarehouseSchema = z.object({
+  name: z.string().trim().min(2, "Warehouse name is required").max(120),
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(2, "Warehouse code is required")
+    .max(40)
+    .regex(/^[A-Z0-9_-]+$/, "Code must be uppercase alphanumeric, hyphen, or underscore"),
+  phone: z.preprocess(emptyToUndefined, z.string().trim().min(5).max(30).optional()),
+  line1: z.string().trim().min(2, "Address line 1 is required").max(200),
+  line2: z.preprocess(emptyToUndefined, z.string().trim().max(200).optional()),
+  city: z.string().trim().min(2, "City is required").max(80),
+  region: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(80).optional()),
+  postal_code: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(20).optional()),
+  country_code: z.string().trim().toUpperCase().length(2, "Country is required"),
+  is_default: z.boolean().default(false),
+  is_active: z.boolean().default(true),
+});
+
+export type CreateWarehouseInput = z.infer<typeof createWarehouseSchema>;
+
+export const updateWarehouseSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  code: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .min(2)
+    .max(40)
+    .regex(/^[A-Z0-9_-]+$/, "Code must be uppercase alphanumeric, hyphen, or underscore")
+    .optional(),
+  phone: z.string().trim().min(5).max(30).nullable().optional(),
+  line1: z.string().trim().min(2).max(200).optional(),
+  line2: z.string().trim().max(200).nullable().optional(),
+  city: z.string().trim().min(2).max(80).optional(),
+  region: z.string().trim().min(2).max(80).nullable().optional(),
+  postal_code: z.string().trim().min(2).max(20).nullable().optional(),
+  country_code: z.string().trim().toUpperCase().length(2).optional(),
+  is_default: z.boolean().optional(),
+  is_active: z.boolean().optional(),
+});
+
+export type UpdateWarehouseInput = z.infer<typeof updateWarehouseSchema>;
+
+export const createSupplierSchema = z.object({
+  name: z.string().trim().min(2, "Supplier name is required").max(160),
+  contact_name: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(120).optional()),
+  email: z.preprocess(emptyToUndefined, z.email("Invalid email").trim().toLowerCase().optional()),
+  phone: z.preprocess(emptyToUndefined, z.string().trim().min(5).max(30).optional()),
+  address: z.preprocess(emptyToUndefined, z.string().trim().max(300).optional()),
+  country_code: z.string().trim().toUpperCase().length(2, "Country is required"),
+  region: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(80).optional()),
+  tax_id: z.preprocess(emptyToUndefined, z.string().trim().min(2).max(64).optional()),
+  is_active: z.boolean().default(true),
+});
+
+export type CreateSupplierInput = z.infer<typeof createSupplierSchema>;
+
+export const updateSupplierSchema = z.object({
+  name: z.string().trim().min(2).max(160).optional(),
+  contact_name: z.string().trim().min(2).max(120).nullable().optional(),
+  email: z.email("Invalid email").trim().toLowerCase().nullable().optional(),
+  phone: z.string().trim().min(5).max(30).nullable().optional(),
+  address: z.string().trim().max(300).nullable().optional(),
+  country_code: z.string().trim().toUpperCase().length(2).optional(),
+  region: z.string().trim().min(2).max(80).nullable().optional(),
+  tax_id: z.string().trim().min(2).max(64).nullable().optional(),
+  is_active: z.boolean().optional(),
+});
+
+export type UpdateSupplierInput = z.infer<typeof updateSupplierSchema>;
