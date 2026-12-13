@@ -1,6 +1,10 @@
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 export default function SellerLayout({ children }: { children: ReactNode }) {
-  return <DashboardShell portal="seller">{children}</DashboardShell>;
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <DashboardShell portal="seller">{children}</DashboardShell>
+    </Suspense>
+  );
 }
