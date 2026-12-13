@@ -475,37 +475,57 @@ export function CategoriesView() {
                         isValidDropTarget && dragOverId === c.id;
 
                       return (
-                        <TableRow
-                          key={c.id}
-                          draggable={!isSearching}
-                          onDragStart={(e) => {
-                            if (isSearching) return;
-                            setDraggedCat(c);
-                            e.dataTransfer.effectAllowed = "move";
-                            e.dataTransfer.setData("text/plain", c.id);
-                          }}
-                          onDragOver={(e) => {
-                            if (!isValidDropTarget) return;
-                            e.preventDefault();
-                            e.dataTransfer.dropEffect = "move";
-                            if (dragOverId !== c.id) setDragOverId(c.id);
-                          }}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            void handleDropOnRow(c);
-                          }}
-                          onDragEnd={() => {
-                            setDraggedCat(null);
-                            setDragOverId(null);
-                          }}
-                          className={
-                            isDropOver
-                              ? "bg-primary/5 shadow-[inset_0_2px_0_0_var(--primary)]"
-                              : draggedCat?.id === c.id
-                                ? "opacity-40"
-                                : undefined
-                          }
-                        >
+                        <React.Fragment key={c.id}>
+                          {isDropOver ? (
+                            <TableRow
+                              onDragOver={(e) => {
+                                e.preventDefault();
+                                e.dataTransfer.dropEffect = "move";
+                              }}
+                              onDrop={(e) => {
+                                e.preventDefault();
+                                void handleDropOnRow(c);
+                              }}
+                              className="bg-primary/5 hover:bg-primary/5"
+                            >
+                              <TableCell colSpan={6} className="py-1.5">
+                                <div
+                                  className="flex items-center gap-2"
+                                  style={{ paddingLeft: `${depth * 24}px` }}
+                                >
+                                  <div className="flex h-7 w-full items-center rounded-sm border border-dashed border-primary bg-primary/10 px-3 text-xs font-medium text-primary">
+                                    Drop &ldquo;{draggedCat?.name}&rdquo; here
+                                  </div>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ) : null}
+                          <TableRow
+                            draggable={!isSearching}
+                            onDragStart={(e) => {
+                              if (isSearching) return;
+                              setDraggedCat(c);
+                              e.dataTransfer.effectAllowed = "move";
+                              e.dataTransfer.setData("text/plain", c.id);
+                            }}
+                            onDragOver={(e) => {
+                              if (!isValidDropTarget) return;
+                              e.preventDefault();
+                              e.dataTransfer.dropEffect = "move";
+                              if (dragOverId !== c.id) setDragOverId(c.id);
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              void handleDropOnRow(c);
+                            }}
+                            onDragEnd={() => {
+                              setDraggedCat(null);
+                              setDragOverId(null);
+                            }}
+                            className={
+                              draggedCat?.id === c.id ? "opacity-40" : undefined
+                            }
+                          >
                           <TableCell>
                             <div
                               className="flex items-center gap-2"
@@ -648,6 +668,7 @@ export function CategoriesView() {
                             </div>
                           </TableCell>
                         </TableRow>
+                        </React.Fragment>
                       );
                     })
                   )}
