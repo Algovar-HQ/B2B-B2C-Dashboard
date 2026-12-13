@@ -32,6 +32,12 @@ export const queryKeys = {
     taxJurisdictions: () =>
       [...queryKeys.admin.all, "tax-jurisdictions"] as const,
     taxRates: () => [...queryKeys.admin.all, "tax-rates"] as const,
+    companiesQueue: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "companies", params ?? {}] as const,
+    sellersQueue: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "sellers", params ?? {}] as const,
+    taxRegistrations: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "tax-registrations", params ?? {}] as const,
   },
   users: {
     all: ["users"] as const,
