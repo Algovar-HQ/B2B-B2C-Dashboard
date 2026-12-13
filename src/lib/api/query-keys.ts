@@ -155,6 +155,14 @@ export const queryKeys = {
       [...queryKeys.sellers.all, "products", id, "detail", productId] as const,
     productCatalogOptions: (id: string) =>
       [...queryKeys.sellers.all, "products", id, "catalog-options"] as const,
+    listings: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "listings", id, params] as const)
+        : ([...queryKeys.sellers.all, "listings", id] as const),
+    listingDetail: (id: string, listingId: string) =>
+      [...queryKeys.sellers.all, "listings", id, "detail", listingId] as const,
+    listingCatalogOptions: (id: string) =>
+      [...queryKeys.sellers.all, "listings", id, "catalog-options"] as const,
   },
   companies: {
     all: ["companies"] as const,

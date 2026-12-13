@@ -270,6 +270,12 @@ export const sellerNavGroups: NavGroup[] = [
         icon: Package,
         permissions: ["seller:read"],
       },
+      {
+        title: "Listings",
+        href: "/seller/listings",
+        icon: Tags,
+        permissions: ["seller:read"],
+      },
     ],
   },
   {
