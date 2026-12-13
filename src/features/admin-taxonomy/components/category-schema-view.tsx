@@ -59,7 +59,7 @@ interface SchemaDraftItem {
 export function CategorySchemaView({ categoryId }: { categoryId: string }) {
   const router = useRouter();
   const categoriesQuery = useAdminCategories();
-  const attributesQuery = useAdminAttributes();
+  const attributesQuery = useAdminAttributes({ page: 1, page_size: 500 });
   const schemaQuery = useCategoryAttributes(categoryId);
   const putCategoryAttrs = usePutCategoryAttributes();
 
@@ -68,7 +68,7 @@ export function CategorySchemaView({ categoryId }: { categoryId: string }) {
     [categoriesQuery.data, categoryId],
   );
   const attributes = React.useMemo(
-    () => attributesQuery.data ?? [],
+    () => attributesQuery.data?.items ?? [],
     [attributesQuery.data],
   );
 

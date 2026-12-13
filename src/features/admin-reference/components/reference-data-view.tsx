@@ -17,10 +17,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
-import {
-  TablePagination,
-  usePagination,
-} from "@/components/common/table-pagination";
+import { TablePagination } from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -99,13 +96,36 @@ function formatError(err: unknown): string {
 
 export function ReferenceDataView() {
   const { data: currentUser } = useCurrentUser();
-  const canWrite = hasAllPermissions(currentUser?.permissions, ["roles:write"]);
+  const canWrite = hasAllPermissions(currentUser?.permissions, ["reference:write"]);
 
-  const currenciesQuery = useAdminCurrencies();
-  const countriesQuery = useAdminCountries();
+  const [currPage, setCurrPage] = React.useState(1);
+  const [currPageSize, setCurrPageSize] = React.useState(15);
+  const [currSearch, setCurrSearch] = React.useState("");
+  const [countryPage, setCountryPage] = React.useState(1);
+  const [countryPageSize, setCountryPageSize] = React.useState(15);
+  const [countrySearch, setCountrySearch] = React.useState("");
+  const [unitPage, setUnitPage] = React.useState(1);
+  const [unitPageSize, setUnitPageSize] = React.useState(15);
+  const [docPage, setDocPage] = React.useState(1);
+  const [docPageSize, setDocPageSize] = React.useState(15);
+  const [regionPage, setRegionPage] = React.useState(1);
+  const [regionPageSize, setRegionPageSize] = React.useState(10);
+
+  const currenciesQuery = useAdminCurrencies({
+    page: currPage,
+    page_size: currPageSize,
+    search: currSearch.trim() || undefined,
+  });
+  const allCurrenciesQuery = useAdminCurrencies({ page: 1, page_size: 500 });
+  const countriesQuery = useAdminCountries({
+    page: countryPage,
+    page_size: countryPageSize,
+    search: countrySearch.trim() || undefined,
+  });
+  const allCountriesQuery = useAdminCountries({ page: 1, page_size: 500 });
   const localesQuery = useAdminLocales(true);
-  const unitsQuery = useAdminUnits();
-  const docTypesQuery = useAdminDocumentTypes();
+  const unitsQuery = useAdminUnits({ page: unitPage, page_size: unitPageSize });
+  const docTypesQuery = useAdminDocumentTypes({ page: docPage, page_size: docPageSize });
 
   const createCurrency = useCreateCurrency();
   const updateCurrency = useUpdateCurrency();
@@ -194,7 +214,10 @@ export function ReferenceDataView() {
   // Regions modal state
   const [regionsCountry, setRegionsCountry] =
     React.useState<AdminCountry | null>(null);
-  const regionsQuery = useCountryRegions(regionsCountry?.code ?? null);
+  const regionsQuery = useCountryRegions(regionsCountry?.code ?? null, {
+    page: regionPage,
+    page_size: regionPageSize,
+  });
   const [editingRegion, setEditingRegion] =
     React.useState<AdminCountryRegion | null>(null);
   const [regionCode, setRegionCode] = React.useState("");
@@ -226,49 +249,24 @@ export function ReferenceDataView() {
   const [docError, setDocError] = React.useState<string | null>(null);
 
   const currencies = React.useMemo(
-    () => currenciesQuery.data ?? [],
-    [currenciesQuery.data],
+    () => allCurrenciesQuery.data?.items ?? currenciesQuery.data?.items ?? [],
+    [allCurrenciesQuery.data, currenciesQuery.data],
   );
+  const currencyRows = currenciesQuery.data?.items ?? [];
+  const currencyTotal = currenciesQuery.data?.total ?? 0;
   const countries = React.useMemo(
-    () => countriesQuery.data ?? [],
-    [countriesQuery.data],
+    () => allCountriesQuery.data?.items ?? countriesQuery.data?.items ?? [],
+    [allCountriesQuery.data, countriesQuery.data],
   );
+  const countryRows = countriesQuery.data?.items ?? [];
+  const countryTotal = countriesQuery.data?.total ?? 0;
   const locales = localesQuery.data ?? [];
-  const units = unitsQuery.data ?? [];
-  const docTypes = docTypesQuery.data ?? [];
-  const regions = regionsQuery.data ?? [];
-
-  const [currSearch, setCurrSearch] = React.useState("");
-  const [countrySearch, setCountrySearch] = React.useState("");
-
-  const filteredCurrencies = React.useMemo(() => {
-    const q = currSearch.trim().toLowerCase();
-    if (!q) return currencies;
-    return currencies.filter(
-      (c) =>
-        c.code.toLowerCase().includes(q) ||
-        c.name.toLowerCase().includes(q) ||
-        c.symbol.toLowerCase().includes(q),
-    );
-  }, [currencies, currSearch]);
-
-  const filteredCountries = React.useMemo(() => {
-    const q = countrySearch.trim().toLowerCase();
-    if (!q) return countries;
-    return countries.filter(
-      (c) =>
-        c.code.toLowerCase().includes(q) ||
-        c.name.toLowerCase().includes(q) ||
-        c.default_currency_code.toLowerCase().includes(q) ||
-        (c.phone_code ?? "").toLowerCase().includes(q),
-    );
-  }, [countries, countrySearch]);
-
-  const currencyPagination = usePagination(filteredCurrencies, 15);
-  const countryPagination = usePagination(filteredCountries, 15);
-  const unitPagination = usePagination(units, 15);
-  const docTypePagination = usePagination(docTypes, 15);
-  const regionPagination = usePagination(regions, 10);
+  const units = unitsQuery.data?.items ?? [];
+  const unitTotal = unitsQuery.data?.total ?? 0;
+  const docTypes = docTypesQuery.data?.items ?? [];
+  const docTotal = docTypesQuery.data?.total ?? 0;
+  const regions = regionsQuery.data?.items ?? [];
+  const regionTotal = regionsQuery.data?.total ?? 0;
 
   const openCreateCurrency = () => {
     setEditingCurrency(null);
@@ -598,7 +596,7 @@ export function ReferenceDataView() {
                       value={currSearch}
                       onChange={(e) => {
                         setCurrSearch(e.target.value);
-                        currencyPagination.setPage(1);
+                        setCurrPage(1);
                       }}
                       placeholder="Search code, name, or symbol..."
                       className="h-8 pl-8 text-xs"
@@ -624,10 +622,10 @@ export function ReferenceDataView() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {currencyPagination.paginatedItems.length === 0 ? (
+                        {currencyRows.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
                         ) : (
-                          currencyPagination.paginatedItems.map((c) => (
+                          currencyRows.map((c) => (
                           <TableRow key={c.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {c.code}
@@ -700,11 +698,14 @@ export function ReferenceDataView() {
                     </TableBody>
                   </Table>
                   <TablePagination
-                    page={currencyPagination.page}
-                    pageSize={currencyPagination.pageSize}
-                    total={currencyPagination.total}
-                    onPageChange={currencyPagination.setPage}
-                    onPageSizeChange={currencyPagination.setPageSize}
+                    page={currPage}
+                    pageSize={currPageSize}
+                    total={currencyTotal}
+                    onPageChange={setCurrPage}
+                    onPageSizeChange={(next) => {
+                      setCurrPageSize(next);
+                      setCurrPage(1);
+                    }}
                   />
                   </>
                 )}
@@ -738,7 +739,7 @@ export function ReferenceDataView() {
                       value={countrySearch}
                       onChange={(e) => {
                         setCountrySearch(e.target.value);
-                        countryPagination.setPage(1);
+                        setCountryPage(1);
                       }}
                       placeholder="Search code, country, currency..."
                       className="h-8 pl-8 text-xs"
@@ -764,10 +765,10 @@ export function ReferenceDataView() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {countryPagination.paginatedItems.length === 0 ? (
+                        {countryRows.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
                         ) : (
-                          countryPagination.paginatedItems.map((c) => (
+                          countryRows.map((c) => (
                           <TableRow key={c.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {c.code}
@@ -797,6 +798,7 @@ export function ReferenceDataView() {
                                   variant="outline"
                                   onClick={() => {
                                     setRegionsCountry(c);
+                                    setRegionPage(1);
                                     setEditingRegion(null);
                                     setRegionCode("");
                                     setRegionName("");
@@ -846,11 +848,14 @@ export function ReferenceDataView() {
                     </TableBody>
                   </Table>
                   <TablePagination
-                    page={countryPagination.page}
-                    pageSize={countryPagination.pageSize}
-                    total={countryPagination.total}
-                    onPageChange={countryPagination.setPage}
-                    onPageSizeChange={countryPagination.setPageSize}
+                    page={countryPage}
+                    pageSize={countryPageSize}
+                    total={countryTotal}
+                    onPageChange={setCountryPage}
+                    onPageSizeChange={(next) => {
+                      setCountryPageSize(next);
+                      setCountryPage(1);
+                    }}
                   />
                   </>
                 )}
@@ -891,10 +896,10 @@ export function ReferenceDataView() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {unitPagination.paginatedItems.length === 0 ? (
+                        {units.length === 0 ? (
                           <TableEmptyRow colSpan={4} />
                         ) : (
-                          unitPagination.paginatedItems.map((u) => (
+                          units.map((u) => (
                           <TableRow key={u.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {u.code}
@@ -947,11 +952,14 @@ export function ReferenceDataView() {
                     </TableBody>
                   </Table>
                   <TablePagination
-                    page={unitPagination.page}
-                    pageSize={unitPagination.pageSize}
-                    total={unitPagination.total}
-                    onPageChange={unitPagination.setPage}
-                    onPageSizeChange={unitPagination.setPageSize}
+                    page={unitPage}
+                    pageSize={unitPageSize}
+                    total={unitTotal}
+                    onPageChange={setUnitPage}
+                    onPageSizeChange={(next) => {
+                      setUnitPageSize(next);
+                      setUnitPage(1);
+                    }}
                   />
                   </>
                 )}
@@ -997,10 +1005,10 @@ export function ReferenceDataView() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {docTypePagination.paginatedItems.length === 0 ? (
+                        {docTypes.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
                         ) : (
-                          docTypePagination.paginatedItems.map((d) => (
+                          docTypes.map((d) => (
                           <TableRow key={d.code}>
                             <TableCell className="font-mono text-xs font-medium">
                               {d.code}
@@ -1066,11 +1074,14 @@ export function ReferenceDataView() {
                     </TableBody>
                   </Table>
                   <TablePagination
-                    page={docTypePagination.page}
-                    pageSize={docTypePagination.pageSize}
-                    total={docTypePagination.total}
-                    onPageChange={docTypePagination.setPage}
-                    onPageSizeChange={docTypePagination.setPageSize}
+                    page={docPage}
+                    pageSize={docPageSize}
+                    total={docTotal}
+                    onPageChange={setDocPage}
+                    onPageSizeChange={(next) => {
+                      setDocPageSize(next);
+                      setDocPage(1);
+                    }}
                   />
                   </>
                 )}
@@ -1374,10 +1385,10 @@ export function ReferenceDataView() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {regionPagination.paginatedItems.length === 0 ? (
+              {regions.length === 0 ? (
                 <TableEmptyRow colSpan={5} />
               ) : (
-                regionPagination.paginatedItems.map((r) => (
+                regions.map((r) => (
                   <TableRow key={r.id}>
                     <TableCell className="font-mono text-xs font-medium">
                       {r.code}
@@ -1434,11 +1445,14 @@ export function ReferenceDataView() {
             </TableBody>
           </Table>
           <TablePagination
-            page={regionPagination.page}
-            pageSize={regionPagination.pageSize}
-            total={regionPagination.total}
-            onPageChange={regionPagination.setPage}
-            onPageSizeChange={regionPagination.setPageSize}
+            page={regionPage}
+            pageSize={regionPageSize}
+            total={regionTotal}
+            onPageChange={setRegionPage}
+            onPageSizeChange={(next) => {
+              setRegionPageSize(next);
+              setRegionPage(1);
+            }}
           />
         </DialogContent>
       </Dialog>

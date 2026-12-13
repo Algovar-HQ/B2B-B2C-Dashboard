@@ -20,18 +20,42 @@ export const queryKeys = {
     setting: (key: string) =>
       [...queryKeys.admin.all, "settings", key] as const,
     locales: () => [...queryKeys.admin.all, "locales"] as const,
-    currencies: () => [...queryKeys.admin.all, "currencies"] as const,
-    countries: () => [...queryKeys.admin.all, "countries"] as const,
-    countryRegions: (code: string) =>
-      [...queryKeys.admin.all, "countries", code, "regions"] as const,
-    units: () => [...queryKeys.admin.all, "units"] as const,
-    documentTypes: () => [...queryKeys.admin.all, "document-types"] as const,
+    currencies: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "currencies", params] as const)
+        : ([...queryKeys.admin.all, "currencies"] as const),
+    countries: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "countries", params] as const)
+        : ([...queryKeys.admin.all, "countries"] as const),
+    countryRegions: (code: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "countries", code, "regions", params] as const)
+        : ([...queryKeys.admin.all, "countries", code, "regions"] as const),
+    units: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "units", params] as const)
+        : ([...queryKeys.admin.all, "units"] as const),
+    documentTypes: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "document-types", params] as const)
+        : ([...queryKeys.admin.all, "document-types"] as const),
     exchangeRates: (params?: Record<string, unknown>) =>
-      [...queryKeys.admin.all, "exchange-rates", params ?? {}] as const,
-    taxCategories: () => [...queryKeys.admin.all, "tax-categories"] as const,
-    taxJurisdictions: () =>
-      [...queryKeys.admin.all, "tax-jurisdictions"] as const,
-    taxRates: () => [...queryKeys.admin.all, "tax-rates"] as const,
+      params
+        ? ([...queryKeys.admin.all, "exchange-rates", params] as const)
+        : ([...queryKeys.admin.all, "exchange-rates"] as const),
+    taxCategories: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "tax-categories", params] as const)
+        : ([...queryKeys.admin.all, "tax-categories"] as const),
+    taxJurisdictions: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "tax-jurisdictions", params] as const)
+        : ([...queryKeys.admin.all, "tax-jurisdictions"] as const),
+    taxRates: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "tax-rates", params] as const)
+        : ([...queryKeys.admin.all, "tax-rates"] as const),
     companiesQueue: (params?: Record<string, unknown>) =>
       [...queryKeys.admin.all, "companies", params ?? {}] as const,
     sellersQueue: (params?: Record<string, unknown>) =>
@@ -41,8 +65,22 @@ export const queryKeys = {
     categories: () => [...queryKeys.admin.all, "categories"] as const,
     categoryAttributes: (categoryId: string) =>
       [...queryKeys.admin.all, "categories", categoryId, "attributes"] as const,
-    brands: () => [...queryKeys.admin.all, "brands"] as const,
-    attributes: () => [...queryKeys.admin.all, "attributes"] as const,
+    brands: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "brands", params] as const)
+        : ([...queryKeys.admin.all, "brands"] as const),
+    attributes: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "attributes", params] as const)
+        : ([...queryKeys.admin.all, "attributes"] as const),
+    attributeOptions: (attributeId: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "attributes", attributeId, "options", params] as const)
+        : ([...queryKeys.admin.all, "attributes", attributeId, "options"] as const),
+    translations: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "translations", params ?? {}] as const,
+    notificationTemplates: (params?: Record<string, unknown>) =>
+      [...queryKeys.admin.all, "notification-templates", params ?? {}] as const,
   },
   users: {
     all: ["users"] as const,

@@ -54,14 +54,30 @@ export interface AdminTaxRate {
   created_at: string;
 }
 
+export interface FxTaxListParams {
+  page?: number;
+  page_size?: number;
+  search?: string;
+}
+
+export interface FxTaxPage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export const adminFxTaxApi = {
   listExchangeRates(params?: {
     base_currency_code?: string;
     quote_currency_code?: string;
-  }): Promise<AdminExchangeRate[]> {
-    return apiRequest<AdminExchangeRate[]>("/admin/exchange-rates", {
+    page?: number;
+    page_size?: number;
+    search?: string;
+  }): Promise<FxTaxPage<AdminExchangeRate>> {
+    return apiRequest<FxTaxPage<AdminExchangeRate>>("/admin/exchange-rates", {
       method: "GET",
-      query: params,
+      query: params as Record<string, string | number | boolean | undefined>,
     });
   },
   createExchangeRate(payload: {
@@ -91,9 +107,10 @@ export const adminFxTaxApi = {
     });
   },
 
-  listTaxCategories(): Promise<AdminTaxCategory[]> {
-    return apiRequest<AdminTaxCategory[]>("/admin/tax-categories", {
+  listTaxCategories(params?: FxTaxListParams): Promise<FxTaxPage<AdminTaxCategory>> {
+    return apiRequest<FxTaxPage<AdminTaxCategory>>("/admin/tax-categories", {
       method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
     });
   },
   createTaxCategory(payload: {
@@ -120,9 +137,10 @@ export const adminFxTaxApi = {
     });
   },
 
-  listTaxJurisdictions(): Promise<AdminTaxJurisdiction[]> {
-    return apiRequest<AdminTaxJurisdiction[]>("/admin/tax-jurisdictions", {
+  listTaxJurisdictions(params?: FxTaxListParams): Promise<FxTaxPage<AdminTaxJurisdiction>> {
+    return apiRequest<FxTaxPage<AdminTaxJurisdiction>>("/admin/tax-jurisdictions", {
       method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
     });
   },
   createTaxJurisdiction(payload: {
@@ -156,9 +174,10 @@ export const adminFxTaxApi = {
     });
   },
 
-  listTaxRates(): Promise<AdminTaxRate[]> {
-    return apiRequest<AdminTaxRate[]>("/admin/tax-rates", {
+  listTaxRates(params?: FxTaxListParams): Promise<FxTaxPage<AdminTaxRate>> {
+    return apiRequest<FxTaxPage<AdminTaxRate>>("/admin/tax-rates", {
       method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
     });
   },
   createTaxRate(payload: {

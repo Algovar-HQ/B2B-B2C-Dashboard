@@ -134,7 +134,14 @@ export const adminTaxonomyApi = {
       { method: "PUT", body: { items } },
     ),
 
-  listBrands: () => apiRequest<AdminBrand[]>("/admin/brands"),
+  listBrands: (params?: { page?: number; page_size?: number; search?: string }) =>
+    apiRequest<{ items: AdminBrand[]; total: number; page: number; page_size: number }>(
+      "/admin/brands",
+      {
+        method: "GET",
+        query: params as Record<string, string | number | boolean | undefined>,
+      },
+    ),
   createBrand: (payload: {
     name: string;
     slug: string;
@@ -175,7 +182,25 @@ export const adminTaxonomyApi = {
       method: "DELETE",
     }),
 
-  listAttributes: () => apiRequest<AdminAttribute[]>("/admin/attributes"),
+  listAttributes: (params?: { page?: number; page_size?: number; search?: string }) =>
+    apiRequest<{ items: AdminAttribute[]; total: number; page: number; page_size: number }>(
+      "/admin/attributes",
+      {
+        method: "GET",
+        query: params as Record<string, string | number | boolean | undefined>,
+      },
+    ),
+  listAttributeOptions: (
+    attributeId: string,
+    params?: { page?: number; page_size?: number; search?: string },
+  ) =>
+    apiRequest<{ items: AdminAttributeOption[]; total: number; page: number; page_size: number }>(
+      `/admin/attributes/${attributeId}/options`,
+      {
+        method: "GET",
+        query: params as Record<string, string | number | boolean | undefined>,
+      },
+    ),
   createAttribute: (payload: {
     code: string;
     name: string;

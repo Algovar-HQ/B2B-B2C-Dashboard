@@ -10,10 +10,7 @@ import {
 } from "@/components/common/image-upload-field";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
-import {
-  TablePagination,
-  usePagination,
-} from "@/components/common/table-pagination";
+import { TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -71,28 +68,23 @@ function toSlug(val: string): string {
 }
 
 export function BrandsView() {
-  const brandsQuery = useAdminBrands();
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(15);
+  const [search, setSearch] = React.useState("");
+
+  const brandsQuery = useAdminBrands({
+    page,
+    page_size: pageSize,
+    search: search.trim() || undefined,
+  });
   const createBrand = useCreateBrand();
   const updateBrand = useUpdateBrand();
   const deleteBrand = useDeleteBrand();
   const uploadBrandLogo = useUploadBrandLogo();
   const deleteBrandLogo = useDeleteBrandLogo();
 
-  const brands = React.useMemo(
-    () => brandsQuery.data ?? [],
-    [brandsQuery.data],
-  );
-  const [search, setSearch] = React.useState("");
-  const filteredBrands = React.useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return brands;
-    return brands.filter(
-      (b) =>
-        b.name.toLowerCase().includes(q) || b.slug.toLowerCase().includes(q),
-    );
-  }, [brands, search]);
-
-  const pagination = usePagination(filteredBrands, 15);
+  const brands = brandsQuery.data?.items ?? [];
+  const totalBrands = brandsQuery.data?.total ?? 0;
 
   const [modalOpen, setModalOpen] = React.useState(false);
   const [editingBrand, setEditingBrand] = React.useState<AdminBrand | null>(
@@ -199,7 +191,7 @@ export function BrandsView() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                pagination.setPage(1);
+                setPage(1);
               }}
               placeholder="Search brands..."
               className="h-8 pl-8 text-xs"
@@ -223,10 +215,10 @@ export function BrandsView() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pagination.paginatedItems.length === 0 ? (
+                  {brands.length === 0 ? (
                     <TableEmptyRow colSpan={4} />
                   ) : (
-                    pagination.paginatedItems.map((b) => {
+                    brands.map((b) => {
                       const logoUrl = resolveMediaUrl(b.logo_url);
                       return (
                       <TableRow key={b.id}>
@@ -296,11 +288,14 @@ export function BrandsView() {
                 </TableBody>
               </Table>
               <TablePagination
-                page={pagination.page}
-                pageSize={pagination.pageSize}
-                total={pagination.total}
-                onPageChange={pagination.setPage}
-                onPageSizeChange={pagination.setPageSize}
+                page={page}
+                pageSize={pageSize}
+                total={totalBrands}
+                onPageChange={setPage}
+                onPageSizeChange={(next) => {
+                  setPageSize(next);
+                  setPage(1);
+                }}
               />
             </>
           )}

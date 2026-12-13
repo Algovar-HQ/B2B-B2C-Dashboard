@@ -14,10 +14,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
-import {
-  TablePagination,
-  usePagination,
-} from "@/components/common/table-pagination";
+import { TablePagination } from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -93,14 +90,25 @@ function formatError(err: unknown): string {
 
 export function FxTaxView() {
   const { data: currentUser } = useCurrentUser();
-  const canWrite = hasAllPermissions(currentUser?.permissions, ["roles:write"]);
+  const canWrite = hasAllPermissions(currentUser?.permissions, ["fx_tax:write"]);
 
-  const currenciesQuery = useAdminCurrencies();
-  const countriesQuery = useAdminCountries();
-  const fxQuery = useExchangeRates();
-  const categoriesQuery = useTaxCategories();
-  const jurisdictionsQuery = useTaxJurisdictions();
-  const ratesQuery = useTaxRates();
+  const [fxPage, setFxPage] = React.useState(1);
+  const [fxPageSize, setFxPageSize] = React.useState(15);
+  const [catPage, setCatPage] = React.useState(1);
+  const [catPageSize, setCatPageSize] = React.useState(15);
+  const [jurPage, setJurPage] = React.useState(1);
+  const [jurPageSize, setJurPageSize] = React.useState(15);
+  const [ratePage, setRatePage] = React.useState(1);
+  const [ratePageSize, setRatePageSize] = React.useState(15);
+
+  const currenciesQuery = useAdminCurrencies({ page: 1, page_size: 500 });
+  const countriesQuery = useAdminCountries({ page: 1, page_size: 500 });
+  const fxQuery = useExchangeRates({ page: fxPage, page_size: fxPageSize });
+  const categoriesQuery = useTaxCategories({ page: catPage, page_size: catPageSize });
+  const jurisdictionsQuery = useTaxJurisdictions({ page: jurPage, page_size: jurPageSize });
+  const ratesQuery = useTaxRates({ page: ratePage, page_size: ratePageSize });
+  const allCategoriesQuery = useTaxCategories({ page: 1, page_size: 500 });
+  const allJurisdictionsQuery = useTaxJurisdictions({ page: 1, page_size: 500 });
 
   const createFx = useCreateExchangeRate();
   const updateFx = useUpdateExchangeRate();
@@ -151,17 +159,19 @@ export function FxTaxView() {
     }
   }
 
-  const currencies = currenciesQuery.data ?? [];
-  const countries = countriesQuery.data ?? [];
-  const fxRates = fxQuery.data ?? [];
-  const categories = categoriesQuery.data ?? [];
-  const jurisdictions = jurisdictionsQuery.data ?? [];
-  const taxRates = ratesQuery.data ?? [];
-
-  const fxPagination = usePagination(fxRates, 15);
-  const categoryPagination = usePagination(categories, 15);
-  const jurisdictionPagination = usePagination(jurisdictions, 15);
-  const ratePagination = usePagination(taxRates, 15);
+  const currencies = currenciesQuery.data?.items ?? [];
+  const countries = countriesQuery.data?.items ?? [];
+  const fxRates = fxQuery.data?.items ?? [];
+  const fxTotal = fxQuery.data?.total ?? 0;
+  const categories = allCategoriesQuery.data?.items ?? categoriesQuery.data?.items ?? [];
+  const categoryRows = categoriesQuery.data?.items ?? [];
+  const categoryTotal = categoriesQuery.data?.total ?? 0;
+  const jurisdictions =
+    allJurisdictionsQuery.data?.items ?? jurisdictionsQuery.data?.items ?? [];
+  const jurisdictionRows = jurisdictionsQuery.data?.items ?? [];
+  const jurisdictionTotal = jurisdictionsQuery.data?.total ?? 0;
+  const taxRates = ratesQuery.data?.items ?? [];
+  const rateTotal = ratesQuery.data?.total ?? 0;
 
   // FX Modal
   const [fxOpen, setFxOpen] = React.useState(false);
@@ -417,10 +427,10 @@ export function FxTaxView() {
                         </TableRow>
                       </TableHeader>
                       <TableBody>
-                        {fxPagination.paginatedItems.length === 0 ? (
+                        {fxRates.length === 0 ? (
                           <TableEmptyRow colSpan={5} />
                         ) : (
-                          fxPagination.paginatedItems.map((r) => (
+                          fxRates.map((r) => (
                           <TableRow key={r.id}>
                             <TableCell className="font-mono text-xs font-medium">
                               {r.base_currency_code} / {r.quote_currency_code}
@@ -480,11 +490,14 @@ export function FxTaxView() {
                     </TableBody>
                   </Table>
                   <TablePagination
-                    page={fxPagination.page}
-                    pageSize={fxPagination.pageSize}
-                    total={fxPagination.total}
-                    onPageChange={fxPagination.setPage}
-                    onPageSizeChange={fxPagination.setPageSize}
+                    page={fxPage}
+                    pageSize={fxPageSize}
+                    total={fxTotal}
+                    onPageChange={setFxPage}
+                    onPageSizeChange={(next) => {
+                      setFxPageSize(next);
+                      setFxPage(1);
+                    }}
                   />
                   </>
                 )}
@@ -528,10 +541,10 @@ export function FxTaxView() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {categoryPagination.paginatedItems.length === 0 ? (
+                    {categoryRows.length === 0 ? (
                       <TableEmptyRow colSpan={3} />
                     ) : (
-                      categoryPagination.paginatedItems.map((c) => (
+                      categoryRows.map((c) => (
                         <TableRow key={c.id}>
                           <TableCell className="font-mono text-xs font-medium">
                             {c.code}
@@ -583,11 +596,14 @@ export function FxTaxView() {
                   </TableBody>
                 </Table>
                 <TablePagination
-                  page={categoryPagination.page}
-                  pageSize={categoryPagination.pageSize}
-                  total={categoryPagination.total}
-                  onPageChange={categoryPagination.setPage}
-                  onPageSizeChange={categoryPagination.setPageSize}
+                  page={catPage}
+                  pageSize={catPageSize}
+                  total={categoryTotal}
+                  onPageChange={setCatPage}
+                  onPageSizeChange={(next) => {
+                    setCatPageSize(next);
+                    setCatPage(1);
+                  }}
                 />
               </CardContent>
             </Card>
@@ -633,10 +649,10 @@ export function FxTaxView() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {jurisdictionPagination.paginatedItems.length === 0 ? (
+                    {jurisdictionRows.length === 0 ? (
                       <TableEmptyRow colSpan={5} />
                     ) : (
-                      jurisdictionPagination.paginatedItems.map((j) => (
+                      jurisdictionRows.map((j) => (
                         <TableRow key={j.id}>
                           <TableCell className="font-mono text-xs font-medium">
                             {j.code}
@@ -698,11 +714,14 @@ export function FxTaxView() {
                   </TableBody>
                 </Table>
                 <TablePagination
-                  page={jurisdictionPagination.page}
-                  pageSize={jurisdictionPagination.pageSize}
-                  total={jurisdictionPagination.total}
-                  onPageChange={jurisdictionPagination.setPage}
-                  onPageSizeChange={jurisdictionPagination.setPageSize}
+                  page={jurPage}
+                  pageSize={jurPageSize}
+                  total={jurisdictionTotal}
+                  onPageChange={setJurPage}
+                  onPageSizeChange={(next) => {
+                    setJurPageSize(next);
+                    setJurPage(1);
+                  }}
                 />
               </CardContent>
             </Card>
@@ -755,10 +774,10 @@ export function FxTaxView() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {ratePagination.paginatedItems.length === 0 ? (
+                    {taxRates.length === 0 ? (
                       <TableEmptyRow colSpan={7} />
                     ) : (
-                      ratePagination.paginatedItems.map((r) => (
+                      taxRates.map((r) => (
                         <TableRow key={r.id}>
                           <TableCell className="font-mono text-xs font-medium">
                             {r.jurisdiction_code}
@@ -833,11 +852,14 @@ export function FxTaxView() {
                   </TableBody>
                 </Table>
                 <TablePagination
-                  page={ratePagination.page}
-                  pageSize={ratePagination.pageSize}
-                  total={ratePagination.total}
-                  onPageChange={ratePagination.setPage}
-                  onPageSizeChange={ratePagination.setPageSize}
+                  page={ratePage}
+                  pageSize={ratePageSize}
+                  total={rateTotal}
+                  onPageChange={setRatePage}
+                  onPageSizeChange={(next) => {
+                    setRatePageSize(next);
+                    setRatePage(1);
+                  }}
                 />
               </CardContent>
             </Card>

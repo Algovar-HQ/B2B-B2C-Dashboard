@@ -62,9 +62,25 @@ export interface AdminDocumentType {
   updated_at: string;
 }
 
+export interface ReferenceListParams {
+  page?: number;
+  page_size?: number;
+  search?: string;
+}
+
+export interface ReferencePage<T> {
+  items: T[];
+  total: number;
+  page: number;
+  page_size: number;
+}
+
 export const adminReferenceApi = {
-  listCurrencies(): Promise<AdminCurrency[]> {
-    return apiRequest<AdminCurrency[]>("/admin/currencies", { method: "GET" });
+  listCurrencies(params?: ReferenceListParams): Promise<ReferencePage<AdminCurrency>> {
+    return apiRequest<ReferencePage<AdminCurrency>>("/admin/currencies", {
+      method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
+    });
   },
   createCurrency(payload: {
     code: string;
@@ -100,8 +116,11 @@ export const adminReferenceApi = {
     });
   },
 
-  listCountries(): Promise<AdminCountry[]> {
-    return apiRequest<AdminCountry[]>("/admin/countries", { method: "GET" });
+  listCountries(params?: ReferenceListParams): Promise<ReferencePage<AdminCountry>> {
+    return apiRequest<ReferencePage<AdminCountry>>("/admin/countries", {
+      method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
+    });
   },
   createCountry(payload: {
     code: string;
@@ -137,10 +156,16 @@ export const adminReferenceApi = {
     });
   },
 
-  listCountryRegions(countryCode: string): Promise<AdminCountryRegion[]> {
-    return apiRequest<AdminCountryRegion[]>(
+  listCountryRegions(
+    countryCode: string,
+    params?: ReferenceListParams,
+  ): Promise<ReferencePage<AdminCountryRegion>> {
+    return apiRequest<ReferencePage<AdminCountryRegion>>(
       `/admin/countries/${countryCode}/regions`,
-      { method: "GET" },
+      {
+        method: "GET",
+        query: params as Record<string, string | number | boolean | undefined>,
+      },
     );
   },
   createCountryRegion(
@@ -177,8 +202,11 @@ export const adminReferenceApi = {
     );
   },
 
-  listUnits(): Promise<AdminUnit[]> {
-    return apiRequest<AdminUnit[]>("/admin/units", { method: "GET" });
+  listUnits(params?: ReferenceListParams): Promise<ReferencePage<AdminUnit>> {
+    return apiRequest<ReferencePage<AdminUnit>>("/admin/units", {
+      method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
+    });
   },
   createUnit(payload: {
     code: string;
@@ -205,9 +233,10 @@ export const adminReferenceApi = {
     });
   },
 
-  listDocumentTypes(): Promise<AdminDocumentType[]> {
-    return apiRequest<AdminDocumentType[]>("/admin/document-types", {
+  listDocumentTypes(params?: ReferenceListParams): Promise<ReferencePage<AdminDocumentType>> {
+    return apiRequest<ReferencePage<AdminDocumentType>>("/admin/document-types", {
       method: "GET",
+      query: params as Record<string, string | number | boolean | undefined>,
     });
   },
   createDocumentType(payload: {

@@ -1,35 +1,7 @@
 "use client";
 
-import * as React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-export function usePagination<T>(items: T[], initialPageSize = 15) {
-  const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(initialPageSize);
-
-  const total = items.length;
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const safePage = Math.min(Math.max(1, page), totalPages);
-
-  const paginatedItems = React.useMemo(() => {
-    const start = (safePage - 1) * pageSize;
-    return items.slice(start, start + pageSize);
-  }, [items, safePage, pageSize]);
-
-  return {
-    page: safePage,
-    setPage,
-    pageSize,
-    setPageSize: (nextSize: number) => {
-      setPageSize(nextSize);
-      setPage(1);
-    },
-    total,
-    totalPages,
-    paginatedItems,
-  };
-}
 
 export interface TablePaginationProps {
   page: number;

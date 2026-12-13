@@ -103,10 +103,14 @@ export function usePutCategoryAttributes() {
   });
 }
 
-export function useAdminBrands() {
+export function useAdminBrands(params?: {
+  page?: number;
+  page_size?: number;
+  search?: string;
+}) {
   return useQuery({
-    queryKey: queryKeys.admin.brands(),
-    queryFn: () => adminTaxonomyApi.listBrands(),
+    queryKey: queryKeys.admin.brands(params as Record<string, unknown>),
+    queryFn: () => adminTaxonomyApi.listBrands(params),
   });
 }
 
@@ -157,10 +161,28 @@ export function useDeleteBrandLogo() {
   });
 }
 
-export function useAdminAttributes() {
+export function useAdminAttributes(params?: {
+  page?: number;
+  page_size?: number;
+  search?: string;
+}) {
   return useQuery({
-    queryKey: queryKeys.admin.attributes(),
-    queryFn: () => adminTaxonomyApi.listAttributes(),
+    queryKey: queryKeys.admin.attributes(params as Record<string, unknown>),
+    queryFn: () => adminTaxonomyApi.listAttributes(params),
+  });
+}
+
+export function useAdminAttributeOptions(
+  attributeId: string | null,
+  params?: { page?: number; page_size?: number; search?: string },
+) {
+  return useQuery({
+    queryKey: queryKeys.admin.attributeOptions(
+      attributeId ?? "",
+      params as Record<string, unknown>,
+    ),
+    queryFn: () => adminTaxonomyApi.listAttributeOptions(attributeId!, params),
+    enabled: Boolean(attributeId),
   });
 }
 

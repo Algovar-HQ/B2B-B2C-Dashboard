@@ -5,10 +5,7 @@ import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
-import {
-  TablePagination,
-  usePagination,
-} from "@/components/common/table-pagination";
+import { TablePagination } from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -44,6 +41,7 @@ import type {
   AttributeInputType,
 } from "@/features/admin-taxonomy/api/admin-taxonomy.api";
 import {
+  useAdminAttributeOptions,
   useAdminAttributes,
   useCreateAttribute,
   useCreateAttributeOption,
@@ -63,7 +61,15 @@ function formatError(err: unknown): string {
 }
 
 export function AttributesView() {
-  const attributesQuery = useAdminAttributes();
+  const [page, setPage] = React.useState(1);
+  const [pageSize, setPageSize] = React.useState(15);
+  const [search, setSearch] = React.useState("");
+
+  const attributesQuery = useAdminAttributes({
+    page,
+    page_size: pageSize,
+    search: search.trim() || undefined,
+  });
   const createAttr = useCreateAttribute();
   const updateAttr = useUpdateAttribute();
   const deleteAttr = useDeleteAttribute();
@@ -73,20 +79,10 @@ export function AttributesView() {
   const deleteOption = useDeleteAttributeOption();
 
   const attributes = React.useMemo(
-    () => attributesQuery.data ?? [],
+    () => attributesQuery.data?.items ?? [],
     [attributesQuery.data],
   );
-  const [search, setSearch] = React.useState("");
-  const filteredAttributes = React.useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return attributes;
-    return attributes.filter(
-      (a) =>
-        a.name.toLowerCase().includes(q) || a.code.toLowerCase().includes(q),
-    );
-  }, [attributes, search]);
-
-  const pagination = usePagination(filteredAttributes, 15);
+  const totalAttributes = attributesQuery.data?.total ?? 0;
 
   const [attrModalOpen, setAttrModalOpen] = React.useState(false);
   const [editingAttr, setEditingAttr] = React.useState<AdminAttribute | null>(
@@ -98,11 +94,18 @@ export function AttributesView() {
   const [attrError, setAttrError] = React.useState<string | null>(null);
 
   const [optionsAttrId, setOptionsAttrId] = React.useState<string | null>(null);
+  const [optionPage, setOptionPage] = React.useState(1);
+  const [optionPageSize, setOptionPageSize] = React.useState(10);
   const optionsAttr = React.useMemo(
     () => attributes.find((a) => a.id === optionsAttrId) ?? null,
     [attributes, optionsAttrId],
   );
-  const optionPagination = usePagination(optionsAttr?.options ?? [], 10);
+  const optionsQuery = useAdminAttributeOptions(optionsAttrId, {
+    page: optionPage,
+    page_size: optionPageSize,
+  });
+  const optionItems = optionsQuery.data?.items ?? [];
+  const totalOptions = optionsQuery.data?.total ?? 0;
   const [editingOption, setEditingOption] =
     React.useState<AdminAttributeOption | null>(null);
   const [optValue, setOptValue] = React.useState("");
@@ -223,7 +226,7 @@ export function AttributesView() {
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
-                pagination.setPage(1);
+                setPage(1);
               }}
               placeholder="Search attributes..."
               className="h-8 pl-8 text-xs"
@@ -249,10 +252,10 @@ export function AttributesView() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pagination.paginatedItems.length === 0 ? (
+                  {attributes.length === 0 ? (
                     <TableEmptyRow colSpan={6} />
                   ) : (
-                    pagination.paginatedItems.map((a) => (
+                    attributes.map((a) => (
                       <TableRow key={a.id}>
                         <TableCell className="font-mono text-xs font-medium">
                           {a.code}
@@ -277,6 +280,7 @@ export function AttributesView() {
                               variant="outline"
                               onClick={() => {
                                 setOptionsAttrId(a.id);
+                                setOptionPage(1);
                                 setEditingOption(null);
                                 setOptValue("");
                                 setOptSort(0);
@@ -326,11 +330,14 @@ export function AttributesView() {
                 </TableBody>
               </Table>
               <TablePagination
-                page={pagination.page}
-                pageSize={pagination.pageSize}
-                total={pagination.total}
-                onPageChange={pagination.setPage}
-                onPageSizeChange={pagination.setPageSize}
+                page={page}
+                pageSize={pageSize}
+                total={totalAttributes}
+                onPageChange={setPage}
+                onPageSizeChange={(next) => {
+                  setPageSize(next);
+                  setPage(1);
+                }}
               />
             </>
           )}
@@ -485,10 +492,10 @@ export function AttributesView() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {optionPagination.paginatedItems.length === 0 ? (
+              {optionItems.length === 0 ? (
                 <TableEmptyRow colSpan={3} />
               ) : (
-                optionPagination.paginatedItems.map((o) => (
+                optionItems.map((o) => (
                   <TableRow key={o.id}>
                     <TableCell className="font-medium">{o.value}</TableCell>
                     <TableCell className="font-mono text-xs tabular-nums">
@@ -536,11 +543,14 @@ export function AttributesView() {
             </TableBody>
           </Table>
           <TablePagination
-            page={optionPagination.page}
-            pageSize={optionPagination.pageSize}
-            total={optionPagination.total}
-            onPageChange={optionPagination.setPage}
-            onPageSizeChange={optionPagination.setPageSize}
+            page={optionPage}
+            pageSize={optionPageSize}
+            total={totalOptions}
+            onPageChange={setOptionPage}
+            onPageSizeChange={(next) => {
+              setOptionPageSize(next);
+              setOptionPage(1);
+            }}
           />
         </DialogContent>
       </Dialog>

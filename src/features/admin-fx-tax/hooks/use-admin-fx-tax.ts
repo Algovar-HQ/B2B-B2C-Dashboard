@@ -4,12 +4,16 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/api/query-keys";
 import {
   adminFxTaxApi,
+  type FxTaxListParams,
   type TaxType,
 } from "@/features/admin-fx-tax/api/admin-fx-tax.api";
 
 export function useExchangeRates(params?: {
   base_currency_code?: string;
   quote_currency_code?: string;
+  page?: number;
+  page_size?: number;
+  search?: string;
 }) {
   return useQuery({
     queryKey: queryKeys.admin.exchangeRates(params as Record<string, unknown>),
@@ -48,10 +52,10 @@ export function useDeleteExchangeRate() {
   });
 }
 
-export function useTaxCategories() {
+export function useTaxCategories(params?: FxTaxListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.taxCategories(),
-    queryFn: () => adminFxTaxApi.listTaxCategories(),
+    queryKey: queryKeys.admin.taxCategories(params as Record<string, unknown>),
+    queryFn: () => adminFxTaxApi.listTaxCategories(params),
   });
 }
 
@@ -83,10 +87,10 @@ export function useDeleteTaxCategory() {
   });
 }
 
-export function useTaxJurisdictions() {
+export function useTaxJurisdictions(params?: FxTaxListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.taxJurisdictions(),
-    queryFn: () => adminFxTaxApi.listTaxJurisdictions(),
+    queryKey: queryKeys.admin.taxJurisdictions(params as Record<string, unknown>),
+    queryFn: () => adminFxTaxApi.listTaxJurisdictions(params),
   });
 }
 
@@ -123,10 +127,10 @@ export function useDeleteTaxJurisdiction() {
   });
 }
 
-export function useTaxRates() {
+export function useTaxRates(params?: FxTaxListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.taxRates(),
-    queryFn: () => adminFxTaxApi.listTaxRates(),
+    queryKey: queryKeys.admin.taxRates(params as Record<string, unknown>),
+    queryFn: () => adminFxTaxApi.listTaxRates(params),
   });
 }
 

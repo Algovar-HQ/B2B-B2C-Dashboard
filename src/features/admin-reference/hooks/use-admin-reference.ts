@@ -5,13 +5,14 @@ import { queryKeys } from "@/lib/api/query-keys";
 import {
   adminReferenceApi,
   type DocumentAppliesTo,
+  type ReferenceListParams,
   type RegionKind,
 } from "@/features/admin-reference/api/admin-reference.api";
 
-export function useAdminCurrencies() {
+export function useAdminCurrencies(params?: ReferenceListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.currencies(),
-    queryFn: () => adminReferenceApi.listCurrencies(),
+    queryKey: queryKeys.admin.currencies(params as Record<string, unknown>),
+    queryFn: () => adminReferenceApi.listCurrencies(params),
   });
 }
 
@@ -48,10 +49,10 @@ export function useDeleteCurrency() {
   });
 }
 
-export function useAdminCountries() {
+export function useAdminCountries(params?: ReferenceListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.countries(),
-    queryFn: () => adminReferenceApi.listCountries(),
+    queryKey: queryKeys.admin.countries(params as Record<string, unknown>),
+    queryFn: () => adminReferenceApi.listCountries(params),
   });
 }
 
@@ -88,10 +89,16 @@ export function useDeleteCountry() {
   });
 }
 
-export function useCountryRegions(countryCode: string | null) {
+export function useCountryRegions(
+  countryCode: string | null,
+  params?: ReferenceListParams,
+) {
   return useQuery({
-    queryKey: queryKeys.admin.countryRegions(countryCode ?? ""),
-    queryFn: () => adminReferenceApi.listCountryRegions(countryCode!),
+    queryKey: queryKeys.admin.countryRegions(
+      countryCode ?? "",
+      params as Record<string, unknown>,
+    ),
+    queryFn: () => adminReferenceApi.listCountryRegions(countryCode!, params),
     enabled: Boolean(countryCode),
   });
 }
@@ -149,10 +156,10 @@ export function useDeleteCountryRegion() {
   });
 }
 
-export function useAdminUnits() {
+export function useAdminUnits(params?: ReferenceListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.units(),
-    queryFn: () => adminReferenceApi.listUnits(),
+    queryKey: queryKeys.admin.units(params as Record<string, unknown>),
+    queryFn: () => adminReferenceApi.listUnits(params),
   });
 }
 
@@ -186,10 +193,10 @@ export function useDeleteUnit() {
   });
 }
 
-export function useAdminDocumentTypes() {
+export function useAdminDocumentTypes(params?: ReferenceListParams) {
   return useQuery({
-    queryKey: queryKeys.admin.documentTypes(),
-    queryFn: () => adminReferenceApi.listDocumentTypes(),
+    queryKey: queryKeys.admin.documentTypes(params as Record<string, unknown>),
+    queryFn: () => adminReferenceApi.listDocumentTypes(params),
   });
 }
 
