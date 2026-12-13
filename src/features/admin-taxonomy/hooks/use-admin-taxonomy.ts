@@ -63,6 +63,18 @@ export function useDeleteCategoryImage() {
   });
 }
 
+export function useReorderCategories() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      parent_id: string | null;
+      ordered_ids: string[];
+    }) => adminTaxonomyApi.reorderCategories(payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.categories() }),
+  });
+}
+
 export function useCategoryAttributes(categoryId: string | null) {
   return useQuery({
     queryKey: queryKeys.admin.categoryAttributes(categoryId ?? "none"),

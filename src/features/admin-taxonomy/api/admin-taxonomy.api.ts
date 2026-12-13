@@ -106,6 +106,14 @@ export const adminTaxonomyApi = {
     apiRequest<AdminCategory>(`/admin/categories/${id}/image`, {
       method: "DELETE",
     }),
+  reorderCategories: (payload: {
+    parent_id: string | null;
+    ordered_ids: string[];
+  }) =>
+    apiRequest<AdminCategory[]>("/admin/categories/reorder", {
+      method: "PATCH",
+      body: payload,
+    }),
 
   getCategoryAttributes: (categoryId: string) =>
     apiRequest<AdminCategoryAttribute[]>(

@@ -2,7 +2,18 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Image as ImageIcon, ListChecks, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  CornerDownRight,
+  GripVertical,
+  Image as ImageIcon,
+  ListChecks,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import {
@@ -11,10 +22,6 @@ import {
 } from "@/components/common/image-upload-field";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
-import {
-  TablePagination,
-  usePagination,
-} from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +58,7 @@ import {
   useCreateCategory,
   useDeleteCategory,
   useDeleteCategoryImage,
+  useReorderCategories,
   useUpdateCategory,
   useUploadCategoryImage,
 } from "@/features/admin-taxonomy/hooks/use-admin-taxonomy";
@@ -72,6 +80,71 @@ function toSlug(val: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+interface TreeNode {
+  category: AdminCategory;
+  depth: number;
+  pathLabel: string;
+  children: TreeNode[];
+}
+
+function buildCategoryTree(categories: AdminCategory[]): {
+  roots: TreeNode[];
+  flatWithPaths: TreeNode[];
+  descendantsMap: Map<string, Set<string>>;
+} {
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  const childrenByParent = new Map<string | null, AdminCategory[]>();
+
+  for (const c of categories) {
+    const parentKey = c.parent_id && byId.has(c.parent_id) ? c.parent_id : null;
+    const list = childrenByParent.get(parentKey) ?? [];
+    list.push(c);
+    childrenByParent.set(parentKey, list);
+  }
+
+  for (const list of childrenByParent.values()) {
+    list.sort(
+      (a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name),
+    );
+  }
+
+  const flatWithPaths: TreeNode[] = [];
+  const descendantsMap = new Map<string, Set<string>>();
+
+  const buildNode = (
+    cat: AdminCategory,
+    depth: number,
+    parentPath: string,
+    visited: Set<string>,
+  ): TreeNode => {
+    const pathLabel = parentPath ? `${parentPath} › ${cat.name}` : cat.name;
+    const node: TreeNode = { category: cat, depth, pathLabel, children: [] };
+    flatWithPaths.push(node);
+
+    const descSet = new Set<string>();
+    const rawChildren = childrenByParent.get(cat.id) ?? [];
+    for (const child of rawChildren) {
+      if (visited.has(child.id)) continue;
+      const nextVisited = new Set(visited);
+      nextVisited.add(child.id);
+      const childNode = buildNode(child, depth + 1, pathLabel, nextVisited);
+      node.children.push(childNode);
+      descSet.add(child.id);
+      for (const d of descendantsMap.get(child.id) ?? []) {
+        descSet.add(d);
+      }
+    }
+    descendantsMap.set(cat.id, descSet);
+    return node;
+  };
+
+  const roots = (childrenByParent.get(null) ?? []).map((root) =>
+    buildNode(root, 0, "", new Set([root.id])),
+  );
+
+  return { roots, flatWithPaths, descendantsMap };
+}
+
 export function CategoriesView() {
   const categoriesQuery = useAdminCategories();
 
@@ -80,25 +153,94 @@ export function CategoriesView() {
   const deleteCategory = useDeleteCategory();
   const uploadCategoryImage = useUploadCategoryImage();
   const deleteCategoryImage = useDeleteCategoryImage();
+  const reorderCategories = useReorderCategories();
+
+  const [draggedCat, setDraggedCat] = React.useState<AdminCategory | null>(
+    null,
+  );
+  const [dragOverId, setDragOverId] = React.useState<string | null>(null);
 
   const categories = React.useMemo(
     () => categoriesQuery.data ?? [],
     [categoriesQuery.data],
   );
 
-  const [search, setSearch] = React.useState("");
-  const filteredCategories = React.useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return categories;
-    return categories.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.slug.toLowerCase().includes(q) ||
-        (c.parent_name ?? "").toLowerCase().includes(q),
-    );
-  }, [categories, search]);
+  const { roots, flatWithPaths, descendantsMap } = React.useMemo(
+    () => buildCategoryTree(categories),
+    [categories],
+  );
 
-  const pagination = usePagination(filteredCategories, 15);
+  const [search, setSearch] = React.useState("");
+  const [collapsedIds, setCollapsedIds] = React.useState<Set<string>>(
+    () => new Set(),
+  );
+
+  const isSearching = search.trim().length > 0;
+
+  // Filter roots when searching (keeping any root whose subtree has a match)
+  const matchingIds = React.useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return null;
+    const matches = new Set<string>();
+    for (const n of flatWithPaths) {
+      if (
+        n.category.name.toLowerCase().includes(q) ||
+        n.category.slug.toLowerCase().includes(q)
+      ) {
+        matches.add(n.category.id);
+      }
+    }
+    return matches;
+  }, [flatWithPaths, search]);
+
+  const filteredRoots = React.useMemo(() => {
+    if (!matchingIds) return roots;
+    const hasMatchInSubtree = (node: TreeNode): boolean =>
+      matchingIds.has(node.category.id) ||
+      node.children.some(hasMatchInSubtree);
+    return roots.filter(hasMatchInSubtree);
+  }, [roots, matchingIds]);
+
+  // Flatten visible rows for the filtered tree
+  const visibleRows = React.useMemo(() => {
+    const rows: TreeNode[] = [];
+    const hasMatchInSubtree = (node: TreeNode): boolean =>
+      !matchingIds ||
+      matchingIds.has(node.category.id) ||
+      node.children.some(hasMatchInSubtree);
+
+    const visit = (node: TreeNode) => {
+      if (!hasMatchInSubtree(node)) return;
+      rows.push(node);
+      if (isSearching || !collapsedIds.has(node.category.id)) {
+        for (const child of node.children) {
+          visit(child);
+        }
+      }
+    };
+
+    for (const root of filteredRoots) {
+      visit(root);
+    }
+    return rows;
+  }, [filteredRoots, collapsedIds, isSearching, matchingIds]);
+
+  const toggleExpand = (id: string) => {
+    setCollapsedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const expandAll = () => setCollapsedIds(new Set());
+  const collapseAll = () => {
+    const parentIds = flatWithPaths
+      .filter((n) => n.children.length > 0)
+      .map((n) => n.category.id);
+    setCollapsedIds(new Set(parentIds));
+  };
 
   const [modalOpen, setModalOpen] = React.useState(false);
   const [editingCat, setEditingCat] = React.useState<AdminCategory | null>(
@@ -116,6 +258,18 @@ export function CategoriesView() {
     id: string;
     label: string;
   } | null>(null);
+
+  const openCreateModal = (presetParentId = "") => {
+    setEditingCat(null);
+    setCatName("");
+    setCatSlug("");
+    setCatParentId(presetParentId);
+    setCatSort(0);
+    setCatActive(true);
+    setCatImageFile(null);
+    setCatError(null);
+    setModalOpen(true);
+  };
 
   const handleSaveCategory = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,6 +307,13 @@ export function CategoriesView() {
             file: catImageFile,
           });
         }
+        if (catParentId) {
+          setCollapsedIds((prev) => {
+            const next = new Set(prev);
+            next.delete(catParentId);
+            return next;
+          });
+        }
         toast.success(`Created category "${catName.trim()}".`);
       }
       setModalOpen(false);
@@ -172,29 +333,71 @@ export function CategoriesView() {
     }
   };
 
+  const handleDropOnRow = async (target: AdminCategory) => {
+    setDragOverId(null);
+    if (!draggedCat || draggedCat.id === target.id) {
+      setDraggedCat(null);
+      return;
+    }
+    const parentId = target.parent_id ?? null;
+    if ((draggedCat.parent_id ?? null) !== parentId) {
+      setDraggedCat(null);
+      return;
+    }
+
+    const siblings =
+      parentId === null
+        ? roots.map((n) => n.category)
+        : (flatWithPaths
+            .find((n) => n.category.id === parentId)
+            ?.children.map((n) => n.category) ?? []);
+
+    const ids = siblings.map((s) => s.id);
+    const fromIdx = ids.indexOf(draggedCat.id);
+    const toIdx = ids.indexOf(target.id);
+    if (fromIdx === -1 || toIdx === -1) {
+      setDraggedCat(null);
+      return;
+    }
+
+    const reordered = [...ids];
+    const [moved] = reordered.splice(fromIdx, 1);
+    reordered.splice(toIdx, 0, moved);
+    setDraggedCat(null);
+
+    try {
+      await reorderCategories.mutateAsync({
+        parent_id: parentId,
+        ordered_ids: reordered,
+      });
+      toast.success("Category order updated.");
+    } catch (err) {
+      toast.error(formatError(err));
+    }
+  };
+
+  const excludedParentIds = React.useMemo(() => {
+    if (!editingCat) return new Set<string>();
+    const set = new Set<string>([editingCat.id]);
+    for (const d of descendantsMap.get(editingCat.id) ?? []) {
+      set.add(d);
+    }
+    return set;
+  }, [editingCat, descendantsMap]);
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Categories & Attribute Schemas"
-        description="Manage hierarchical product categories, display order, and mapped attribute schemas."
+        description="Organize multi-level product categories in a collapsible tree and map attribute schemas."
         actions={
           <Button
             type="button"
             size="sm"
-            onClick={() => {
-              setEditingCat(null);
-              setCatName("");
-              setCatSlug("");
-              setCatParentId("");
-              setCatSort(0);
-              setCatActive(true);
-              setCatImageFile(null);
-              setCatError(null);
-              setModalOpen(true);
-            }}
+            onClick={() => openCreateModal("")}
           >
             <Plus className="size-4" />
-            Add Category
+            Add Root Category
           </Button>
         }
       />
@@ -204,20 +407,35 @@ export function CategoriesView() {
           <div>
             <CardTitle className="text-base">Category Tree</CardTitle>
             <CardDescription className="text-xs">
-              Configure parent/child categories and assign required or variant attributes.
+              Subcategories are grouped directly under their parent. Use + Sub to nest quickly.
             </CardDescription>
           </div>
-          <div className="relative max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                pagination.setPage(1);
-              }}
-              placeholder="Search categories..."
-              className="h-8 pl-8 text-xs"
-            />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={expandAll}
+            >
+              Expand All
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={collapseAll}
+            >
+              Collapse All
+            </Button>
+            <div className="relative w-56">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search categories..."
+                className="h-8 pl-8 text-xs"
+              />
+            </div>
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -230,9 +448,8 @@ export function CategoriesView() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Name</TableHead>
+                    <TableHead>Category Hierarchy</TableHead>
                     <TableHead>Slug</TableHead>
-                    <TableHead>Parent</TableHead>
                     <TableHead>Order</TableHead>
                     <TableHead>Attributes</TableHead>
                     <TableHead>Status</TableHead>
@@ -240,109 +457,202 @@ export function CategoriesView() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {pagination.paginatedItems.length === 0 ? (
-                    <TableEmptyRow colSpan={7} />
+                  {visibleRows.length === 0 ? (
+                    <TableEmptyRow colSpan={6} />
                   ) : (
-                    pagination.paginatedItems.map((c) => {
+                    visibleRows.map(({ category: c, depth, children }) => {
                       const imgUrl = resolveMediaUrl(c.image_url);
+                      const hasChildren = children.length > 0;
+                      const isExpanded =
+                        isSearching || !collapsedIds.has(c.id);
+
+                      const isValidDropTarget =
+                        Boolean(draggedCat) &&
+                        draggedCat?.id !== c.id &&
+                        (draggedCat?.parent_id ?? null) ===
+                          (c.parent_id ?? null);
+                      const isDropOver =
+                        isValidDropTarget && dragOverId === c.id;
+
                       return (
-                      <TableRow key={c.id}>
-                        <TableCell>
-                          <div className="flex items-center gap-2.5">
-                            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted/40">
-                              {imgUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={imgUrl}
-                                  alt={c.name}
-                                  className="size-full object-cover"
-                                />
+                        <TableRow
+                          key={c.id}
+                          draggable={!isSearching}
+                          onDragStart={(e) => {
+                            if (isSearching) return;
+                            setDraggedCat(c);
+                            e.dataTransfer.effectAllowed = "move";
+                            e.dataTransfer.setData("text/plain", c.id);
+                          }}
+                          onDragOver={(e) => {
+                            if (!isValidDropTarget) return;
+                            e.preventDefault();
+                            e.dataTransfer.dropEffect = "move";
+                            if (dragOverId !== c.id) setDragOverId(c.id);
+                          }}
+                          onDrop={(e) => {
+                            e.preventDefault();
+                            void handleDropOnRow(c);
+                          }}
+                          onDragEnd={() => {
+                            setDraggedCat(null);
+                            setDragOverId(null);
+                          }}
+                          className={
+                            isDropOver
+                              ? "bg-primary/5 shadow-[inset_0_2px_0_0_var(--primary)]"
+                              : draggedCat?.id === c.id
+                                ? "opacity-40"
+                                : undefined
+                          }
+                        >
+                          <TableCell>
+                            <div
+                              className="flex items-center gap-2"
+                              style={{ paddingLeft: `${depth * 24}px` }}
+                            >
+                              {!isSearching ? (
+                                <span
+                                  title="Drag to reorder siblings"
+                                  className="flex size-5 shrink-0 cursor-grab items-center justify-center text-muted-foreground/70 hover:text-foreground active:cursor-grabbing"
+                                >
+                                  <GripVertical className="size-3.5" />
+                                </span>
+                              ) : null}
+                              {hasChildren ? (
+                                <button
+                                  type="button"
+                                  aria-label={
+                                    isExpanded ? "Collapse" : "Expand"
+                                  }
+                                  onClick={() => toggleExpand(c.id)}
+                                  className="flex size-5 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground"
+                                >
+                                  {isExpanded ? (
+                                    <ChevronDown className="size-3.5" />
+                                  ) : (
+                                    <ChevronRight className="size-3.5" />
+                                  )}
+                                </button>
+                              ) : depth > 0 ? (
+                                <CornerDownRight className="size-3.5 shrink-0 text-muted-foreground/70" />
                               ) : (
-                                <ImageIcon className="size-3.5 text-muted-foreground" />
+                                <span className="inline-block w-5 shrink-0" />
                               )}
+
+                              <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted/40">
+                                {imgUrl ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={imgUrl}
+                                    alt={c.name}
+                                    className="size-full object-cover"
+                                  />
+                                ) : (
+                                  <ImageIcon className="size-3.5 text-muted-foreground" />
+                                )}
+                              </div>
+
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={
+                                    depth === 0
+                                      ? "font-semibold"
+                                      : "font-medium"
+                                  }
+                                >
+                                  {c.name}
+                                </span>
+                                {hasChildren ? (
+                                  <Badge
+                                    variant="outline"
+                                    className="text-[10px] tabular-nums"
+                                  >
+                                    {children.length} sub
+                                  </Badge>
+                                ) : null}
+                              </div>
                             </div>
-                            <span className="font-medium">{c.name}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {c.slug}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {c.parent_name ?? "Root"}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs tabular-nums">
-                          {c.sort_order}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="text-[10px]">
-                            {c.attributes_count} mapped
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge
-                            status={c.is_active ? "active" : "inactive"}
-                          />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              asChild
-                            >
-                              <Link href={`/admin/categories/${c.id}/schema`}>
-                                <ListChecks className="size-3.5" />
-                                Schema
-                              </Link>
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Edit category"
-                              aria-label="Edit category"
-                              onClick={() => {
-                                setEditingCat(c);
-                                setCatName(c.name);
-                                setCatSlug(c.slug);
-                                setCatParentId(c.parent_id ?? "");
-                                setCatSort(c.sort_order);
-                                setCatActive(c.is_active);
-                                setCatImageFile(null);
-                                setCatError(null);
-                                setModalOpen(true);
-                              }}
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Delete category"
-                              aria-label="Delete category"
-                              onClick={() =>
-                                setDeleteTarget({ id: c.id, label: c.name })
-                              }
-                            >
-                              <Trash2 className="size-3.5 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
+                          </TableCell>
+                          <TableCell className="font-mono text-xs text-muted-foreground">
+                            {c.slug}
+                          </TableCell>
+                          <TableCell className="font-mono text-xs tabular-nums">
+                            {c.sort_order}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="secondary" className="text-[10px]">
+                              {c.attributes_count} mapped
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge
+                              status={c.is_active ? "active" : "inactive"}
+                            />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                title="Add subcategory"
+                                onClick={() => openCreateModal(c.id)}
+                              >
+                                <Plus className="size-3.5" />
+                                Sub
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                asChild
+                              >
+                                <Link href={`/admin/categories/${c.id}/schema`}>
+                                  <ListChecks className="size-3.5" />
+                                  Schema
+                                </Link>
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                title="Edit category"
+                                aria-label="Edit category"
+                                onClick={() => {
+                                  setEditingCat(c);
+                                  setCatName(c.name);
+                                  setCatSlug(c.slug);
+                                  setCatParentId(c.parent_id ?? "");
+                                  setCatSort(c.sort_order);
+                                  setCatActive(c.is_active);
+                                  setCatImageFile(null);
+                                  setCatError(null);
+                                  setModalOpen(true);
+                                }}
+                              >
+                                <Pencil className="size-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                title="Delete category"
+                                aria-label="Delete category"
+                                onClick={() =>
+                                  setDeleteTarget({ id: c.id, label: c.name })
+                                }
+                              >
+                                <Trash2 className="size-3.5 text-destructive" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
                       );
                     })
                   )}
                 </TableBody>
               </Table>
-              <TablePagination
-                page={pagination.page}
-                pageSize={pagination.pageSize}
-                total={pagination.total}
-                onPageChange={pagination.setPage}
-                onPageSizeChange={pagination.setPageSize}
-              />
             </>
           )}
         </CardContent>
@@ -352,10 +662,14 @@ export function CategoriesView() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {editingCat ? `Edit Category (${editingCat.name})` : "Add Category"}
+              {editingCat
+                ? `Edit Category (${editingCat.name})`
+                : catParentId
+                  ? "Add Subcategory"
+                  : "Add Root Category"}
             </DialogTitle>
             <DialogDescription>
-              Configure category hierarchy, URL slug, and display order.
+              Configure category hierarchy, URL slug, image, and display order.
             </DialogDescription>
           </DialogHeader>
           {catError ? (
@@ -400,11 +714,11 @@ export function CategoriesView() {
                   className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
                 >
                   <option value="">None (Root Category)</option>
-                  {categories
-                    .filter((c) => c.id !== editingCat?.id)
-                    .map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
+                  {flatWithPaths
+                    .filter((n) => !excludedParentIds.has(n.category.id))
+                    .map((n) => (
+                      <option key={n.category.id} value={n.category.id}>
+                        {n.pathLabel}
                       </option>
                     ))}
                 </select>
