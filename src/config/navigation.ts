@@ -1,9 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  Award,
   Building2,
   CreditCard,
   Database,
   FileCheck2,
+  FolderTree,
   Languages,
   LayoutDashboard,
   Percent,
@@ -11,6 +13,7 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
+  SlidersHorizontal,
   Store,
   UserCog,
   Users,
@@ -78,6 +81,29 @@ export const adminNavGroups: NavGroup[] = [
         title: "Tax Registrations",
         href: "/admin/tax-registrations",
         icon: ReceiptText,
+        roles: ["super_admin", "platform_admin"],
+      },
+    ],
+  },
+  {
+    label: "Catalog",
+    items: [
+      {
+        title: "Categories",
+        href: "/admin/categories",
+        icon: FolderTree,
+        roles: ["super_admin", "platform_admin"],
+      },
+      {
+        title: "Brands",
+        href: "/admin/brands",
+        icon: Award,
+        roles: ["super_admin", "platform_admin"],
+      },
+      {
+        title: "Attributes",
+        href: "/admin/attributes",
+        icon: SlidersHorizontal,
         roles: ["super_admin", "platform_admin"],
       },
     ],

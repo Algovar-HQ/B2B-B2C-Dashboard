@@ -38,6 +38,11 @@ export const queryKeys = {
       [...queryKeys.admin.all, "sellers", params ?? {}] as const,
     taxRegistrations: (params?: Record<string, unknown>) =>
       [...queryKeys.admin.all, "tax-registrations", params ?? {}] as const,
+    categories: () => [...queryKeys.admin.all, "categories"] as const,
+    categoryAttributes: (categoryId: string) =>
+      [...queryKeys.admin.all, "categories", categoryId, "attributes"] as const,
+    brands: () => [...queryKeys.admin.all, "brands"] as const,
+    attributes: () => [...queryKeys.admin.all, "attributes"] as const,
   },
   users: {
     all: ["users"] as const,
