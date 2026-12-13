@@ -1,0 +1,183 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@/lib/api/query-keys";
+import {
+  adminReferenceApi,
+  type DocumentAppliesTo,
+  type RegionKind,
+} from "@/features/admin-reference/api/admin-reference.api";
+
+export function useAdminCurrencies() {
+  return useQuery({
+    queryKey: queryKeys.admin.currencies(),
+    queryFn: () => adminReferenceApi.listCurrencies(),
+  });
+}
+
+export function useCreateCurrency() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminReferenceApi.createCurrency,
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.currencies() }),
+  });
+}
+
+export function useUpdateCurrency() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      code,
+      payload,
+    }: {
+      code: string;
+      payload: Parameters<typeof adminReferenceApi.updateCurrency>[1];
+    }) => adminReferenceApi.updateCurrency(code, payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.currencies() }),
+  });
+}
+
+export function useAdminCountries() {
+  return useQuery({
+    queryKey: queryKeys.admin.countries(),
+    queryFn: () => adminReferenceApi.listCountries(),
+  });
+}
+
+export function useCreateCountry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminReferenceApi.createCountry,
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.countries() }),
+  });
+}
+
+export function useUpdateCountry() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      code,
+      payload,
+    }: {
+      code: string;
+      payload: Parameters<typeof adminReferenceApi.updateCountry>[1];
+    }) => adminReferenceApi.updateCountry(code, payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.countries() }),
+  });
+}
+
+export function useCountryRegions(countryCode: string | null) {
+  return useQuery({
+    queryKey: queryKeys.admin.countryRegions(countryCode ?? ""),
+    queryFn: () => adminReferenceApi.listCountryRegions(countryCode!),
+    enabled: Boolean(countryCode),
+  });
+}
+
+export function useCreateCountryRegion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      countryCode,
+      payload,
+    }: {
+      countryCode: string;
+      payload: { code: string; name: string; kind: RegionKind; is_active?: boolean };
+    }) => adminReferenceApi.createCountryRegion(countryCode, payload),
+    onSuccess: (_data, vars) =>
+      qc.invalidateQueries({
+        queryKey: queryKeys.admin.countryRegions(vars.countryCode),
+      }),
+  });
+}
+
+export function useUpdateCountryRegion() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      countryCode,
+      regionId,
+      payload,
+    }: {
+      countryCode: string;
+      regionId: string;
+      payload: Parameters<typeof adminReferenceApi.updateCountryRegion>[2];
+    }) => adminReferenceApi.updateCountryRegion(countryCode, regionId, payload),
+    onSuccess: (_data, vars) =>
+      qc.invalidateQueries({
+        queryKey: queryKeys.admin.countryRegions(vars.countryCode),
+      }),
+  });
+}
+
+export function useAdminUnits() {
+  return useQuery({
+    queryKey: queryKeys.admin.units(),
+    queryFn: () => adminReferenceApi.listUnits(),
+  });
+}
+
+export function useCreateUnit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: adminReferenceApi.createUnit,
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.units() }),
+  });
+}
+
+export function useUpdateUnit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      code,
+      payload,
+    }: {
+      code: string;
+      payload: { name?: string; allows_fraction?: boolean };
+    }) => adminReferenceApi.updateUnit(code, payload),
+    onSuccess: () => qc.invalidateQueries({ queryKey: queryKeys.admin.units() }),
+  });
+}
+
+export function useAdminDocumentTypes() {
+  return useQuery({
+    queryKey: queryKeys.admin.documentTypes(),
+    queryFn: () => adminReferenceApi.listDocumentTypes(),
+  });
+}
+
+export function useCreateDocumentType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: {
+      code: string;
+      name: string;
+      applies_to: DocumentAppliesTo;
+      country_code?: string | null;
+      is_required?: boolean;
+      has_expiry?: boolean;
+      is_active?: boolean;
+    }) => adminReferenceApi.createDocumentType(payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.documentTypes() }),
+  });
+}
+
+export function useUpdateDocumentType() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      code,
+      payload,
+    }: {
+      code: string;
+      payload: Parameters<typeof adminReferenceApi.updateDocumentType>[1];
+    }) => adminReferenceApi.updateDocumentType(code, payload),
+    onSuccess: () =>
+      qc.invalidateQueries({ queryKey: queryKeys.admin.documentTypes() }),
+  });
+}

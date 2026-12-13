@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Building2,
   CreditCard,
+  Database,
   FileCheck2,
   Languages,
   LayoutDashboard,
@@ -85,6 +86,13 @@ export const adminNavGroups: NavGroup[] = [
         title: "Multi-Language",
         href: "/admin/multi-language",
         icon: Languages,
+        roles: ["super_admin", "platform_admin"],
+        permissions: ["roles:read"],
+      },
+      {
+        title: "Reference Data",
+        href: "/admin/reference-data",
+        icon: Database,
         roles: ["super_admin", "platform_admin"],
         permissions: ["roles:read"],
       },

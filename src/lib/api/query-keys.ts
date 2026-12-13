@@ -20,6 +20,12 @@ export const queryKeys = {
     setting: (key: string) =>
       [...queryKeys.admin.all, "settings", key] as const,
     locales: () => [...queryKeys.admin.all, "locales"] as const,
+    currencies: () => [...queryKeys.admin.all, "currencies"] as const,
+    countries: () => [...queryKeys.admin.all, "countries"] as const,
+    countryRegions: (code: string) =>
+      [...queryKeys.admin.all, "countries", code, "regions"] as const,
+    units: () => [...queryKeys.admin.all, "units"] as const,
+    documentTypes: () => [...queryKeys.admin.all, "document-types"] as const,
   },
   users: {
     all: ["users"] as const,
