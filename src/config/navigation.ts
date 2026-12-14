@@ -296,6 +296,12 @@ export const sellerNavGroups: NavGroup[] = [
         icon: Truck,
         permissions: ["seller:read"],
       },
+      {
+        title: "Promotions",
+        href: "/seller/promotions",
+        icon: Percent,
+        permissions: ["seller:read"],
+      },
     ],
   },
   {

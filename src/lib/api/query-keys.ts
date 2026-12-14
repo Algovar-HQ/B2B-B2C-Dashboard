@@ -197,6 +197,12 @@ export const queryKeys = {
       params
         ? ([...queryKeys.sellers.all, "shipping-methods", id, params] as const)
         : ([...queryKeys.sellers.all, "shipping-methods", id] as const),
+    promotionOptions: (id: string) =>
+      [...queryKeys.sellers.all, "promotions", id, "options"] as const,
+    promotions: (id: string, params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.sellers.all, "promotions", id, params] as const)
+        : ([...queryKeys.sellers.all, "promotions", id] as const),
   },
   companies: {
     all: ["companies"] as const,
