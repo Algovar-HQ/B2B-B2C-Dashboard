@@ -30,12 +30,13 @@ export function StatusBadge({
   status,
   label,
 }: {
-  status: string;
+  status?: string | null;
   label?: string;
 }) {
-  const normalized = status.toLowerCase();
+  const safeStatus = status?.trim() || "unknown";
+  const normalized = safeStatus.toLowerCase();
   const variant = STATUS_VARIANT_MAP[normalized] ?? "outline";
-  const display = label ?? status.replace(/_/g, " ");
+  const display = label ?? safeStatus.replace(/_/g, " ");
 
   return (
     <Badge variant={variant} className="capitalize rounded-sm">
