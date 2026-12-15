@@ -15,3 +15,12 @@
   - `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`, and `rounded-full` are forbidden across all cards, buttons, badges, inputs, sheets, dropdowns, and avatars.
 - **Consistent Pattern:**
   - Overview pages reuse `PageHeader`, `TodaySummaryCard`, `CompactStatStrip`, `AttentionCard`, `MetricTrendCard`, `ChannelBreakdownCard`, and `StatusBadge`.
+- **Table Empty States:**
+  - Every data table (`<Table>` / `<TableBody>`) must render `<TableEmptyRow colSpan={...} />` (defaulting to `"No data found."`) inside `<TableBody>` whenever its dataset is empty, rather than leaving an empty `<tbody>` or replacing the table with an external div.
+- **Button Loading States:**
+  - Never replace button text with ellipsis strings like `"Saving..."`, `"Adding..."`, `"Creating..."`, or `"Sending..."`.
+  - Always pass `loading={mutation.isPending}` to `<Button>` (which renders a spinning `Loader2` icon and disables the button) while keeping the clear action label (e.g., `Save Changes`, `Add Language`).
+- **Delete & Destructive Confirmations:**
+  - Every delete, remove, or revoke action must open `<ConfirmDialog />` from `@/components/common/confirm-dialog` before calling the destructive mutation (never trigger deletion directly on click or use browser `window.confirm()`).
+- **Table Pagination:**
+  - Always add pagination (`<TablePagination />` and `usePagination` from `@/components/common/table-pagination`, or server-side pagination controls) for any long or growing data table (e.g., currencies, countries, regions, FX rates, tax rates, users, logs). Never render unbounded lists in a single table body.

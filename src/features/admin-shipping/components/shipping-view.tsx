@@ -1,0 +1,1714 @@
+"use client";
+
+import * as React from "react";
+import {
+  DollarSign,
+  Globe2,
+  Loader2,
+  MapPin,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  Truck,
+} from "lucide-react";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { PageHeader } from "@/components/common/page-header";
+import { StatusBadge } from "@/components/common/status-badge";
+import { TablePagination } from "@/components/common/table-pagination";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableEmptyRow,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+import {
+  useAdminCountries,
+  useAdminCurrencies,
+} from "@/features/admin-reference/hooks/use-admin-reference";
+import type {
+  AdminCarrier,
+  AdminShippingMethod,
+  AdminShippingRate,
+  AdminShippingZone,
+  ShippingMethodType,
+} from "@/features/admin-shipping/api/admin-shipping.api";
+import {
+  useAdminCarriers,
+  useAdminShippingMethods,
+  useAdminShippingRates,
+  useAdminShippingZones,
+  useCreateCarrier,
+  useCreateShippingMethod,
+  useCreateShippingRate,
+  useCreateShippingZone,
+  useDeleteCarrier,
+  useDeleteShippingMethod,
+  useDeleteShippingRate,
+  useDeleteShippingZone,
+  usePutShippingMethodCountries,
+  usePutShippingZoneAreas,
+  useUpdateCarrier,
+  useUpdateShippingMethod,
+  useUpdateShippingRate,
+  useUpdateShippingZone,
+} from "@/features/admin-shipping/hooks/use-admin-shipping";
+import { useCurrentUser } from "@/features/auth/hooks/use-auth";
+import { ApiError } from "@/lib/api/errors";
+import { hasAllPermissions } from "@/lib/auth/permissions";
+
+function formatError(err: unknown): string {
+  if (err instanceof ApiError) {
+    const detail = err.details?.[0]?.message;
+    return detail ? `${err.message}: ${detail}` : err.message;
+  }
+  return err instanceof Error ? err.message : "Request failed.";
+}
+
+export function ShippingView() {
+  const { data: currentUser } = useCurrentUser();
+  const canWrite = hasAllPermissions(currentUser?.permissions, [
+    "shipping:write",
+  ]);
+
+  const [carrierPage, setCarrierPage] = React.useState(1);
+  const [carrierPageSize, setCarrierPageSize] = React.useState(15);
+  const [carrierSearch, setCarrierSearch] = React.useState("");
+
+  const [zonePage, setZonePage] = React.useState(1);
+  const [zonePageSize, setZonePageSize] = React.useState(15);
+  const [zoneSearch, setZoneSearch] = React.useState("");
+
+  const [methodPage, setMethodPage] = React.useState(1);
+  const [methodPageSize, setMethodPageSize] = React.useState(15);
+  const [methodSearch, setMethodSearch] = React.useState("");
+
+  const [ratePage, setRatePage] = React.useState(1);
+  const [ratePageSize, setRatePageSize] = React.useState(15);
+  const [rateSearch, setRateSearch] = React.useState("");
+
+  const carriersQuery = useAdminCarriers({
+    page: carrierPage,
+    page_size: carrierPageSize,
+    search: carrierSearch.trim() || undefined,
+  });
+  const allCarriersQuery = useAdminCarriers({ page: 1, page_size: 500 });
+  const zonesQuery = useAdminShippingZones({
+    page: zonePage,
+    page_size: zonePageSize,
+    search: zoneSearch.trim() || undefined,
+  });
+  const allZonesQuery = useAdminShippingZones({ page: 1, page_size: 500 });
+  const methodsQuery = useAdminShippingMethods({
+    page: methodPage,
+    page_size: methodPageSize,
+    search: methodSearch.trim() || undefined,
+  });
+  const allMethodsQuery = useAdminShippingMethods({ page: 1, page_size: 500 });
+  const ratesQuery = useAdminShippingRates({
+    page: ratePage,
+    page_size: ratePageSize,
+    search: rateSearch.trim() || undefined,
+  });
+
+  const countriesQuery = useAdminCountries({ page: 1, page_size: 500 });
+  const currenciesQuery = useAdminCurrencies({ page: 1, page_size: 500 });
+
+  const createCarrier = useCreateCarrier();
+  const updateCarrier = useUpdateCarrier();
+  const deleteCarrier = useDeleteCarrier();
+
+  const createZone = useCreateShippingZone();
+  const updateZone = useUpdateShippingZone();
+  const deleteZone = useDeleteShippingZone();
+  const putZoneAreas = usePutShippingZoneAreas();
+
+  const createMethod = useCreateShippingMethod();
+  const updateMethod = useUpdateShippingMethod();
+  const deleteMethod = useDeleteShippingMethod();
+  const putMethodCountries = usePutShippingMethodCountries();
+
+  const createRate = useCreateShippingRate();
+  const updateRate = useUpdateShippingRate();
+  const deleteRate = useDeleteShippingRate();
+
+  const carriers = carriersQuery.data?.items ?? [];
+  const carrierTotal = carriersQuery.data?.total ?? 0;
+  const allCarriers = allCarriersQuery.data?.items ?? carriers;
+
+  const zones = zonesQuery.data?.items ?? [];
+  const zoneTotal = zonesQuery.data?.total ?? 0;
+  const allZones = allZonesQuery.data?.items ?? zones;
+
+  const methods = methodsQuery.data?.items ?? [];
+  const methodTotal = methodsQuery.data?.total ?? 0;
+  const allMethods = allMethodsQuery.data?.items ?? methods;
+
+  const rates = ratesQuery.data?.items ?? [];
+  const rateTotal = ratesQuery.data?.total ?? 0;
+
+  const countries = countriesQuery.data?.items ?? [];
+  const currencies = currenciesQuery.data?.items ?? [];
+
+  // Carrier Modal
+  const [carrierOpen, setCarrierOpen] = React.useState(false);
+  const [editingCarrier, setEditingCarrier] =
+    React.useState<AdminCarrier | null>(null);
+  const [carCode, setCarCode] = React.useState("");
+  const [carName, setCarName] = React.useState("");
+  const [carUrl, setCarUrl] = React.useState("");
+  const [carActive, setCarActive] = React.useState(true);
+  const [carErr, setCarErr] = React.useState<string | null>(null);
+
+  // Zone Modal
+  const [zoneOpen, setZoneOpen] = React.useState(false);
+  const [editingZone, setEditingZone] =
+    React.useState<AdminShippingZone | null>(null);
+  const [zName, setZName] = React.useState("");
+  const [zCountry, setZCountry] = React.useState("");
+  const [zActive, setZActive] = React.useState(true);
+  const [zErr, setZErr] = React.useState<string | null>(null);
+
+  // Zone Areas Modal
+  const [areasZone, setAreasZone] = React.useState<AdminShippingZone | null>(
+    null,
+  );
+  const [areaDraft, setAreaDraft] = React.useState<
+    Array<{ country_code: string; region: string }>
+  >([]);
+  const [newAreaCountry, setNewAreaCountry] = React.useState("US");
+  const [newAreaRegion, setNewAreaRegion] = React.useState("");
+
+  // Method Modal
+  const [methodOpen, setMethodOpen] = React.useState(false);
+  const [editingMethod, setEditingMethod] =
+    React.useState<AdminShippingMethod | null>(null);
+  const [mCarrierId, setMCarrierId] = React.useState("");
+  const [mName, setMName] = React.useState("");
+  const [mType, setMType] = React.useState<ShippingMethodType>("courier");
+  const [mCod, setMCod] = React.useState(true);
+  const [mActive, setMActive] = React.useState(true);
+  const [mErr, setMErr] = React.useState<string | null>(null);
+
+  // Method Countries Modal
+  const [countriesMethod, setCountriesMethod] =
+    React.useState<AdminShippingMethod | null>(null);
+  const [selectedMethodCountries, setSelectedMethodCountries] = React.useState<
+    Set<string>
+  >(new Set());
+
+  // Rate Modal
+  const [rateOpen, setRateOpen] = React.useState(false);
+  const [editingRate, setEditingRate] =
+    React.useState<AdminShippingRate | null>(null);
+  const [rMethodId, setRMethodId] = React.useState("");
+  const [rZoneId, setRZoneId] = React.useState("");
+  const [rCurrency, setRCurrency] = React.useState("USD");
+  const [rBaseFee, setRBaseFee] = React.useState("10");
+  const [rPerKg, setRPerKg] = React.useState("0");
+  const [rFreeMin, setRFreeMin] = React.useState("");
+  const [rMinDays, setRMinDays] = React.useState("1");
+  const [rMaxDays, setRMaxDays] = React.useState("3");
+  const [rErr, setRErr] = React.useState<string | null>(null);
+
+  // Delete Confirmation
+  const [deleteTarget, setDeleteTarget] = React.useState<{
+    kind: "carrier" | "zone" | "method" | "rate";
+    id: string;
+    label: string;
+  } | null>(null);
+
+  const isDeleting =
+    deleteCarrier.isPending ||
+    deleteZone.isPending ||
+    deleteMethod.isPending ||
+    deleteRate.isPending;
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return;
+    try {
+      if (deleteTarget.kind === "carrier") {
+        await deleteCarrier.mutateAsync(deleteTarget.id);
+      } else if (deleteTarget.kind === "zone") {
+        await deleteZone.mutateAsync(deleteTarget.id);
+      } else if (deleteTarget.kind === "method") {
+        await deleteMethod.mutateAsync(deleteTarget.id);
+      } else {
+        await deleteRate.mutateAsync(deleteTarget.id);
+      }
+      toast.success(`Deleted ${deleteTarget.label}.`);
+      setDeleteTarget(null);
+    } catch (err) {
+      toast.error(formatError(err));
+    }
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Shipping & Carriers"
+        description="Manage global carriers, shipping zones, platform shipping methods, country coverage, and zone rates."
+      />
+
+      <Tabs
+        defaultValue="carriers"
+        orientation="vertical"
+        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+      >
+        <Card className="p-2 lg:col-span-3">
+          <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
+            <TabsTrigger
+              value="carriers"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <Truck className="size-4" />
+              Carriers
+            </TabsTrigger>
+            <TabsTrigger
+              value="zones"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <MapPin className="size-4" />
+              Shipping Zones
+            </TabsTrigger>
+            <TabsTrigger
+              value="methods"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <Globe2 className="size-4" />
+              Shipping Methods
+            </TabsTrigger>
+            <TabsTrigger
+              value="rates"
+              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <DollarSign className="size-4" />
+              Shipping Rates
+            </TabsTrigger>
+          </TabsList>
+        </Card>
+
+        <div className="min-w-0 lg:col-span-9">
+          {/* CARRIERS TAB */}
+          <TabsContent value="carriers" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle className="text-base">Global Carriers</CardTitle>
+                  <CardDescription>
+                    Shipping carriers and tracking URL templates.
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-48">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={carrierSearch}
+                      onChange={(e) => {
+                        setCarrierSearch(e.target.value);
+                        setCarrierPage(1);
+                      }}
+                      placeholder="Search carriers..."
+                      className="h-8 pl-8 text-xs"
+                    />
+                  </div>
+                  {canWrite ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setEditingCarrier(null);
+                        setCarCode("");
+                        setCarName("");
+                        setCarUrl("");
+                        setCarActive(true);
+                        setCarErr(null);
+                        setCarrierOpen(true);
+                      }}
+                    >
+                      <Plus className="size-4" />
+                      Add Carrier
+                    </Button>
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {carriersQuery.isLoading ? (
+                  <div className="p-6">
+                    <Skeleton className="h-36 w-full" />
+                  </div>
+                ) : (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Code</TableHead>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Methods</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {carriers.length === 0 ? (
+                          <TableEmptyRow colSpan={5} />
+                        ) : (
+                          carriers.map((c) => (
+                            <TableRow key={c.id}>
+                              <TableCell className="font-mono text-xs font-medium">
+                                {c.code}
+                              </TableCell>
+                              <TableCell className="font-medium">
+                                {c.name}
+                              </TableCell>
+                              <TableCell className="text-xs tabular-nums">
+                                {c.methods_count}
+                              </TableCell>
+                              <TableCell>
+                                <StatusBadge
+                                  status={c.is_active ? "active" : "inactive"}
+                                />
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {canWrite ? (
+                                  <div className="inline-flex items-center justify-end gap-1">
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Edit carrier"
+                                      aria-label="Edit carrier"
+                                      onClick={() => {
+                                        setEditingCarrier(c);
+                                        setCarCode(c.code);
+                                        setCarName(c.name);
+                                        setCarUrl(
+                                          c.tracking_url_template ?? "",
+                                        );
+                                        setCarActive(c.is_active);
+                                        setCarErr(null);
+                                        setCarrierOpen(true);
+                                      }}
+                                    >
+                                      <Pencil className="size-3.5" />
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Delete carrier"
+                                      aria-label="Delete carrier"
+                                      onClick={() =>
+                                        setDeleteTarget({
+                                          kind: "carrier",
+                                          id: c.id,
+                                          label: c.name,
+                                        })
+                                      }
+                                    >
+                                      <Trash2 className="size-3.5 text-destructive" />
+                                    </Button>
+                                  </div>
+                                ) : null}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                    <TablePagination
+                      page={carrierPage}
+                      pageSize={carrierPageSize}
+                      total={carrierTotal}
+                      onPageChange={setCarrierPage}
+                      onPageSizeChange={(next) => {
+                        setCarrierPageSize(next);
+                        setCarrierPage(1);
+                      }}
+                    />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* ZONES TAB */}
+          <TabsContent value="zones" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle className="text-base">Shipping Zones</CardTitle>
+                  <CardDescription>
+                    Regional and international destination zones.
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-48">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={zoneSearch}
+                      onChange={(e) => {
+                        setZoneSearch(e.target.value);
+                        setZonePage(1);
+                      }}
+                      placeholder="Search zones..."
+                      className="h-8 pl-8 text-xs"
+                    />
+                  </div>
+                  {canWrite ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setEditingZone(null);
+                        setZName("");
+                        setZCountry("");
+                        setZActive(true);
+                        setZErr(null);
+                        setZoneOpen(true);
+                      }}
+                    >
+                      <Plus className="size-4" />
+                      Add Zone
+                    </Button>
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {zonesQuery.isLoading ? (
+                  <div className="p-6">
+                    <Skeleton className="h-36 w-full" />
+                  </div>
+                ) : (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Name</TableHead>
+                          <TableHead>Primary Country</TableHead>
+                          <TableHead>Areas</TableHead>
+                          <TableHead>Rates</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {zones.length === 0 ? (
+                          <TableEmptyRow colSpan={6} />
+                        ) : (
+                          zones.map((z) => (
+                            <TableRow key={z.id}>
+                              <TableCell className="font-medium">
+                                {z.name}
+                              </TableCell>
+                              <TableCell className="font-mono text-xs">
+                                {z.country_code ?? "Multi"}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="secondary" className="text-[10px]">
+                                  {z.areas.length} areas
+                                </Badge>
+                              </TableCell>
+                              <TableCell className="text-xs tabular-nums">
+                                {z.rates_count}
+                              </TableCell>
+                              <TableCell>
+                                <StatusBadge
+                                  status={z.is_active ? "active" : "inactive"}
+                                />
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="inline-flex items-center justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                      setAreasZone(z);
+                                      setAreaDraft(
+                                        z.areas.map((a) => ({
+                                          country_code: a.country_code,
+                                          region: a.region ?? "",
+                                        })),
+                                      );
+                                      setNewAreaCountry(
+                                        countries[0]?.code ?? "US",
+                                      );
+                                      setNewAreaRegion("");
+                                    }}
+                                  >
+                                    Areas
+                                  </Button>
+                                  {canWrite ? (
+                                    <>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        title="Edit zone"
+                                        aria-label="Edit zone"
+                                        onClick={() => {
+                                          setEditingZone(z);
+                                          setZName(z.name);
+                                          setZCountry(z.country_code ?? "");
+                                          setZActive(z.is_active);
+                                          setZErr(null);
+                                          setZoneOpen(true);
+                                        }}
+                                      >
+                                        <Pencil className="size-3.5" />
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        title="Delete zone"
+                                        aria-label="Delete zone"
+                                        onClick={() =>
+                                          setDeleteTarget({
+                                            kind: "zone",
+                                            id: z.id,
+                                            label: z.name,
+                                          })
+                                        }
+                                      >
+                                        <Trash2 className="size-3.5 text-destructive" />
+                                      </Button>
+                                    </>
+                                  ) : null}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                    <TablePagination
+                      page={zonePage}
+                      pageSize={zonePageSize}
+                      total={zoneTotal}
+                      onPageChange={setZonePage}
+                      onPageSizeChange={(next) => {
+                        setZonePageSize(next);
+                        setZonePage(1);
+                      }}
+                    />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* METHODS TAB */}
+          <TabsContent value="methods" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle className="text-base">
+                    Platform Shipping Methods
+                  </CardTitle>
+                  <CardDescription>
+                    Platform-managed shipping methods and country availability.
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-48">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={methodSearch}
+                      onChange={(e) => {
+                        setMethodSearch(e.target.value);
+                        setMethodPage(1);
+                      }}
+                      placeholder="Search methods..."
+                      className="h-8 pl-8 text-xs"
+                    />
+                  </div>
+                  {canWrite ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setEditingMethod(null);
+                        setMCarrierId("");
+                        setMName("");
+                        setMType("courier");
+                        setMCod(true);
+                        setMActive(true);
+                        setMErr(null);
+                        setMethodOpen(true);
+                      }}
+                    >
+                      <Plus className="size-4" />
+                      Add Method
+                    </Button>
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {methodsQuery.isLoading ? (
+                  <div className="p-6">
+                    <Skeleton className="h-36 w-full" />
+                  </div>
+                ) : (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Method</TableHead>
+                          <TableHead>Carrier</TableHead>
+                          <TableHead>Type</TableHead>
+                          <TableHead>COD</TableHead>
+                          <TableHead>Countries</TableHead>
+                          <TableHead>Status</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {methods.length === 0 ? (
+                          <TableEmptyRow colSpan={7} />
+                        ) : (
+                          methods.map((m) => (
+                            <TableRow key={m.id}>
+                              <TableCell className="font-medium">
+                                {m.name}
+                              </TableCell>
+                              <TableCell className="text-xs">
+                                {m.carrier_name ?? "—"}
+                              </TableCell>
+                              <TableCell className="text-xs capitalize">
+                                {m.type}
+                              </TableCell>
+                              <TableCell className="text-xs">
+                                {m.supports_cod ? "Yes" : "No"}
+                              </TableCell>
+                              <TableCell>
+                                <Badge variant="secondary" className="text-[10px]">
+                                  {m.countries.length} countries
+                                </Badge>
+                              </TableCell>
+                              <TableCell>
+                                <StatusBadge
+                                  status={m.is_active ? "active" : "inactive"}
+                                />
+                              </TableCell>
+                              <TableCell className="text-right">
+                                <div className="inline-flex items-center justify-end gap-1">
+                                  <Button
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    onClick={() => {
+                                      setCountriesMethod(m);
+                                      setSelectedMethodCountries(
+                                        new Set(
+                                          m.countries.map(
+                                            (c) => c.country_code,
+                                          ),
+                                        ),
+                                      );
+                                    }}
+                                  >
+                                    Countries
+                                  </Button>
+                                  {canWrite ? (
+                                    <>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        title="Edit method"
+                                        aria-label="Edit method"
+                                        onClick={() => {
+                                          setEditingMethod(m);
+                                          setMCarrierId(m.carrier_id ?? "");
+                                          setMName(m.name);
+                                          setMType(m.type);
+                                          setMCod(m.supports_cod);
+                                          setMActive(m.is_active);
+                                          setMErr(null);
+                                          setMethodOpen(true);
+                                        }}
+                                      >
+                                        <Pencil className="size-3.5" />
+                                      </Button>
+                                      <Button
+                                        type="button"
+                                        size="sm"
+                                        variant="ghost"
+                                        title="Delete method"
+                                        aria-label="Delete method"
+                                        onClick={() =>
+                                          setDeleteTarget({
+                                            kind: "method",
+                                            id: m.id,
+                                            label: m.name,
+                                          })
+                                        }
+                                      >
+                                        <Trash2 className="size-3.5 text-destructive" />
+                                      </Button>
+                                    </>
+                                  ) : null}
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                    <TablePagination
+                      page={methodPage}
+                      pageSize={methodPageSize}
+                      total={methodTotal}
+                      onPageChange={setMethodPage}
+                      onPageSizeChange={(next) => {
+                        setMethodPageSize(next);
+                        setMethodPage(1);
+                      }}
+                    />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* RATES TAB */}
+          <TabsContent value="rates" className="mt-0">
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <CardTitle className="text-base">
+                    Platform Shipping Rates
+                  </CardTitle>
+                  <CardDescription>
+                    Base fees, per-kg rates, free-shipping thresholds, and ETA
+                    windows per method and zone.
+                  </CardDescription>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative w-48">
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      value={rateSearch}
+                      onChange={(e) => {
+                        setRateSearch(e.target.value);
+                        setRatePage(1);
+                      }}
+                      placeholder="Search rates..."
+                      className="h-8 pl-8 text-xs"
+                    />
+                  </div>
+                  {canWrite ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      onClick={() => {
+                        setEditingRate(null);
+                        setRMethodId(allMethods[0]?.id ?? "");
+                        setRZoneId(allZones[0]?.id ?? "");
+                        setRCurrency("USD");
+                        setRBaseFee("10");
+                        setRPerKg("0");
+                        setRFreeMin("");
+                        setRMinDays("1");
+                        setRMaxDays("3");
+                        setRErr(null);
+                        setRateOpen(true);
+                      }}
+                    >
+                      <Plus className="size-4" />
+                      Add Rate
+                    </Button>
+                  ) : null}
+                </div>
+              </CardHeader>
+              <CardContent className="p-0">
+                {ratesQuery.isLoading ? (
+                  <div className="p-6">
+                    <Skeleton className="h-36 w-full" />
+                  </div>
+                ) : (
+                  <>
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Method</TableHead>
+                          <TableHead>Zone</TableHead>
+                          <TableHead>Base Fee</TableHead>
+                          <TableHead>Per kg</TableHead>
+                          <TableHead>Free Above</TableHead>
+                          <TableHead>ETA (Days)</TableHead>
+                          <TableHead className="text-right">Actions</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {rates.length === 0 ? (
+                          <TableEmptyRow colSpan={7} />
+                        ) : (
+                          rates.map((r) => (
+                            <TableRow key={r.id}>
+                              <TableCell className="font-medium">
+                                {r.shipping_method_name}
+                              </TableCell>
+                              <TableCell className="text-xs">
+                                {r.zone_name}
+                              </TableCell>
+                              <TableCell className="font-mono text-xs tabular-nums">
+                                {r.base_fee} {r.currency_code}
+                              </TableCell>
+                              <TableCell className="font-mono text-xs tabular-nums">
+                                {r.fee_per_kg}
+                              </TableCell>
+                              <TableCell className="font-mono text-xs tabular-nums">
+                                {r.free_shipping_min_amount ?? "—"}
+                              </TableCell>
+                              <TableCell className="text-xs tabular-nums">
+                                {r.min_days}–{r.max_days}d
+                              </TableCell>
+                              <TableCell className="text-right">
+                                {canWrite ? (
+                                  <div className="inline-flex items-center justify-end gap-1">
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Edit rate"
+                                      aria-label="Edit rate"
+                                      onClick={() => {
+                                        setEditingRate(r);
+                                        setRMethodId(r.shipping_method_id);
+                                        setRZoneId(r.zone_id);
+                                        setRCurrency(r.currency_code);
+                                        setRBaseFee(r.base_fee);
+                                        setRPerKg(r.fee_per_kg);
+                                        setRFreeMin(
+                                          r.free_shipping_min_amount ?? "",
+                                        );
+                                        setRMinDays(String(r.min_days));
+                                        setRMaxDays(String(r.max_days));
+                                        setRErr(null);
+                                        setRateOpen(true);
+                                      }}
+                                    >
+                                      <Pencil className="size-3.5" />
+                                    </Button>
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      variant="ghost"
+                                      title="Delete rate"
+                                      aria-label="Delete rate"
+                                      onClick={() =>
+                                        setDeleteTarget({
+                                          kind: "rate",
+                                          id: r.id,
+                                          label: `${r.shipping_method_name} (${r.zone_name})`,
+                                        })
+                                      }
+                                    >
+                                      <Trash2 className="size-3.5 text-destructive" />
+                                    </Button>
+                                  </div>
+                                ) : null}
+                              </TableCell>
+                            </TableRow>
+                          ))
+                        )}
+                      </TableBody>
+                    </Table>
+                    <TablePagination
+                      page={ratePage}
+                      pageSize={ratePageSize}
+                      total={rateTotal}
+                      onPageChange={setRatePage}
+                      onPageSizeChange={(next) => {
+                        setRatePageSize(next);
+                        setRatePage(1);
+                      }}
+                    />
+                  </>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </div>
+      </Tabs>
+
+      {/* Carrier Modal */}
+      <Dialog open={carrierOpen} onOpenChange={setCarrierOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingCarrier
+                ? `Edit Carrier (${editingCarrier.code})`
+                : "Add Carrier"}
+            </DialogTitle>
+            <DialogDescription>
+              Configure shipping carrier details and tracking template.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setCarErr(null);
+              try {
+                if (editingCarrier) {
+                  await updateCarrier.mutateAsync({
+                    id: editingCarrier.id,
+                    payload: {
+                      name: carName.trim(),
+                      tracking_url_template: carUrl.trim() || null,
+                      is_active: carActive,
+                    },
+                  });
+                  toast.success(`Updated carrier "${carName.trim()}".`);
+                } else {
+                  await createCarrier.mutateAsync({
+                    code: carCode.trim(),
+                    name: carName.trim(),
+                    tracking_url_template: carUrl.trim() || null,
+                    is_active: carActive,
+                  });
+                  toast.success(`Created carrier "${carName.trim()}".`);
+                }
+                setCarrierOpen(false);
+              } catch (err) {
+                setCarErr(formatError(err));
+              }
+            }}
+            className="space-y-4"
+          >
+            {!editingCarrier ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="car-code">Carrier Code</Label>
+                <Input
+                  id="car-code"
+                  value={carCode}
+                  onChange={(e) => setCarCode(e.target.value)}
+                  placeholder="dhl_express"
+                  required
+                />
+              </div>
+            ) : null}
+            <div className="space-y-1.5">
+              <Label htmlFor="car-name">Name</Label>
+              <Input
+                id="car-name"
+                value={carName}
+                onChange={(e) => setCarName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="car-url">Tracking URL Template</Label>
+              <Input
+                id="car-url"
+                value={carUrl}
+                onChange={(e) => setCarUrl(e.target.value)}
+                placeholder="https://track.example.com/{tracking_number}"
+              />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={carActive}
+                onCheckedChange={(v) => setCarActive(Boolean(v))}
+              />
+              Active
+            </label>
+            {carErr ? <p className="text-xs text-destructive">{carErr}</p> : null}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setCarrierOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={createCarrier.isPending || updateCarrier.isPending}
+              >
+                {createCarrier.isPending || updateCarrier.isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Carrier"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Zone Modal */}
+      <Dialog open={zoneOpen} onOpenChange={setZoneOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingZone ? `Edit Zone (${editingZone.name})` : "Add Zone"}
+            </DialogTitle>
+            <DialogDescription>
+              Create or update a shipping destination zone.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setZErr(null);
+              try {
+                if (editingZone) {
+                  await updateZone.mutateAsync({
+                    id: editingZone.id,
+                    payload: {
+                      name: zName.trim(),
+                      country_code: zCountry || null,
+                      is_active: zActive,
+                    },
+                  });
+                  toast.success(`Updated zone "${zName.trim()}".`);
+                } else {
+                  await createZone.mutateAsync({
+                    name: zName.trim(),
+                    country_code: zCountry || null,
+                    is_active: zActive,
+                  });
+                  toast.success(`Created zone "${zName.trim()}".`);
+                }
+                setZoneOpen(false);
+              } catch (err) {
+                setZErr(formatError(err));
+              }
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="z-name">Zone Name</Label>
+              <Input
+                id="z-name"
+                value={zName}
+                onChange={(e) => setZName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="z-country">Primary Country (optional)</Label>
+              <select
+                id="z-country"
+                value={zCountry}
+                onChange={(e) => setZCountry(e.target.value)}
+                className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+              >
+                <option value="">Multi-country / Global</option>
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} — {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={zActive}
+                onCheckedChange={(v) => setZActive(Boolean(v))}
+              />
+              Active
+            </label>
+            {zErr ? <p className="text-xs text-destructive">{zErr}</p> : null}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setZoneOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={createZone.isPending || updateZone.isPending}
+              >
+                {createZone.isPending || updateZone.isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Zone"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Zone Areas Modal */}
+      <Dialog
+        open={Boolean(areasZone)}
+        onOpenChange={(open) => !open && setAreasZone(null)}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Zone Areas — {areasZone?.name}</DialogTitle>
+            <DialogDescription>
+              Assign countries and optional regions to this shipping zone.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="flex gap-2">
+              <select
+                value={newAreaCountry}
+                onChange={(e) => setNewAreaCountry(e.target.value)}
+                className="h-9 flex-1 rounded-md border border-border bg-background px-2.5 text-xs"
+              >
+                {countries.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.code} — {c.name}
+                  </option>
+                ))}
+              </select>
+              <Input
+                value={newAreaRegion}
+                onChange={(e) => setNewAreaRegion(e.target.value)}
+                placeholder="Region (optional)"
+                className="h-9 w-36 text-xs"
+              />
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  setAreaDraft((prev) => [
+                    ...prev,
+                    {
+                      country_code: newAreaCountry,
+                      region: newAreaRegion.trim(),
+                    },
+                  ]);
+                  setNewAreaRegion("");
+                }}
+              >
+                Add
+              </Button>
+            </div>
+            <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
+              {areaDraft.length === 0 ? (
+                <p className="py-4 text-center text-xs text-muted-foreground">
+                  No areas added.
+                </p>
+              ) : (
+                areaDraft.map((a, idx) => (
+                  <div
+                    key={`${a.country_code}-${a.region}-${idx}`}
+                    className="flex items-center justify-between rounded bg-muted/40 px-2.5 py-1.5 text-xs"
+                  >
+                    <span>
+                      <strong className="font-mono">{a.country_code}</strong>{" "}
+                      {a.region ? `(${a.region})` : "(All regions)"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAreaDraft((prev) => prev.filter((_, i) => i !== idx))
+                      }
+                      className="text-destructive"
+                    >
+                      <Trash2 className="size-3.5" />
+                    </button>
+                  </div>
+                ))
+              )}
+            </div>
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setAreasZone(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                disabled={putZoneAreas.isPending}
+                onClick={async () => {
+                  if (!areasZone) return;
+                  try {
+                    await putZoneAreas.mutateAsync({
+                      id: areasZone.id,
+                      items: areaDraft.map((a) => ({
+                        country_code: a.country_code,
+                        region: a.region || null,
+                      })),
+                    });
+                    toast.success("Updated shipping zone areas.");
+                    setAreasZone(null);
+                  } catch (err) {
+                    toast.error(formatError(err));
+                  }
+                }}
+              >
+                {putZoneAreas.isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Areas"
+                )}
+              </Button>
+            </DialogFooter>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Method Modal */}
+      <Dialog open={methodOpen} onOpenChange={setMethodOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingMethod
+                ? `Edit Method (${editingMethod.name})`
+                : "Add Platform Shipping Method"}
+            </DialogTitle>
+            <DialogDescription>
+              Configure a platform-managed shipping method.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setMErr(null);
+              try {
+                if (editingMethod) {
+                  await updateMethod.mutateAsync({
+                    id: editingMethod.id,
+                    payload: {
+                      carrier_id: mCarrierId || null,
+                      name: mName.trim(),
+                      type: mType,
+                      supports_cod: mCod,
+                      is_active: mActive,
+                    },
+                  });
+                  toast.success(`Updated method "${mName.trim()}".`);
+                } else {
+                  await createMethod.mutateAsync({
+                    carrier_id: mCarrierId || null,
+                    name: mName.trim(),
+                    type: mType,
+                    supports_cod: mCod,
+                    is_active: mActive,
+                  });
+                  toast.success(`Created method "${mName.trim()}".`);
+                }
+                setMethodOpen(false);
+              } catch (err) {
+                setMErr(formatError(err));
+              }
+            }}
+            className="space-y-4"
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="m-name">Method Name</Label>
+              <Input
+                id="m-name"
+                value={mName}
+                onChange={(e) => setMName(e.target.value)}
+                required
+              />
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="m-carrier">Carrier (optional)</Label>
+                <select
+                  id="m-carrier"
+                  value={mCarrierId}
+                  onChange={(e) => setMCarrierId(e.target.value)}
+                  className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                >
+                  <option value="">None</option>
+                  {allCarriers.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="m-type">Type</Label>
+                <select
+                  id="m-type"
+                  value={mType}
+                  onChange={(e) =>
+                    setMType(e.target.value as ShippingMethodType)
+                  }
+                  className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                >
+                  <option value="courier">Courier</option>
+                  <option value="freight">Freight</option>
+                  <option value="pickup">Pickup</option>
+                  <option value="digital">Digital</option>
+                </select>
+              </div>
+            </div>
+            <div className="flex items-center gap-6">
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={mCod}
+                  onCheckedChange={(v) => setMCod(Boolean(v))}
+                />
+                Supports COD
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={mActive}
+                  onCheckedChange={(v) => setMActive(Boolean(v))}
+                />
+                Active
+              </label>
+            </div>
+            {mErr ? <p className="text-xs text-destructive">{mErr}</p> : null}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setMethodOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={createMethod.isPending || updateMethod.isPending}
+              >
+                {createMethod.isPending || updateMethod.isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Method"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Method Countries Modal */}
+      <Dialog
+        open={Boolean(countriesMethod)}
+        onOpenChange={(open) => !open && setCountriesMethod(null)}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              Country Coverage — {countriesMethod?.name}
+            </DialogTitle>
+            <DialogDescription>
+              Select countries where this shipping method is available.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="max-h-64 grid grid-cols-2 gap-2 overflow-y-auto rounded-md border border-border p-3">
+            {countries.map((c) => {
+              const checked = selectedMethodCountries.has(c.code);
+              return (
+                <label
+                  key={c.code}
+                  className="flex cursor-pointer items-center gap-2 text-xs"
+                >
+                  <Checkbox
+                    checked={checked}
+                    onCheckedChange={(v) => {
+                      setSelectedMethodCountries((prev) => {
+                        const next = new Set(prev);
+                        if (v) next.add(c.code);
+                        else next.delete(c.code);
+                        return next;
+                      });
+                    }}
+                  />
+                  <span className="truncate">
+                    <strong className="font-mono">{c.code}</strong> {c.name}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setCountriesMethod(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={putMethodCountries.isPending}
+              onClick={async () => {
+                if (!countriesMethod) return;
+                try {
+                  await putMethodCountries.mutateAsync({
+                    id: countriesMethod.id,
+                    items: [...selectedMethodCountries].map((code) => ({
+                      country_code: code,
+                      is_active: true,
+                    })),
+                  });
+                  toast.success("Updated method country coverage.");
+                  setCountriesMethod(null);
+                } catch (err) {
+                  toast.error(formatError(err));
+                }
+              }}
+            >
+              {putMethodCountries.isPending ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Saving
+                </>
+              ) : (
+                "Save Coverage"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Rate Modal */}
+      <Dialog open={rateOpen} onOpenChange={setRateOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingRate ? "Edit Shipping Rate" : "Add Shipping Rate"}
+            </DialogTitle>
+            <DialogDescription>
+              Configure shipping fee rules per method and zone.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setRErr(null);
+              try {
+                if (editingRate) {
+                  await updateRate.mutateAsync({
+                    id: editingRate.id,
+                    payload: {
+                      currency_code: rCurrency,
+                      base_fee: Number(rBaseFee),
+                      fee_per_kg: Number(rPerKg),
+                      free_shipping_min_amount: rFreeMin
+                        ? Number(rFreeMin)
+                        : null,
+                      min_days: Number(rMinDays),
+                      max_days: Number(rMaxDays),
+                    },
+                  });
+                  toast.success("Updated shipping rate.");
+                } else {
+                  await createRate.mutateAsync({
+                    shipping_method_id: rMethodId,
+                    zone_id: rZoneId,
+                    currency_code: rCurrency,
+                    base_fee: Number(rBaseFee),
+                    fee_per_kg: Number(rPerKg),
+                    free_shipping_min_amount: rFreeMin
+                      ? Number(rFreeMin)
+                      : null,
+                    min_days: Number(rMinDays),
+                    max_days: Number(rMaxDays),
+                  });
+                  toast.success("Created shipping rate.");
+                }
+                setRateOpen(false);
+              } catch (err) {
+                setRErr(formatError(err));
+              }
+            }}
+            className="space-y-4"
+          >
+            {!editingRate ? (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="r-method">Shipping Method</Label>
+                  <select
+                    id="r-method"
+                    value={rMethodId}
+                    onChange={(e) => setRMethodId(e.target.value)}
+                    required
+                    className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                  >
+                    <option value="">Select method</option>
+                    {allMethods.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="r-zone">Shipping Zone</Label>
+                  <select
+                    id="r-zone"
+                    value={rZoneId}
+                    onChange={(e) => setRZoneId(e.target.value)}
+                    required
+                    className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                  >
+                    <option value="">Select zone</option>
+                    {allZones.map((z) => (
+                      <option key={z.id} value={z.id}>
+                        {z.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ) : null}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="r-curr">Currency</Label>
+                <select
+                  id="r-curr"
+                  value={rCurrency}
+                  onChange={(e) => setRCurrency(e.target.value)}
+                  className="h-9 w-full rounded-md border border-border bg-background px-2.5 text-sm"
+                >
+                  {currencies.map((c) => (
+                    <option key={c.code} value={c.code}>
+                      {c.code}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="r-base">Base Fee</Label>
+                <Input
+                  id="r-base"
+                  type="number"
+                  step="0.01"
+                  value={rBaseFee}
+                  onChange={(e) => setRBaseFee(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="r-kg">Fee / kg</Label>
+                <Input
+                  id="r-kg"
+                  type="number"
+                  step="0.01"
+                  value={rPerKg}
+                  onChange={(e) => setRPerKg(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="r-free">Free Above</Label>
+                <Input
+                  id="r-free"
+                  type="number"
+                  step="0.01"
+                  value={rFreeMin}
+                  onChange={(e) => setRFreeMin(e.target.value)}
+                  placeholder="Optional"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="r-min">Min Days</Label>
+                <Input
+                  id="r-min"
+                  type="number"
+                  value={rMinDays}
+                  onChange={(e) => setRMinDays(e.target.value)}
+                  required
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="r-max">Max Days</Label>
+                <Input
+                  id="r-max"
+                  type="number"
+                  value={rMaxDays}
+                  onChange={(e) => setRMaxDays(e.target.value)}
+                  required
+                />
+              </div>
+            </div>
+            {rErr ? <p className="text-xs text-destructive">{rErr}</p> : null}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRateOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={createRate.isPending || updateRate.isPending}
+              >
+                {createRate.isPending || updateRate.isPending ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Rate"
+                )}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => !open && setDeleteTarget(null)}
+        title="Confirm Delete"
+        description={
+          deleteTarget
+            ? `Delete "${deleteTarget.label}"? Items with active dependencies cannot be deleted.`
+            : ""
+        }
+        confirmLabel="Delete"
+        loading={isDeleting}
+        onConfirm={handleConfirmDelete}
+      />
+    </div>
+  );
+}

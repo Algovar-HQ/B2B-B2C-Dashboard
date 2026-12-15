@@ -31,7 +31,7 @@ function PortalLoadingState() {
   );
 }
 
-export function PortalGuard({ allowedRoles, children }: PortalGuardProps) {
+function PortalGuardInner({ allowedRoles, children }: PortalGuardProps) {
   const router = useRouter();
   const pathname = usePathname();
   const { user, isBootstrapped, isLoading } = useAuthContext();
@@ -57,4 +57,12 @@ export function PortalGuard({ allowedRoles, children }: PortalGuardProps) {
   }
 
   return <>{children}</>;
+}
+
+export function PortalGuard(props: PortalGuardProps) {
+  return (
+    <React.Suspense fallback={<PortalLoadingState />}>
+      <PortalGuardInner {...props} />
+    </React.Suspense>
+  );
 }

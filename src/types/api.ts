@@ -17,12 +17,37 @@ export type PermissionCode =
   | "users:write"
   | "roles:read"
   | "roles:write"
+  | "staff:read"
+  | "staff:write"
   | "company:read"
   | "company:write"
-  | "po:create"
-  | "rfq:create"
   | "seller:read"
   | "seller:write"
+  | "documents:read"
+  | "documents:write"
+  | "tax_registrations:read"
+  | "tax_registrations:write"
+  | "taxonomy:read"
+  | "taxonomy:write"
+  | "settings:read"
+  | "settings:write"
+  | "locales:read"
+  | "locales:write"
+  | "translations:read"
+  | "translations:write"
+  | "notifications:read"
+  | "notifications:write"
+  | "reference:read"
+  | "reference:write"
+  | "fx_tax:read"
+  | "fx_tax:write"
+  | "audit_logs:read"
+  | "moderation:read"
+  | "moderation:write"
+  | "shipping:read"
+  | "shipping:write"
+  | "po:create"
+  | "rfq:create"
   | "seller_members:write"
   | "seller_invitations:write"
   | "seller_payouts:write"
@@ -85,6 +110,7 @@ export interface UserProfile {
   marketing_opt_in: boolean;
   referral_code: string | null;
   is_active: boolean;
+  status?: string;
   roles: string[];
   permissions: string[];
   last_login_at: string | null;
@@ -92,6 +118,23 @@ export interface UserProfile {
   updated_at: string;
 }
 
+export interface AdminProfile extends UserProfile {
+  staff_role_code: string;
+  staff_role_name: string;
+  staff_status: "active" | "inactive" | "suspended" | string;
+  staff_created_at: string;
+  staff_updated_at: string;
+}
+
+export interface AdminSecurityStatus {
+  user_id: string;
+  staff_role_code: string;
+  staff_status: string;
+  mfa_enabled: boolean;
+  active_sessions_count: number;
+  password_changed_at: string | null;
+  last_login_at: string | null;
+}
 export interface SessionSummary {
   id: string;
   ip_address: string | null;
