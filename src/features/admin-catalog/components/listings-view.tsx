@@ -1,28 +1,37 @@
 "use client";
 
 import * as React from "react";
-import { Ban, CheckCircle2, Loader2, Search, XCircle } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Clock,
+  RefreshCw,
+  Search,
+  Tags,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_TEXTAREA_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { TablePagination } from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -35,6 +44,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type {
   AdminListing,
   ListingStatus,
@@ -74,7 +84,50 @@ export function ListingsView() {
     search: search.trim() || undefined,
     status: statusFilter || undefined,
   });
+  const totalCountQuery = useAdminListings({ page: 1, page_size: 1 });
+  const pendingCountQuery = useAdminListings({
+    status: "pending",
+    page: 1,
+    page_size: 1,
+  });
+  const approvedCountQuery = useAdminListings({
+    status: "approved",
+    page: 1,
+    page_size: 1,
+  });
+  const suspendedCountQuery = useAdminListings({
+    status: "suspended",
+    page: 1,
+    page_size: 1,
+  });
   const reviewListing = useReviewListing();
+
+  const statItems: CompactStatItem[] = [
+    {
+      label: "Total Listings",
+      value: String(totalCountQuery.data?.total ?? "—"),
+      unit: "Submitted",
+      icon: Tags,
+    },
+    {
+      label: "Pending Review",
+      value: String(pendingCountQuery.data?.total ?? "—"),
+      unit: "Awaiting decision",
+      icon: Clock,
+    },
+    {
+      label: "Approved",
+      value: String(approvedCountQuery.data?.total ?? "—"),
+      unit: "Live offers",
+      icon: CheckCircle2,
+    },
+    {
+      label: "Suspended",
+      value: String(suspendedCountQuery.data?.total ?? "—"),
+      unit: "Held listings",
+      icon: Ban,
+    },
+  ];
 
   const items = query.data?.items ?? [];
   const total = query.data?.total ?? 0;
@@ -103,36 +156,69 @@ export function ListingsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Seller Listings Moderation"
         description="Review, approve, reject, or suspend seller storefront listings across B2C and B2B channels."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={query.isFetching}
+            onClick={() => {
+              void query.refetch();
+              void totalCountQuery.refetch();
+              void pendingCountQuery.refetch();
+              void approvedCountQuery.refetch();
+              void suspendedCountQuery.refetch();
+            }}
+            className="rounded-md text-xs"
+          >
+            <RefreshCw
+              className={
+                query.isFetching ? "size-3.5 animate-spin" : "size-3.5"
+              }
+            />
+            Refresh
+          </Button>
+        }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base">Seller Listings</CardTitle>
-            <CardDescription>
-              Filter by moderation status or search by product or seller store.
-            </CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value as ListingStatus | "");
+      <CompactStatStrip items={statItems} />
+
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <Tabs
+              value={statusFilter || "all"}
+              onValueChange={(next) => {
+                setStatusFilter(
+                  next === "all" ? "" : (next as ListingStatus),
+                );
                 setPage(1);
               }}
-              className="h-8 rounded-md border border-border bg-background px-2.5 text-xs"
             >
-              <option value="">All statuses</option>
-              <option value="pending">Pending</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-              <option value="suspended">Suspended</option>
-            </select>
-            <div className="relative w-56">
+              <TabsList className="rounded-md">
+                <TabsTrigger value="all" className="rounded-sm text-xs">
+                  All
+                </TabsTrigger>
+                <TabsTrigger value="pending" className="rounded-sm text-xs">
+                  Pending
+                </TabsTrigger>
+                <TabsTrigger value="approved" className="rounded-sm text-xs">
+                  Approved
+                </TabsTrigger>
+                <TabsTrigger value="rejected" className="rounded-sm text-xs">
+                  Rejected
+                </TabsTrigger>
+                <TabsTrigger value="suspended" className="rounded-sm text-xs">
+                  Suspended
+                </TabsTrigger>
+              </TabsList>
+            </Tabs>
+
+            <div className="relative min-w-56 flex-1 sm:flex-initial">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
@@ -141,154 +227,174 @@ export function ListingsView() {
                   setPage(1);
                 }}
                 placeholder="Search listings..."
-                className="h-8 pl-8 text-xs"
+                className="h-9 rounded-md pl-8 text-xs"
               />
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {query.isLoading ? (
-            <div className="p-6">
-              <Skeleton className="h-44 w-full" />
-            </div>
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Product</TableHead>
-                    <TableHead>Seller Store</TableHead>
-                    <TableHead>Channels</TableHead>
-                    <TableHead>Visibility</TableHead>
-                    <TableHead>Dispatch</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.length === 0 ? (
-                    <TableEmptyRow colSpan={7} />
-                  ) : (
-                    items.map((l) => (
-                      <TableRow key={l.id}>
-                        <TableCell>
-                          <div className="font-medium">{l.product_name}</div>
-                          <div className="font-mono text-[11px] text-muted-foreground">
-                            {l.product_slug}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs font-medium">
-                          {l.seller_name}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex gap-1">
-                            {l.sells_b2c ? (
-                              <Badge variant="secondary" className="text-[10px]">
-                                B2C
-                              </Badge>
-                            ) : null}
-                            {l.sells_b2b ? (
-                              <Badge variant="outline" className="text-[10px]">
-                                B2B
-                              </Badge>
-                            ) : null}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs">{l.visibility}</TableCell>
-                        <TableCell className="text-xs">
-                          {l.dispatch_days}d
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge status={l.status} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {canWrite ? (
-                            <div className="inline-flex items-center justify-end gap-1">
-                              {l.status !== "approved" ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  title="Approve listing"
-                                  onClick={() => {
-                                    setSelected(l);
-                                    setDecision("approved");
-                                    setReviewNote("");
-                                    setError(null);
-                                  }}
-                                >
-                                  <CheckCircle2 className="size-3.5 text-emerald-600" />
-                                </Button>
-                              ) : null}
-                              {l.status !== "rejected" ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  title="Reject listing"
-                                  onClick={() => {
-                                    setSelected(l);
-                                    setDecision("rejected");
-                                    setReviewNote("");
-                                    setError(null);
-                                  }}
-                                >
-                                  <XCircle className="size-3.5 text-amber-600" />
-                                </Button>
-                              ) : null}
-                              {l.status !== "suspended" ? (
-                                <Button
-                                  type="button"
-                                  size="sm"
-                                  variant="ghost"
-                                  title="Suspend listing"
-                                  onClick={() => {
-                                    setSelected(l);
-                                    setDecision("suspended");
-                                    setReviewNote("");
-                                    setError(null);
-                                  }}
-                                >
-                                  <Ban className="size-3.5 text-destructive" />
-                                </Button>
-                              ) : null}
-                            </div>
+
+          {query.isError ? (
+            <QueueErrorBanner
+              error={query.error}
+              onRetry={() => void query.refetch()}
+            />
+          ) : null}
+
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Product</TableHead>
+                  <TableHead className="px-3 text-xs">Seller Store</TableHead>
+                  <TableHead className="px-3 text-xs">Channels</TableHead>
+                  <TableHead className="px-3 text-xs">Visibility</TableHead>
+                  <TableHead className="px-3 text-xs">Dispatch</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {query.isLoading ? (
+                  Array.from({ length: 5 }).map((_, idx) => (
+                    <TableRow key={idx}>
+                      <TableCell colSpan={7} className="px-3 py-3">
+                        <Skeleton className="h-6 w-full rounded-sm" />
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : items.length === 0 ? (
+                  <TableEmptyRow colSpan={7} />
+                ) : (
+                  items.map((l) => (
+                    <TableRow key={l.id}>
+                      <TableCell className="px-3 py-2.5">
+                        <div className="text-xs font-medium text-foreground">
+                          {l.product_name}
+                        </div>
+                        <div className="font-mono text-[11px] text-muted-foreground">
+                          {l.product_slug}
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5 text-xs font-medium">
+                        {l.seller_name}
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5">
+                        <div className="flex gap-1">
+                          {l.sells_b2c ? (
+                            <Badge
+                              variant="secondary"
+                              className="rounded-sm text-[10px]"
+                            >
+                              B2C
+                            </Badge>
                           ) : null}
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-              <TablePagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next);
-                  setPage(1);
-                }}
-              />
-            </>
-          )}
+                          {l.sells_b2b ? (
+                            <Badge
+                              variant="outline"
+                              className="rounded-sm text-[10px]"
+                            >
+                              B2B
+                            </Badge>
+                          ) : null}
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5 text-xs">
+                        {l.visibility}
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5 text-xs tabular-nums">
+                        {l.dispatch_days}d
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5">
+                        <StatusBadge status={l.status} />
+                      </TableCell>
+                      <TableCell className="px-3 py-2.5 text-right">
+                        {canWrite ? (
+                          <div className="inline-flex items-center justify-end gap-1">
+                            {l.status !== "approved" ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                title="Approve listing"
+                                onClick={() => {
+                                  setSelected(l);
+                                  setDecision("approved");
+                                  setReviewNote("");
+                                  setError(null);
+                                }}
+                              >
+                                <CheckCircle2 className="size-3.5 text-success" />
+                              </Button>
+                            ) : null}
+                            {l.status !== "rejected" ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                title="Reject listing"
+                                onClick={() => {
+                                  setSelected(l);
+                                  setDecision("rejected");
+                                  setReviewNote("");
+                                  setError(null);
+                                }}
+                              >
+                                <XCircle className="size-3.5 text-warning" />
+                              </Button>
+                            ) : null}
+                            {l.status !== "suspended" ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                title="Suspend listing"
+                                onClick={() => {
+                                  setSelected(l);
+                                  setDecision("suspended");
+                                  setReviewNote("");
+                                  setError(null);
+                                }}
+                              >
+                                <Ban className="size-3.5 text-destructive" />
+                              </Button>
+                            ) : null}
+                          </div>
+                        ) : null}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+            <TablePagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              onPageChange={setPage}
+              onPageSizeChange={(next) => {
+                setPageSize(next);
+                setPage(1);
+              }}
+            />
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog
+      <Sheet
         open={Boolean(selected)}
         onOpenChange={(open) => !open && setSelected(null)}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="capitalize">
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base capitalize">
               {decision} Listing — {selected?.product_name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Seller: {selected?.seller_name}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="listing-note">Review Note</Label>
               <textarea
@@ -296,42 +402,39 @@ export function ListingsView() {
                 value={reviewNote}
                 onChange={(e) => setReviewNote(e.target.value)}
                 required={decision !== "approved"}
-                rows={3}
+                rows={4}
                 placeholder={
                   decision === "approved"
                     ? "Optional approval note..."
                     : "Required reason..."
                 }
-                className="flex min-h-20 w-full rounded-md border border-border bg-background px-3 py-2 text-sm"
+                className={QUEUE_TEXTAREA_CLASS}
               />
             </div>
             {error ? <p className="text-xs text-destructive">{error}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setSelected(null)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 variant={decision === "approved" ? "default" : "destructive"}
-                disabled={reviewListing.isPending}
+                loading={reviewListing.isPending}
               >
-                {reviewListing.isPending ? (
-                  <>
-                    <Loader2 className="size-4 animate-spin" />
-                    Saving
-                  </>
-                ) : (
-                  `Confirm ${decision}`
-                )}
+                {`Confirm ${decision}`}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

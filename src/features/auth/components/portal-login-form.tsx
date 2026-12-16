@@ -232,9 +232,9 @@ export function PortalLoginForm({ portal }: PortalLoginFormProps) {
 
       <CardContent className="space-y-4">
         {signedInOtherPortal ? (
-          <div className="space-y-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-xs">
+          <div className="space-y-3 rounded-md border border-warning/30 bg-warning/10 p-3 text-xs">
             <div className="flex items-start gap-2">
-              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <ShieldAlert className="mt-0.5 size-4 shrink-0 text-warning" />
               <div className="space-y-1">
                 <p className="font-medium text-foreground">
                   Signed in with a different portal account

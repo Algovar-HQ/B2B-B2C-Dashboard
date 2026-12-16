@@ -6,7 +6,6 @@ import {
   Eye,
   ImageOff,
   Loader2,
-  Package,
   Pencil,
   Plus,
   Search,
@@ -97,18 +96,18 @@ export function SellerProductsView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="size-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Create your seller store before submitting master products.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>
@@ -120,42 +119,33 @@ export function SellerProductsView() {
   const meta = productsQuery.data?.meta;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Products"
         description="Manage your submitted products, galleries, variant images, customs metadata, and compliance certificates."
         actions={
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/products/new">
-              <Plus className="mr-2 size-4" />
+              <Plus className="size-3.5" />
               Create Product
             </Link>
           </Button>
         }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Package className="size-4" />
-              Product Submissions
-            </CardTitle>
-            <CardDescription>
-              Products start as pending until approved. Rejected items can be edited and resubmitted.
-            </CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative w-64">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative w-full sm:max-w-sm">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search name, slug, barcode..."
-                className="pl-8"
+                className="h-9 rounded-md pl-8 text-xs"
               />
             </div>
-            <div className="w-40">
+            <div className="w-full sm:w-44">
               <SearchableSelect
                 value={statusFilter}
                 onValueChange={(v) => {
@@ -172,20 +162,21 @@ export function SellerProductsView() {
               />
             </div>
           </div>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="w-16">Image</TableHead>
-                <TableHead>Product</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Variants</TableHead>
-                <TableHead>Docs / Media</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-16 px-3 text-xs">Image</TableHead>
+                  <TableHead className="px-3 text-xs">Product</TableHead>
+                  <TableHead className="px-3 text-xs">Category</TableHead>
+                  <TableHead className="px-3 text-xs">Variants</TableHead>
+                  <TableHead className="px-3 text-xs">Docs / Media</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {productsQuery.isLoading ? (
                 <TableRow>
@@ -288,7 +279,7 @@ export function SellerProductsView() {
           </Table>
 
           {meta && meta.total_pages > 1 ? (
-            <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+            <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
               <span>
                 Page {meta.page} of {meta.total_pages} ({meta.total} total)
               </span>
@@ -296,6 +287,7 @@ export function SellerProductsView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
@@ -304,6 +296,7 @@ export function SellerProductsView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={page >= meta.total_pages}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -312,6 +305,7 @@ export function SellerProductsView() {
               </div>
             </div>
           ) : null}
+          </div>
         </CardContent>
       </Card>
 

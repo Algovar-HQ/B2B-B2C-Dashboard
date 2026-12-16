@@ -26,13 +26,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -181,18 +180,18 @@ export function SellerPriceListsView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Complete store onboarding before creating B2B contract price lists.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>
@@ -204,32 +203,32 @@ export function SellerPriceListsView() {
   const meta = pageData?.meta;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="B2B Price Lists"
         description="Manage negotiated contract pricing lists for specific B2B companies, currencies, and validity windows."
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button size="sm" className="rounded-md text-xs" onClick={openCreate}>
+            <Plus className="size-3.5" />
             New Price List
           </Button>
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search price lists..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-9"
+                className="h-9 rounded-md pl-8 text-xs"
               />
             </div>
             <select
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-44"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-44"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value as "" | "true" | "false");
@@ -241,20 +240,23 @@ export function SellerPriceListsView() {
               <option value="false">Inactive</option>
             </select>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Currency / Country</TableHead>
-                <TableHead>Priority</TableHead>
-                <TableHead>Companies</TableHead>
-                <TableHead>Items</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Name</TableHead>
+                  <TableHead className="px-3 text-xs">
+                    Currency / Country
+                  </TableHead>
+                  <TableHead className="px-3 text-xs">Priority</TableHead>
+                  <TableHead className="px-3 text-xs">Companies</TableHead>
+                  <TableHead className="px-3 text-xs">Items</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableEmptyRow colSpan={7} message="Loading price lists..." />
@@ -316,7 +318,7 @@ export function SellerPriceListsView() {
           </Table>
 
           {meta && meta.total_pages > 1 && (
-            <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
+            <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
               <span>
                 Page {meta.page} of {meta.total_pages} ({meta.total} total)
               </span>
@@ -324,6 +326,7 @@ export function SellerPriceListsView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={meta.page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
@@ -332,6 +335,7 @@ export function SellerPriceListsView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={meta.page >= meta.total_pages}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -340,19 +344,20 @@ export function SellerPriceListsView() {
               </div>
             </div>
           )}
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Create B2B Price List</DialogTitle>
-            <DialogDescription>
+      <Sheet open={createOpen} onOpenChange={setCreateOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Create B2B Price List</SheetTitle>
+            <SheetDescription className="text-xs">
               Currency is locked after creation to guarantee contract pricing
               consistency across all items.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreate} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreate} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label htmlFor="pl-name">Name *</Label>
               <Input
@@ -411,31 +416,38 @@ export function SellerPriceListsView() {
                 />
               </div>
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-xs font-medium">
               <Checkbox
                 checked={isActive}
                 onCheckedChange={(checked) => setIsActive(Boolean(checked))}
               />
               <span>Active</span>
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCreateOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createPriceList.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={createPriceList.isPending}
+              >
                 {createPriceList.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
                 Create Price List
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

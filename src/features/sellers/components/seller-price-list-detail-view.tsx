@@ -207,17 +207,22 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
 
   if (!priceList) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>Price List Not Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">Price List Not Found</CardTitle>
+          <CardDescription className="text-xs">
             This price list does not exist or belongs to another store.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild variant="outline">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+          >
             <Link href="/seller/price-lists">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="mr-1.5 size-3.5" />
               Back to Price Lists
             </Link>
           </Button>
@@ -227,7 +232,7 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={priceList.name}
         description={`Currency: ${priceList.currency_code} (${priceList.currency_minor_unit} decimals) · Priority ${priceList.priority}`}
@@ -236,9 +241,14 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
             <Badge variant={priceList.is_active ? "default" : "secondary"}>
               {priceList.is_active ? "Active" : "Inactive"}
             </Badge>
-            <Button asChild variant="outline">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+            >
               <Link href="/seller/price-lists">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeft className="size-3.5" />
                 Back
               </Link>
             </Button>
@@ -246,15 +256,17 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle className="text-base">Price List Settings</CardTitle>
-            <CardDescription>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Card className="rounded-md border-border bg-card py-0 shadow-none lg:col-span-4">
+          <CardHeader className="border-b border-border px-4 py-3">
+            <CardTitle className="text-sm font-semibold">
+              Price List Settings
+            </CardTitle>
+            <CardDescription className="text-xs">
               Currency ({priceList.currency_code}) is fixed for contract safety.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             <form onSubmit={handleSaveMeta} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="detail-pl-name">Name *</Label>
@@ -325,19 +337,19 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
           </CardContent>
         </Card>
 
-        <div className="space-y-6 lg:col-span-8">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
+        <div className="space-y-4 lg:col-span-8">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                 <Building2 className="h-4 w-4" />
                 Assigned B2B Companies
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs">
                 Only assigned buyer companies receive prices from this contract
                 list.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3 p-4">
               <div className="flex flex-col gap-2 sm:flex-row">
                 <div className="flex-1">
                   <SearchableSelect
@@ -348,25 +360,30 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
                   />
                 </div>
                 <Button
+                  size="sm"
+                  className="rounded-md text-xs"
                   onClick={handleAssignCompany}
                   disabled={!selectedCompanyId || assignCompany.isPending}
                 >
                   {assignCompany.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   )}
                   Assign
                 </Button>
               </div>
 
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Company</TableHead>
-                    <TableHead>Country</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
+              <div className="overflow-hidden rounded-md border border-border">
+                <Table>
+                  <TableHeader className="bg-muted/40">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="px-3 text-xs">Company</TableHead>
+                      <TableHead className="px-3 text-xs">Country</TableHead>
+                      <TableHead className="px-3 text-xs">Status</TableHead>
+                      <TableHead className="px-3 text-right text-xs">
+                        Action
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
                 <TableBody>
                   {priceList.companies.length === 0 ? (
                     <TableEmptyRow
@@ -401,16 +418,17 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
                   )}
                 </TableBody>
               </Table>
+              </div>
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader className="flex flex-row items-start justify-between gap-4">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-border px-4 py-3">
               <div>
-                <CardTitle className="text-base">
+                <CardTitle className="text-sm font-semibold">
                   Contract Price List Items
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs">
                   Prices must use {priceList.currency_code} (up to{" "}
                   {priceList.currency_minor_unit} decimals). Changes are saved
                   atomically.
@@ -421,27 +439,29 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   onClick={handleAddItem}
                   disabled={variantOptions.length === 0}
                 >
-                  <Plus className="mr-1.5 h-4 w-4" />
+                  <Plus className="size-3.5" />
                   Add Row
                 </Button>
                 <Button
                   size="sm"
+                  className="rounded-md text-xs"
                   onClick={handleSaveItems}
                   disabled={replaceItems.isPending}
                 >
                   {replaceItems.isPending ? (
-                    <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                   ) : (
-                    <Save className="mr-1.5 h-4 w-4" />
+                    <Save className="size-3.5" />
                   )}
                   Save Items
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 p-4">
               {items.length === 0 ? (
                 <p className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">
                   No contract items yet. Click &ldquo;Add Row&rdquo; to override

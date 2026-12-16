@@ -25,13 +25,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -179,18 +178,18 @@ export function SellerListingsView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Complete your store onboarding before creating storefront listings.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>
@@ -202,32 +201,36 @@ export function SellerListingsView() {
   const meta = listingsPage?.meta;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Storefront Listings"
         description="List approved master products with B2C/B2B channels, SKU pricing, minor-unit-safe currencies, and MOQ rules."
         actions={
-          <Button onClick={handleOpenCreate}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={handleOpenCreate}
+          >
+            <Plus className="size-3.5" />
             New Listing
           </Button>
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search by product name, slug, or SKU..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-9"
+                className="h-9 rounded-md pl-8 text-xs"
               />
             </div>
             <select
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-44"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-44"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(
@@ -242,20 +245,21 @@ export function SellerListingsView() {
               <option value="rejected">Rejected</option>
             </select>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Channels</TableHead>
-                <TableHead>Visibility</TableHead>
-                <TableHead>Variants</TableHead>
-                <TableHead>Dispatch</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Product</TableHead>
+                  <TableHead className="px-3 text-xs">Channels</TableHead>
+                  <TableHead className="px-3 text-xs">Visibility</TableHead>
+                  <TableHead className="px-3 text-xs">Variants</TableHead>
+                  <TableHead className="px-3 text-xs">Dispatch</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Action
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {loadingListings ? (
                 <TableEmptyRow colSpan={7} message="Loading listings..." />
@@ -340,44 +344,49 @@ export function SellerListingsView() {
             </TableBody>
           </Table>
 
-          {meta && meta.total_pages > 1 && (
-            <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
-              <span>
-                Page {meta.page} of {meta.total_pages} ({meta.total} total)
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page >= meta.total_pages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
+              {meta && meta.total_pages > 1 && (
+                <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
+                  <span>
+                    Page {meta.page} of {meta.total_pages} ({meta.total} total)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-md text-xs"
+                      disabled={meta.page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-md text-xs"
+                      disabled={meta.page >= meta.total_pages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Create Storefront Listing</DialogTitle>
-            <DialogDescription>
+      <Sheet open={createOpen} onOpenChange={setCreateOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Create Storefront Listing
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Choose an approved master product to list in your store. You can
               add variant SKUs, prices, and MOQ rules on the next screen.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreate} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreate} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Approved Master Product *</Label>
               <SearchableSelect
@@ -472,24 +481,31 @@ export function SellerListingsView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCreateOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createListing.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={createListing.isPending}
+              >
                 {createListing.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
                 Create Listing
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

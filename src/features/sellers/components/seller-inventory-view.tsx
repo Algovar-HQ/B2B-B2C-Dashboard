@@ -28,13 +28,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -313,18 +312,18 @@ export function SellerInventoryView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Complete store onboarding before managing inventory and procurement.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>
@@ -333,18 +332,27 @@ export function SellerInventoryView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Inventory & Procurement"
         description="Track warehouse stock levels, make audited adjustments, issue supplier POs, and receive goods (GRN)."
         actions={
           <div className="flex items-center gap-2">
-            <Button variant="outline" onClick={openAdjust}>
-              <ArrowLeftRight className="mr-2 h-4 w-4" />
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openAdjust}
+            >
+              <ArrowLeftRight className="size-3.5" />
               Adjust Stock
             </Button>
-            <Button onClick={openCreatePo}>
-              <PackagePlus className="mr-2 h-4 w-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreatePo}
+            >
+              <PackagePlus className="size-3.5" />
               New Supplier PO
             </Button>
           </div>
@@ -355,36 +363,36 @@ export function SellerInventoryView() {
         value={tab}
         onValueChange={setTab}
         orientation="vertical"
-        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+        className="grid gap-4 lg:grid-cols-12 lg:items-start"
       >
-        <Card className="p-2 lg:col-span-3">
+        <Card className="rounded-md border-border bg-card p-2 shadow-none lg:col-span-3">
           <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
             <TabsTrigger
               value="levels"
-              className="w-full justify-start gap-2 px-3 py-2"
+              className="w-full justify-start gap-2 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Boxes className="h-4 w-4" />
+              <Boxes className="size-3.5" />
               Inventory Levels
             </TabsTrigger>
             <TabsTrigger
               value="pos"
-              className="w-full justify-start gap-2 px-3 py-2"
+              className="w-full justify-start gap-2 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <PackagePlus className="h-4 w-4" />
+              <PackagePlus className="size-3.5" />
               Supplier POs
             </TabsTrigger>
             <TabsTrigger
               value="grns"
-              className="w-full justify-start gap-2 px-3 py-2"
+              className="w-full justify-start gap-2 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <ClipboardCheck className="h-4 w-4" />
+              <ClipboardCheck className="size-3.5" />
               Goods Receipts (GRN)
             </TabsTrigger>
             <TabsTrigger
               value="movements"
-              className="w-full justify-start gap-2 px-3 py-2"
+              className="w-full justify-start gap-2 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <ScrollText className="h-4 w-4" />
+              <ScrollText className="size-3.5" />
               Stock Ledger
             </TabsTrigger>
           </TabsList>
@@ -392,11 +400,11 @@ export function SellerInventoryView() {
 
         <div className="min-w-0 lg:col-span-9">
           <TabsContent value="levels" className="mt-0">
-            <Card>
-              <CardHeader className="pb-4">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardContent className="space-y-3 p-4">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                   <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       placeholder="Search SKU, product, or warehouse..."
                       value={invSearch}
@@ -404,7 +412,7 @@ export function SellerInventoryView() {
                         setInvSearch(e.target.value);
                         setInvPage(1);
                       }}
-                      className="pl-9"
+                      className="h-9 rounded-md pl-8 text-xs"
                     />
                   </div>
                   <div className="w-full sm:w-56">
@@ -421,7 +429,7 @@ export function SellerInventoryView() {
                       placeholder="All Warehouses"
                     />
                   </div>
-                  <label className="flex items-center gap-2 whitespace-nowrap text-sm">
+                  <label className="flex items-center gap-2 whitespace-nowrap text-xs font-medium">
                     <Checkbox
                       checked={lowStockOnly}
                       onCheckedChange={(c) => {
@@ -432,19 +440,26 @@ export function SellerInventoryView() {
                     Low stock
                   </label>
                 </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>SKU / Product</TableHead>
-                      <TableHead>Warehouse</TableHead>
-                      <TableHead>On Hand</TableHead>
-                      <TableHead>Reserved</TableHead>
-                      <TableHead>Available</TableHead>
-                      <TableHead>Reorder Pt</TableHead>
-                    </TableRow>
-                  </TableHeader>
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">
+                          SKU / Product
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Warehouse
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">On Hand</TableHead>
+                        <TableHead className="px-3 text-xs">Reserved</TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Available
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Reorder Pt
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {loadingInv ? (
                       <TableEmptyRow colSpan={6} message="Loading stock..." />
@@ -499,28 +514,36 @@ export function SellerInventoryView() {
                     )}
                   </TableBody>
                 </Table>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="pos" className="mt-0">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="border-b border-border px-4 py-3">
+                <CardTitle className="text-sm font-semibold">
                   Supplier Purchase Orders
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>PO Number</TableHead>
-                      <TableHead>Supplier / Warehouse</TableHead>
-                      <TableHead>Total</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
-                    </TableRow>
-                  </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">
+                          PO Number
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Supplier / Warehouse
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">Total</TableHead>
+                        <TableHead className="px-3 text-xs">Status</TableHead>
+                        <TableHead className="px-3 text-right text-xs">
+                          Action
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {loadingPo ? (
                       <TableEmptyRow colSpan={5} message="Loading POs..." />
@@ -578,7 +601,7 @@ export function SellerInventoryView() {
                   </TableBody>
                 </Table>
                 {poData?.meta && poData.meta.total_pages > 1 && (
-                  <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
+                  <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
                     <span>
                       Page {poData.meta.page} of {poData.meta.total_pages}
                     </span>
@@ -586,6 +609,7 @@ export function SellerInventoryView() {
                       <Button
                         variant="outline"
                         size="sm"
+                        className="rounded-md text-xs"
                         disabled={poData.meta.page <= 1}
                         onClick={() => setPoPage((p) => p - 1)}
                       >
@@ -594,6 +618,7 @@ export function SellerInventoryView() {
                       <Button
                         variant="outline"
                         size="sm"
+                        className="rounded-md text-xs"
                         disabled={poData.meta.page >= poData.meta.total_pages}
                         onClick={() => setPoPage((p) => p + 1)}
                       >
@@ -602,28 +627,38 @@ export function SellerInventoryView() {
                     </div>
                   </div>
                 )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="grns" className="mt-0">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="border-b border-border px-4 py-3">
+                <CardTitle className="text-sm font-semibold">
                   Goods Receipt Notes (GRN)
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>GRN Number</TableHead>
-                      <TableHead>PO / Supplier</TableHead>
-                      <TableHead>Warehouse</TableHead>
-                      <TableHead>Items</TableHead>
-                      <TableHead>Received At</TableHead>
-                    </TableRow>
-                  </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">
+                          GRN Number
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          PO / Supplier
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Warehouse
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">Items</TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Received At
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {loadingGrn ? (
                       <TableEmptyRow colSpan={5} message="Loading GRNs..." />
@@ -664,7 +699,7 @@ export function SellerInventoryView() {
                   </TableBody>
                 </Table>
                 {grnData?.meta && grnData.meta.total_pages > 1 && (
-                  <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
+                  <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
                     <span>
                       Page {grnData.meta.page} of {grnData.meta.total_pages}
                     </span>
@@ -672,6 +707,7 @@ export function SellerInventoryView() {
                       <Button
                         variant="outline"
                         size="sm"
+                        className="rounded-md text-xs"
                         disabled={grnData.meta.page <= 1}
                         onClick={() => setGrnPage((p) => p - 1)}
                       >
@@ -680,6 +716,7 @@ export function SellerInventoryView() {
                       <Button
                         variant="outline"
                         size="sm"
+                        className="rounded-md text-xs"
                         disabled={grnData.meta.page >= grnData.meta.total_pages}
                         onClick={() => setGrnPage((p) => p + 1)}
                       >
@@ -688,14 +725,15 @@ export function SellerInventoryView() {
                     </div>
                   </div>
                 )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="movements" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-3">
-                <CardTitle className="text-base">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border px-4 py-3">
+                <CardTitle className="text-sm font-semibold">
                   Stock Movement Audit Ledger
                 </CardTitle>
                 <div className="w-56">
@@ -713,18 +751,25 @@ export function SellerInventoryView() {
                   />
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>SKU</TableHead>
-                      <TableHead>Warehouse</TableHead>
-                      <TableHead>On-Hand Δ</TableHead>
-                      <TableHead>Reserved Δ</TableHead>
-                      <TableHead>Reason</TableHead>
-                      <TableHead>When</TableHead>
-                    </TableRow>
-                  </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">SKU</TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Warehouse
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          On-Hand Δ
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Reserved Δ
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">Reason</TableHead>
+                        <TableHead className="px-3 text-xs">When</TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {loadingMov ? (
                       <TableEmptyRow colSpan={6} message="Loading ledger..." />
@@ -745,7 +790,7 @@ export function SellerInventoryView() {
                           <TableCell
                             className={
                               Number(m.on_hand_delta) >= 0
-                                ? "font-medium text-emerald-600"
+                                ? "font-medium text-success"
                                 : "font-medium text-destructive"
                             }
                           >
@@ -765,7 +810,7 @@ export function SellerInventoryView() {
                   </TableBody>
                 </Table>
                 {movData?.meta && movData.meta.total_pages > 1 && (
-                  <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
+                  <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
                     <span>
                       Page {movData.meta.page} of {movData.meta.total_pages}
                     </span>
@@ -773,6 +818,7 @@ export function SellerInventoryView() {
                       <Button
                         variant="outline"
                         size="sm"
+                        className="rounded-md text-xs"
                         disabled={movData.meta.page <= 1}
                         onClick={() => setMovPage((p) => p - 1)}
                       >
@@ -781,6 +827,7 @@ export function SellerInventoryView() {
                       <Button
                         variant="outline"
                         size="sm"
+                        className="rounded-md text-xs"
                         disabled={movData.meta.page >= movData.meta.total_pages}
                         onClick={() => setMovPage((p) => p + 1)}
                       >
@@ -789,23 +836,24 @@ export function SellerInventoryView() {
                     </div>
                   </div>
                 )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
         </div>
       </Tabs>
 
-      {/* Adjust Stock Dialog */}
-      <Dialog open={adjustOpen} onOpenChange={setAdjustOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Manual Stock Adjustment</DialogTitle>
-            <DialogDescription>
+      {/* Adjust Stock Drawer */}
+      <Sheet open={adjustOpen} onOpenChange={setAdjustOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Manual Stock Adjustment</SheetTitle>
+            <SheetDescription className="text-xs">
               Updates inventory level and writes an immutable audit entry in
               stock movements.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleAdjust} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleAdjust} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Warehouse *</Label>
               <SearchableSelect
@@ -850,40 +898,47 @@ export function SellerInventoryView() {
                 placeholder="e.g. Opening stock / Cycle count"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setAdjustOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={adjustMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={adjustMutation.isPending}
+              >
                 {adjustMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Apply Adjustment
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Reorder Point Dialog */}
-      <Dialog
+      {/* Reorder Point Drawer */}
+      <Sheet
         open={Boolean(reorderTarget)}
         onOpenChange={(open) => {
           if (!open) setReorderTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Update Reorder Point</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-sm">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Update Reorder Point</SheetTitle>
+            <SheetDescription className="text-xs">
               {reorderTarget?.sku} @ {reorderTarget?.warehouse_name}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveReorder} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveReorder} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Reorder Point (leave blank to clear)</Label>
               <Input
@@ -892,32 +947,41 @@ export function SellerInventoryView() {
                 placeholder="e.g. 10"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setReorderTarget(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={reorderMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={reorderMutation.isPending}
+              >
                 Save
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Create Supplier PO Dialog */}
-      <Dialog open={poOpen} onOpenChange={setPoOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>New Supplier Purchase Order</DialogTitle>
-            <DialogDescription>
+      {/* Create Supplier PO Drawer */}
+      <Sheet open={poOpen} onOpenChange={setPoOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              New Supplier Purchase Order
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Record inbound stock order with currency &amp; FX snapshot.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreatePo} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreatePo} className="space-y-4 p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Supplier *</Label>
@@ -1048,41 +1112,50 @@ export function SellerInventoryView() {
                 placeholder="Optional PO notes"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setPoOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createPoMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={createPoMutation.isPending}
+              >
                 {createPoMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Create PO
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Receive Goods (GRN) Dialog */}
-      <Dialog
+      {/* Receive Goods (GRN) Drawer */}
+      <Sheet
         open={Boolean(grnTarget)}
         onOpenChange={(open) => {
           if (!open) setGrnTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Receive Goods — {grnTarget?.po_number}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Receive Goods — {grnTarget?.po_number}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               received_qty must equal accepted_qty + rejected_qty. Accepted
               quantities increment warehouse on_hand atomically.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreateGrn} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreateGrn} className="space-y-4 p-4">
             <div className="grid grid-cols-[1fr_90px_90px_90px] gap-2 px-1 text-xs font-medium text-muted-foreground">
               <span>SKU (Remaining)</span>
               <span>Received</span>
@@ -1143,24 +1216,31 @@ export function SellerInventoryView() {
                 placeholder="Optional inspection note"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setGrnTarget(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createGrnMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={createGrnMutation.isPending}
+              >
                 {createGrnMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Post GRN
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

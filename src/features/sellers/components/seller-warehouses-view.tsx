@@ -27,13 +27,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -211,17 +210,17 @@ export function SellerWarehousesView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>No Seller Store Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">No Seller Store Found</CardTitle>
+          <CardDescription className="text-xs">
             Complete store onboarding before creating warehouses.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">
-              <Store className="mr-2 size-4" />
+              <Store className="mr-1.5 size-3.5" />
               Go to Store Onboarding
             </Link>
           </Button>
@@ -237,35 +236,39 @@ export function SellerWarehousesView() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Warehouses"
         description="Configure fulfillment centers, storage locations, and your default shipping warehouse."
         actions={
           canManage ? (
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreate}
+            >
+              <Plus className="size-3.5" />
               Add Warehouse
             </Button>
           ) : null
         }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <Warehouse className="size-4" />
               Store Warehouses
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs">
               Required for inventory tracking and order fulfillment.
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="pl-8"
+              className="h-9 rounded-md pl-8 text-xs"
               placeholder="Search warehouses..."
               value={search}
               onChange={(e) => {
@@ -275,18 +278,21 @@ export function SellerWarehousesView() {
             />
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Location</TableHead>
-                <TableHead>Default</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="space-y-3 p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Code</TableHead>
+                  <TableHead className="px-3 text-xs">Name</TableHead>
+                  <TableHead className="px-3 text-xs">Location</TableHead>
+                  <TableHead className="px-3 text-xs">Default</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {items.length === 0 ? (
                 <TableEmptyRow colSpan={6} message="No warehouses found." />
@@ -346,7 +352,7 @@ export function SellerWarehousesView() {
             </TableBody>
           </Table>
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
             <span>
               Total: {total} · Page {page} of {totalPages}
             </span>
@@ -354,6 +360,7 @@ export function SellerWarehousesView() {
               <Button
                 variant="outline"
                 size="sm"
+                className="rounded-md text-xs"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -362,6 +369,7 @@ export function SellerWarehousesView() {
               <Button
                 variant="outline"
                 size="sm"
+                className="rounded-md text-xs"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
@@ -369,18 +377,21 @@ export function SellerWarehousesView() {
               </Button>
             </div>
           </div>
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editing ? "Edit Warehouse" : "Add Warehouse"}</DialogTitle>
-            <DialogDescription>
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              {editing ? "Edit Warehouse" : "Add Warehouse"}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Each warehouse requires a unique code and active operating country.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="wh_name">Name *</Label>
@@ -497,21 +508,28 @@ export function SellerWarehousesView() {
               </div>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={isSaving}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={isSaving}
+              >
                 {editing ? "Save Changes" : "Create Warehouse"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleting)}

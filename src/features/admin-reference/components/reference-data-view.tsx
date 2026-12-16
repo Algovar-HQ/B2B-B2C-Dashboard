@@ -8,12 +8,21 @@ import {
   MapPin,
   Pencil,
   Plus,
+  RefreshCw,
   Ruler,
   Search,
   Star,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_SELECT_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -28,16 +37,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -526,101 +534,174 @@ export function ReferenceDataView() {
     }
   };
 
+  const isFetching =
+    currenciesQuery.isFetching ||
+    countriesQuery.isFetching ||
+    unitsQuery.isFetching ||
+    docTypesQuery.isFetching;
+
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Currencies",
+        value: String(currencyTotal),
+        unit: "ISO 4217",
+        icon: Coins,
+      },
+      {
+        label: "Countries",
+        value: String(countryTotal),
+        unit: "regions",
+        icon: Globe2,
+      },
+      {
+        label: "Units",
+        value: String(unitTotal),
+        unit: "measures",
+        icon: Ruler,
+      },
+      {
+        label: "Document Types",
+        value: String(docTotal),
+        unit: "KYC / KYB",
+        icon: FileText,
+      },
+    ],
+    [currencyTotal, countryTotal, unitTotal, docTotal],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="International Reference Core"
         description="Manage supported currencies, countries, states/regions, measurement units, and KYC/KYB document types."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={() => {
+              void currenciesQuery.refetch();
+              void countriesQuery.refetch();
+              void unitsQuery.refetch();
+              void docTypesQuery.refetch();
+            }}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </Button>
+        }
       />
+
+      <CompactStatStrip items={statItems} />
 
       <Tabs
         defaultValue="currencies"
         orientation="vertical"
-        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+        className="grid gap-4 lg:grid-cols-12 lg:items-start"
       >
-        <Card className="p-2 lg:col-span-3">
+        <Card className="rounded-md border-border bg-card p-2 shadow-none lg:col-span-3">
           <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
             <TabsTrigger
               value="currencies"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Coins className="size-4" />
+              <Coins className="size-3.5" />
               Currencies
             </TabsTrigger>
             <TabsTrigger
               value="countries"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Globe2 className="size-4" />
+              <Globe2 className="size-3.5" />
               Countries & Regions
             </TabsTrigger>
             <TabsTrigger
               value="units"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Ruler className="size-4" />
+              <Ruler className="size-3.5" />
               Units
             </TabsTrigger>
             <TabsTrigger
               value="document-types"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <FileText className="size-4" />
+              <FileText className="size-3.5" />
               Document Types
             </TabsTrigger>
           </TabsList>
         </Card>
 
-        <div className="lg:col-span-9">
+        <div className="min-w-0 lg:col-span-9">
           <TabsContent value="currencies" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">Currencies</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Currencies
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     ISO 4217 currencies, minor units (0–4 decimals), and single base currency.
                   </CardDescription>
                 </div>
                 {canWrite ? (
-                  <Button type="button" size="sm" onClick={openCreateCurrency}>
-                    <Plus className="size-4" />
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="rounded-md text-xs"
+                    onClick={openCreateCurrency}
+                  >
+                    <Plus className="size-3.5" />
                     Add Currency
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                <div className="border-b border-border px-4 py-3">
-                  <div className="relative max-w-xs">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={currSearch}
-                      onChange={(e) => {
-                        setCurrSearch(e.target.value);
-                        setCurrPage(1);
-                      }}
-                      placeholder="Search code, name, or symbol..."
-                      className="h-8 pl-8 text-xs"
-                    />
-                  </div>
+              <CardContent className="space-y-3 p-4">
+                <div className="relative max-w-xs">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={currSearch}
+                    onChange={(e) => {
+                      setCurrSearch(e.target.value);
+                      setCurrPage(1);
+                    }}
+                    placeholder="Search code, name, or symbol..."
+                    className="h-9 rounded-md pl-8 text-xs"
+                  />
                 </div>
-                {currenciesQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-32 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Code</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Symbol</TableHead>
-                          <TableHead>Decimals</TableHead>
-                          <TableHead>Base</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+                {currenciesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={currenciesQuery.error}
+                    onRetry={() => void currenciesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {currenciesQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Code</TableHead>
+                            <TableHead className="px-3 text-xs">Name</TableHead>
+                            <TableHead className="px-3 text-xs">Symbol</TableHead>
+                            <TableHead className="px-3 text-xs">Decimals</TableHead>
+                            <TableHead className="px-3 text-xs">Base</TableHead>
+                            <TableHead className="px-3 text-xs">Status</TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {currencyRows.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
@@ -697,27 +778,28 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
-                  <TablePagination
-                    page={currPage}
-                    pageSize={currPageSize}
-                    total={currencyTotal}
-                    onPageChange={setCurrPage}
-                    onPageSizeChange={(next) => {
-                      setCurrPageSize(next);
-                      setCurrPage(1);
-                    }}
-                  />
-                  </>
-                )}
+                    <TablePagination
+                      page={currPage}
+                      pageSize={currPageSize}
+                      total={currencyTotal}
+                      onPageChange={setCurrPage}
+                      onPageSizeChange={(next) => {
+                        setCurrPageSize(next);
+                        setCurrPage(1);
+                      }}
+                    />
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="countries" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">
+                  <CardTitle className="text-sm font-semibold">
                     Countries & Regions
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -725,45 +807,58 @@ export function ReferenceDataView() {
                   </CardDescription>
                 </div>
                 {canWrite ? (
-                  <Button type="button" size="sm" onClick={openCreateCountry}>
-                    <Plus className="size-4" />
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="rounded-md text-xs"
+                    onClick={openCreateCountry}
+                  >
+                    <Plus className="size-3.5" />
                     Add Country
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                <div className="border-b border-border px-4 py-3">
-                  <div className="relative max-w-xs">
-                    <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={countrySearch}
-                      onChange={(e) => {
-                        setCountrySearch(e.target.value);
-                        setCountryPage(1);
-                      }}
-                      placeholder="Search code, country, currency..."
-                      className="h-8 pl-8 text-xs"
-                    />
-                  </div>
+              <CardContent className="space-y-3 p-4">
+                <div className="relative max-w-xs">
+                  <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    value={countrySearch}
+                    onChange={(e) => {
+                      setCountrySearch(e.target.value);
+                      setCountryPage(1);
+                    }}
+                    placeholder="Search code, country, currency..."
+                    className="h-9 rounded-md pl-8 text-xs"
+                  />
                 </div>
-                {countriesQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-32 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Code</TableHead>
-                          <TableHead>Country</TableHead>
-                          <TableHead>Currency</TableHead>
-                          <TableHead>Locale</TableHead>
-                          <TableHead>Phone</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+                {countriesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={countriesQuery.error}
+                    onRetry={() => void countriesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {countriesQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Code</TableHead>
+                            <TableHead className="px-3 text-xs">Country</TableHead>
+                            <TableHead className="px-3 text-xs">Currency</TableHead>
+                            <TableHead className="px-3 text-xs">Locale</TableHead>
+                            <TableHead className="px-3 text-xs">Phone</TableHead>
+                            <TableHead className="px-3 text-xs">Status</TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {countryRows.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
@@ -847,54 +942,74 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
-                  <TablePagination
-                    page={countryPage}
-                    pageSize={countryPageSize}
-                    total={countryTotal}
-                    onPageChange={setCountryPage}
-                    onPageSizeChange={(next) => {
-                      setCountryPageSize(next);
-                      setCountryPage(1);
-                    }}
-                  />
-                  </>
-                )}
+                    <TablePagination
+                      page={countryPage}
+                      pageSize={countryPageSize}
+                      total={countryTotal}
+                      onPageChange={setCountryPage}
+                      onPageSizeChange={(next) => {
+                        setCountryPageSize(next);
+                        setCountryPage(1);
+                      }}
+                    />
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="units" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">Measurement Units</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Measurement Units
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Catalog and B2B order units of measure.
                   </CardDescription>
                 </div>
                 {canWrite ? (
-                  <Button type="button" size="sm" onClick={openCreateUnit}>
-                    <Plus className="size-4" />
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="rounded-md text-xs"
+                    onClick={openCreateUnit}
+                  >
+                    <Plus className="size-3.5" />
                     Add Unit
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                {unitsQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-32 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Code</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Allows Fraction</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {unitsQuery.isError ? (
+                  <QueueErrorBanner
+                    error={unitsQuery.error}
+                    onRetry={() => void unitsQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {unitsQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Code</TableHead>
+                            <TableHead className="px-3 text-xs">Name</TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Allows Fraction
+                            </TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {units.length === 0 ? (
                           <TableEmptyRow colSpan={4} />
@@ -951,27 +1066,28 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
-                  <TablePagination
-                    page={unitPage}
-                    pageSize={unitPageSize}
-                    total={unitTotal}
-                    onPageChange={setUnitPage}
-                    onPageSizeChange={(next) => {
-                      setUnitPageSize(next);
-                      setUnitPage(1);
-                    }}
-                  />
-                  </>
-                )}
+                    <TablePagination
+                      page={unitPage}
+                      pageSize={unitPageSize}
+                      total={unitTotal}
+                      onPageChange={setUnitPage}
+                      onPageSizeChange={(next) => {
+                        setUnitPageSize(next);
+                        setUnitPage(1);
+                      }}
+                    />
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="document-types" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">
+                  <CardTitle className="text-sm font-semibold">
                     KYC & KYB Document Types
                   </CardTitle>
                   <CardDescription className="text-xs">
@@ -979,31 +1095,52 @@ export function ReferenceDataView() {
                   </CardDescription>
                 </div>
                 {canWrite ? (
-                  <Button type="button" size="sm" onClick={openCreateDoc}>
-                    <Plus className="size-4" />
+                  <Button
+                    type="button"
+                    size="sm"
+                    className="rounded-md text-xs"
+                    onClick={openCreateDoc}
+                  >
+                    <Plus className="size-3.5" />
                     Add Document Type
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                {docTypesQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-32 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Code</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Applies To</TableHead>
-                          <TableHead>Country</TableHead>
-                          <TableHead>Required</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {docTypesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={docTypesQuery.error}
+                    onRetry={() => void docTypesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {docTypesQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Code</TableHead>
+                            <TableHead className="px-3 text-xs">Name</TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Applies To
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Country
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Required
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">Status</TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {docTypes.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
@@ -1073,41 +1210,42 @@ export function ReferenceDataView() {
                       )}
                     </TableBody>
                   </Table>
-                  <TablePagination
-                    page={docPage}
-                    pageSize={docPageSize}
-                    total={docTotal}
-                    onPageChange={setDocPage}
-                    onPageSizeChange={(next) => {
-                      setDocPageSize(next);
-                      setDocPage(1);
-                    }}
-                  />
-                  </>
-                )}
+                    <TablePagination
+                      page={docPage}
+                      pageSize={docPageSize}
+                      total={docTotal}
+                      onPageChange={setDocPage}
+                      onPageSizeChange={(next) => {
+                        setDocPageSize(next);
+                        setDocPage(1);
+                      }}
+                    />
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
         </div>
       </Tabs>
 
-      {/* Currency Modal */}
-      <Dialog open={currencyModalOpen} onOpenChange={setCurrencyModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Currency Drawer */}
+      <Sheet open={currencyModalOpen} onOpenChange={setCurrencyModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingCurrency ? `Edit Currency (${editingCurrency.code})` : "Add Currency"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure ISO 4217 currency code, symbol, minor unit scale, and base flag.
-            </DialogDescription>
-          </DialogHeader>
-          {currError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {currError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveCurrency} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveCurrency} className="space-y-4 p-4">
+            {currError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {currError}
+              </div>
+            ) : null}
             {!editingCurrency ? (
               <div className="space-y-1.5">
                 <Label htmlFor="curr-code">Code (ISO 4217)</Label>
@@ -1175,42 +1313,46 @@ export function ReferenceDataView() {
                 </label>
               ) : null}
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCurrencyModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createCurrency.isPending || updateCurrency.isPending}
               >
                 {editingCurrency ? "Save Changes" : "Add Currency"}
               </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Country Modal */}
-      <Dialog open={countryModalOpen} onOpenChange={setCountryModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {editingCountry ? `Edit Country (${editingCountry.code})` : "Add Country"}
-            </DialogTitle>
-            <DialogDescription>
-              Configure ISO 3166-1 alpha-2 country defaults.
-            </DialogDescription>
-          </DialogHeader>
-          {countryError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {countryError}
             </div>
-          ) : null}
-          <form onSubmit={handleSaveCountry} className="space-y-4">
+          </form>
+        </SheetContent>
+      </Sheet>
+
+      {/* Country Drawer */}
+      <Sheet open={countryModalOpen} onOpenChange={setCountryModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              {editingCountry ? `Edit Country (${editingCountry.code})` : "Add Country"}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Configure ISO 3166-1 alpha-2 country defaults.
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveCountry} className="space-y-4 p-4">
+            {countryError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {countryError}
+              </div>
+            ) : null}
             {!editingCountry ? (
               <div className="space-y-1.5">
                 <Label htmlFor="country-code">Code (ISO-2)</Label>
@@ -1241,7 +1383,7 @@ export function ReferenceDataView() {
                   id="country-curr"
                   value={countryCurr}
                   onChange={(e) => setCountryCurr(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  className={`${QUEUE_SELECT_CLASS} w-full`}
                 >
                   {currencies.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -1256,7 +1398,7 @@ export function ReferenceDataView() {
                   id="country-locale"
                   value={countryLocale}
                   onChange={(e) => setCountryLocale(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  className={`${QUEUE_SELECT_CLASS} w-full`}
                 >
                   {locales.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -1282,198 +1424,214 @@ export function ReferenceDataView() {
               />
               Active
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCountryModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createCountry.isPending || updateCountry.isPending}
               >
                 {editingCountry ? "Save Changes" : "Add Country"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Country Regions Modal */}
-      <Dialog
+      {/* Country Regions Drawer */}
+      <Sheet
         open={Boolean(regionsCountry)}
         onOpenChange={(open) => {
           if (!open) setRegionsCountry(null);
         }}
       >
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {regionsCountry
                 ? `${regionsCountry.name} (${regionsCountry.code}) Regions`
                 : "Regions"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Manage states, provinces, emirates, or districts for this country.
-            </DialogDescription>
-          </DialogHeader>
-          {regionError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {regionError}
-            </div>
-          ) : null}
-          {canWrite ? (
-            <form
-              onSubmit={handleSaveRegion}
-              className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-4 sm:items-end"
-            >
-              <div className="space-y-1">
-                <Label htmlFor="reg-code">Code</Label>
-                <Input
-                  id="reg-code"
-                  value={regionCode}
-                  onChange={(e) => setRegionCode(e.target.value.toUpperCase())}
-                  placeholder="CA"
-                  required
-                />
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
+            {regionError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {regionError}
               </div>
-              <div className="space-y-1">
-                <Label htmlFor="reg-name">Name</Label>
-                <Input
-                  id="reg-name"
-                  value={regionName}
-                  onChange={(e) => setRegionName(e.target.value)}
-                  placeholder="California"
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="reg-kind">Kind</Label>
-                <select
-                  id="reg-kind"
-                  value={regionKind}
-                  onChange={(e) => setRegionKind(e.target.value as RegionKind)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-2 text-sm"
-                >
-                  <option value="state">state</option>
-                  <option value="province">province</option>
-                  <option value="region">region</option>
-                  <option value="county">county</option>
-                  <option value="district">district</option>
-                  <option value="emirate">emirate</option>
-                  <option value="other">other</option>
-                </select>
-              </div>
-              <Button
-                type="submit"
-                loading={createRegion.isPending || updateRegion.isPending}
+            ) : null}
+            {canWrite ? (
+              <form
+                onSubmit={handleSaveRegion}
+                className="grid gap-3 rounded-md border border-border p-3 sm:grid-cols-4 sm:items-end"
               >
-                {editingRegion ? "Update" : "Add Region"}
-              </Button>
-            </form>
-          ) : null}
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Kind</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {regions.length === 0 ? (
-                <TableEmptyRow colSpan={5} />
-              ) : (
-                regions.map((r) => (
-                  <TableRow key={r.id}>
-                    <TableCell className="font-mono text-xs font-medium">
-                      {r.code}
-                    </TableCell>
-                    <TableCell>{r.name}</TableCell>
-                    <TableCell className="text-xs">{r.kind}</TableCell>
-                    <TableCell>
-                      <StatusBadge
-                        status={r.is_active ? "active" : "inactive"}
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {canWrite && regionsCountry ? (
-                        <div className="inline-flex items-center justify-end gap-1">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            title="Edit region"
-                            aria-label="Edit region"
-                            onClick={() => {
-                              setEditingRegion(r);
-                              setRegionCode(r.code);
-                              setRegionName(r.name);
-                              setRegionKind(r.kind);
-                              setRegionActive(r.is_active);
-                            }}
-                          >
-                            <Pencil className="size-3.5" />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            title="Delete region"
-                            aria-label="Delete region"
-                            onClick={() =>
-                              setDeleteTarget({
-                                kind: "region",
-                                countryCode: regionsCountry.code,
-                                id: r.id,
-                                label: `${r.code} (${r.name})`,
-                              })
-                            }
-                          >
-                            <Trash2 className="size-3.5 text-destructive" />
-                          </Button>
-                        </div>
-                      ) : null}
-                    </TableCell>
+                <div className="space-y-1">
+                  <Label htmlFor="reg-code">Code</Label>
+                  <Input
+                    id="reg-code"
+                    value={regionCode}
+                    onChange={(e) => setRegionCode(e.target.value.toUpperCase())}
+                    placeholder="CA"
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="reg-name">Name</Label>
+                  <Input
+                    id="reg-name"
+                    value={regionName}
+                    onChange={(e) => setRegionName(e.target.value)}
+                    placeholder="California"
+                    required
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="reg-kind">Kind</Label>
+                  <select
+                    id="reg-kind"
+                    value={regionKind}
+                    onChange={(e) => setRegionKind(e.target.value as RegionKind)}
+                    className={`${QUEUE_SELECT_CLASS} w-full`}
+                  >
+                    <option value="state">state</option>
+                    <option value="province">province</option>
+                    <option value="region">region</option>
+                    <option value="county">county</option>
+                    <option value="district">district</option>
+                    <option value="emirate">emirate</option>
+                    <option value="other">other</option>
+                  </select>
+                </div>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="rounded-md text-xs"
+                  loading={createRegion.isPending || updateRegion.isPending}
+                >
+                  {editingRegion ? "Update" : "Add Region"}
+                </Button>
+              </form>
+            ) : null}
+            <div className="overflow-hidden rounded-md border border-border">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-3 text-xs">Code</TableHead>
+                    <TableHead className="px-3 text-xs">Name</TableHead>
+                    <TableHead className="px-3 text-xs">Kind</TableHead>
+                    <TableHead className="px-3 text-xs">Status</TableHead>
+                    <TableHead className="px-3 text-right text-xs">
+                      Actions
+                    </TableHead>
                   </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-          <TablePagination
-            page={regionPage}
-            pageSize={regionPageSize}
-            total={regionTotal}
-            onPageChange={setRegionPage}
-            onPageSizeChange={(next) => {
-              setRegionPageSize(next);
-              setRegionPage(1);
-            }}
-          />
-        </DialogContent>
-      </Dialog>
-
-      {/* Unit Modal */}
-      <Dialog open={unitModalOpen} onOpenChange={setUnitModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {editingUnit ? `Edit Unit (${editingUnit.code})` : "Add Unit"}
-            </DialogTitle>
-            <DialogDescription>
-              Define catalog measurement unit code and fractional support.
-            </DialogDescription>
-          </DialogHeader>
-          {unitError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {unitError}
+                </TableHeader>
+                <TableBody>
+                  {regions.length === 0 ? (
+                    <TableEmptyRow colSpan={5} />
+                  ) : (
+                    regions.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="px-3 py-2.5 font-mono text-xs font-medium">
+                          {r.code}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5">{r.name}</TableCell>
+                        <TableCell className="px-3 py-2.5 text-xs">
+                          {r.kind}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5">
+                          <StatusBadge
+                            status={r.is_active ? "active" : "inactive"}
+                          />
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5 text-right">
+                          {canWrite && regionsCountry ? (
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="rounded-md text-xs"
+                                title="Edit region"
+                                aria-label="Edit region"
+                                onClick={() => {
+                                  setEditingRegion(r);
+                                  setRegionCode(r.code);
+                                  setRegionName(r.name);
+                                  setRegionKind(r.kind);
+                                  setRegionActive(r.is_active);
+                                }}
+                              >
+                                <Pencil className="size-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="rounded-md text-xs"
+                                title="Delete region"
+                                aria-label="Delete region"
+                                onClick={() =>
+                                  setDeleteTarget({
+                                    kind: "region",
+                                    countryCode: regionsCountry.code,
+                                    id: r.id,
+                                    label: `${r.code} (${r.name})`,
+                                  })
+                                }
+                              >
+                                <Trash2 className="size-3.5 text-destructive" />
+                              </Button>
+                            </div>
+                          ) : null}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+              <TablePagination
+                page={regionPage}
+                pageSize={regionPageSize}
+                total={regionTotal}
+                onPageChange={setRegionPage}
+                onPageSizeChange={(next) => {
+                  setRegionPageSize(next);
+                  setRegionPage(1);
+                }}
+              />
             </div>
-          ) : null}
-          <form onSubmit={handleSaveUnit} className="space-y-4">
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* Unit Drawer */}
+      <Sheet open={unitModalOpen} onOpenChange={setUnitModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              {editingUnit ? `Edit Unit (${editingUnit.code})` : "Add Unit"}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Define catalog measurement unit code and fractional support.
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveUnit} className="space-y-4 p-4">
+            {unitError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {unitError}
+              </div>
+            ) : null}
             {!editingUnit ? (
               <div className="space-y-1.5">
                 <Label htmlFor="unit-code">Code (snake_case)</Label>
@@ -1503,44 +1661,48 @@ export function ReferenceDataView() {
               />
               Allows Fractional Quantities
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setUnitModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createUnit.isPending || updateUnit.isPending}
               >
                 {editingUnit ? "Save Changes" : "Add Unit"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Document Type Modal */}
-      <Dialog open={docModalOpen} onOpenChange={setDocModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Document Type Drawer */}
+      <Sheet open={docModalOpen} onOpenChange={setDocModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingDoc
                 ? `Edit Document Type (${editingDoc.code})`
                 : "Add Document Type"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure KYC/KYB verification requirements and optional country scope.
-            </DialogDescription>
-          </DialogHeader>
-          {docError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {docError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveDoc} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveDoc} className="space-y-4 p-4">
+            {docError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {docError}
+              </div>
+            ) : null}
             {!editingDoc ? (
               <div className="space-y-1.5">
                 <Label htmlFor="doc-code">Code (snake_case)</Label>
@@ -1572,7 +1734,7 @@ export function ReferenceDataView() {
                   onChange={(e) =>
                     setDocAppliesTo(e.target.value as DocumentAppliesTo)
                   }
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  className={`${QUEUE_SELECT_CLASS} w-full`}
                 >
                   <option value="seller">seller</option>
                   <option value="company">company</option>
@@ -1586,7 +1748,7 @@ export function ReferenceDataView() {
                   id="doc-country"
                   value={docCountry}
                   onChange={(e) => setDocCountry(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  className={`${QUEUE_SELECT_CLASS} w-full`}
                 >
                   <option value="">Global (All Countries)</option>
                   {countries.map((c) => (
@@ -1620,24 +1782,28 @@ export function ReferenceDataView() {
                 Active
               </label>
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setDocModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createDocType.isPending || updateDocType.isPending}
               >
                 {editingDoc ? "Save Changes" : "Add Document Type"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

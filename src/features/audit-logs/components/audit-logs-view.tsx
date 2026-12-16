@@ -1,17 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { FileClock, Search } from "lucide-react";
+import { Activity, FileClock, RefreshCw, ScrollText, Search, Shield } from "lucide-react";
+import {
+  DetailField,
+  formatDateTime,
+  QueueErrorBanner,
+  QueuePagination,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { PageHeader } from "@/components/common/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -88,55 +92,115 @@ export function AuditLogsView() {
     });
   };
 
+  const statItems: CompactStatItem[] = [
+    {
+      label: "Total Events",
+      value: meta ? String(meta.total) : "—",
+      unit: "Audit logs",
+      icon: ScrollText,
+    },
+    {
+      label: "Current Page",
+      value: meta ? `${meta.page}/${meta.total_pages}` : "—",
+      unit: "Paginated",
+      icon: Activity,
+    },
+    {
+      label: "Selected Event",
+      value: detail ? `#${detail.id}` : "—",
+      unit: detail?.action ?? "Select row",
+      icon: FileClock,
+    },
+    {
+      label: "Actor",
+      value: detail?.actor?.full_name ?? (detail ? "System" : "—"),
+      unit: detail?.entity_type ?? "Inspector",
+      icon: Shield,
+    },
+  ];
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Audit Log Explorer"
         description="Inspect platform security, RBAC, and account administration events with before/after JSON diffs."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={logsQuery.isFetching}
+            onClick={() => void logsQuery.refetch()}
+            className="rounded-md text-xs"
+          >
+            <RefreshCw
+              className={
+                logsQuery.isFetching ? "size-3.5 animate-spin" : "size-3.5"
+              }
+            />
+            Refresh
+          </Button>
+        }
       />
 
-      <Card>
-        <CardContent className="pt-6">
+      <CompactStatStrip items={statItems} />
+
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="p-4">
           <form
             onSubmit={handleFilterSubmit}
             className="grid gap-3 sm:grid-cols-5 sm:items-end"
           >
             <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="audit-search">Search</Label>
+              <Label htmlFor="audit-search" className="text-xs">
+                Search
+              </Label>
               <div className="relative">
-                <Search className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground" />
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   id="audit-search"
                   value={searchInput}
                   onChange={(e) => setSearchInput(e.target.value)}
                   placeholder="Actor email, action, entity ID, request ID..."
-                  className="pl-8"
+                  className="h-9 rounded-md pl-8 text-xs"
                 />
               </div>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="audit-action">Action</Label>
+              <Label htmlFor="audit-action" className="text-xs">
+                Action
+              </Label>
               <Input
                 id="audit-action"
                 value={actionInput}
                 onChange={(e) => setActionInput(e.target.value)}
                 placeholder="ADMIN_ROLE_CREATED"
+                className="h-9 rounded-md font-mono text-xs"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="audit-entity">Entity Type</Label>
+              <Label htmlFor="audit-entity" className="text-xs">
+                Entity Type
+              </Label>
               <Input
                 id="audit-entity"
                 value={entityTypeInput}
                 onChange={(e) => setEntityTypeInput(e.target.value)}
                 placeholder="user, role, seller..."
+                className="h-9 rounded-md font-mono text-xs"
               />
             </div>
             <div className="flex gap-2">
-              <Button type="submit" className="flex-1">
+              <Button type="submit" size="sm" className="h-9 flex-1 rounded-md text-xs">
                 Apply
               </Button>
-              <Button type="button" variant="outline" onClick={handleReset}>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={handleReset}
+                className="h-9 rounded-md text-xs"
+              >
                 Reset
               </Button>
             </div>
@@ -144,60 +208,47 @@ export function AuditLogsView() {
         </CardContent>
       </Card>
 
+      {logsQuery.isError ? (
+        <QueueErrorBanner
+          error={logsQuery.error}
+          onRetry={() => void logsQuery.refetch()}
+        />
+      ) : null}
+
       <div className="grid gap-4 lg:grid-cols-12">
-        <Card className="lg:col-span-7">
-          <CardHeader className="flex flex-row items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-base">Audit Trail</CardTitle>
-              <CardDescription className="text-xs">
-                {meta ? `${meta.total} recorded events` : "Loading events..."}
-              </CardDescription>
+        <Card className="rounded-md border-border bg-card py-0 shadow-none lg:col-span-7">
+          <CardContent className="space-y-3 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h2 className="text-sm font-semibold text-foreground">
+                  Audit Trail
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {meta ? `${meta.total} recorded events` : "Loading events..."}
+                </p>
+              </div>
             </div>
-            {meta && meta.total_pages > 1 ? (
-              <div className="flex items-center gap-2 text-xs">
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <span className="text-muted-foreground">
-                  Page {meta.page} of {meta.total_pages}
-                </span>
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="outline"
-                  disabled={page >= meta.total_pages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            ) : null}
-          </CardHeader>
-          <CardContent className="p-0">
-            {logsQuery.isLoading ? (
-              <div className="space-y-2 p-6">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : (
+
+            <div className="overflow-hidden rounded-md border border-border">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Action</TableHead>
-                    <TableHead>Entity</TableHead>
-                    <TableHead>Actor</TableHead>
-                    <TableHead>Time</TableHead>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-3 text-xs">Action</TableHead>
+                    <TableHead className="px-3 text-xs">Entity</TableHead>
+                    <TableHead className="px-3 text-xs">Actor</TableHead>
+                    <TableHead className="px-3 text-xs">Time</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {items.length === 0 ? (
+                  {logsQuery.isLoading ? (
+                    Array.from({ length: 6 }).map((_, idx) => (
+                      <TableRow key={idx}>
+                        <TableCell colSpan={4} className="px-3 py-3">
+                          <Skeleton className="h-6 w-full rounded-sm" />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : items.length === 0 ? (
                     <TableEmptyRow colSpan={4} />
                   ) : (
                     items.map((item) => {
@@ -212,31 +263,31 @@ export function AuditLogsView() {
                               : "cursor-pointer"
                           }
                         >
-                          <TableCell>
+                          <TableCell className="px-3 py-2.5">
                             <Badge
                               variant="secondary"
-                              className="font-mono text-[10px]"
+                              className="rounded-sm font-mono text-[10px]"
                             >
                               {item.action}
                             </Badge>
                           </TableCell>
-                          <TableCell className="text-xs">
-                            <span className="font-medium">
+                          <TableCell className="px-3 py-2.5 text-xs">
+                            <span className="font-medium text-foreground">
                               {item.entity_type}
                             </span>{" "}
-                            <span className="font-mono text-muted-foreground">
+                            <span className="font-mono text-[11px] text-muted-foreground">
                               #{item.entity_id}
                             </span>
                           </TableCell>
-                          <TableCell className="text-xs">
+                          <TableCell className="px-3 py-2.5 text-xs">
                             {item.actor
                               ? (item.actor.email ?? item.actor.full_name)
                               : item.actor_user_id
                                 ? `User #${item.actor_user_id}`
                                 : "System"}
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {new Date(item.created_at).toLocaleString()}
+                          <TableCell className="px-3 py-2.5 text-xs text-muted-foreground tabular-nums">
+                            {formatDateTime(item.created_at)}
                           </TableCell>
                         </TableRow>
                       );
@@ -244,54 +295,59 @@ export function AuditLogsView() {
                   )}
                 </TableBody>
               </Table>
-            )}
+              <QueuePagination
+                meta={meta}
+                isFetching={logsQuery.isFetching}
+                onPageChange={setPage}
+              />
+            </div>
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-5">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <FileClock className="size-4" />
-              Event Payload & Diff
-            </CardTitle>
-            <CardDescription className="text-xs">
-              {detail
-                ? `Log #${detail.id} · ${detail.action}`
-                : "Select an event row to inspect old/new JSON values."}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <Card className="rounded-md border-border bg-card py-0 shadow-none lg:col-span-5">
+          <CardContent className="space-y-4 p-4">
+            <div>
+              <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                <FileClock className="size-4 text-muted-foreground" />
+                Event Payload & Diff
+              </h2>
+              <p className="text-xs text-muted-foreground">
+                {detail
+                  ? `Log #${detail.id} · ${detail.action}`
+                  : "Select an event row to inspect old/new JSON values."}
+              </p>
+            </div>
+
             {detailQuery.isLoading ? (
-              <Skeleton className="h-56 w-full" />
+              <Skeleton className="h-56 w-full rounded-md" />
             ) : !detail ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="rounded-sm border border-dashed border-border bg-muted/20 px-3 py-6 text-center text-xs text-muted-foreground">
                 No audit entry selected.
               </p>
             ) : (
               <>
-                <div className="grid grid-cols-2 gap-3 rounded-md border border-border/60 bg-muted/20 p-3 text-xs">
-                  <div>
-                    <div className="text-muted-foreground">Actor</div>
-                    <div className="font-medium">
-                      {detail.actor?.full_name ?? "System"}
-                    </div>
-                    <div className="text-[11px] text-muted-foreground">
-                      {detail.actor?.email ??
-                        (detail.actor_user_id
-                          ? `ID #${detail.actor_user_id}`
-                          : "—")}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-muted-foreground">IP / Request ID</div>
-                    <div className="font-mono text-[11px]">
-                      {detail.ip_address ?? "—"}
-                    </div>
-                    <div className="truncate font-mono text-[11px] text-muted-foreground">
-                      {detail.request_id ?? "—"}
-                    </div>
-                  </div>
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <DetailField
+                    label="Actor"
+                    value={
+                      detail.actor?.email ??
+                      detail.actor?.full_name ??
+                      (detail.actor_user_id
+                        ? `User #${detail.actor_user_id}`
+                        : "System")
+                    }
+                  />
+                  <DetailField
+                    label="IP Address"
+                    value={detail.ip_address}
+                    mono
+                  />
                 </div>
+                <DetailField
+                  label="Request ID"
+                  value={detail.request_id}
+                  mono
+                />
 
                 <div className="space-y-1.5">
                   <Label className="text-xs">Old Values</Label>
@@ -312,12 +368,11 @@ export function AuditLogsView() {
                 </div>
 
                 {detail.user_agent ? (
-                  <div className="space-y-1 text-xs">
-                    <div className="text-muted-foreground">User Agent</div>
-                    <div className="break-all font-mono text-[11px]">
-                      {detail.user_agent}
-                    </div>
-                  </div>
+                  <DetailField
+                    label="User Agent"
+                    value={detail.user_agent}
+                    mono
+                  />
                 ) : null}
               </>
             )}

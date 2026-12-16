@@ -13,13 +13,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -88,35 +87,40 @@ export function SellerPoliciesPanel({
   const policies = policiesQuery.data ?? [];
 
   return (
-    <Card>
-      <CardHeader className="flex flex-row items-center justify-between gap-4">
+    <Card className="rounded-md border-border bg-card py-0 shadow-none">
+      <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border px-4 py-3">
         <div>
-          <CardTitle className="flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <FileText className="size-4" />
             Versioned Store Policies
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Each published policy creates an immutable versioned snapshot for buyer transparency.
           </CardDescription>
         </div>
         {canEdit ? (
-          <Button onClick={() => setOpen(true)}>
-            <Plus className="mr-2 size-4" />
+          <Button
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={() => setOpen(true)}
+          >
+            <Plus className="size-3.5" />
             Publish Policy
           </Button>
         ) : null}
       </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Type</TableHead>
-              <TableHead>Version</TableHead>
-              <TableHead>Return Window</TableHead>
-              <TableHead>Content</TableHead>
-              <TableHead>Effective From</TableHead>
-            </TableRow>
-          </TableHeader>
+      <CardContent className="p-4">
+        <div className="overflow-hidden rounded-md border border-border">
+          <Table>
+            <TableHeader className="bg-muted/40">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="px-3 text-xs">Type</TableHead>
+                <TableHead className="px-3 text-xs">Version</TableHead>
+                <TableHead className="px-3 text-xs">Return Window</TableHead>
+                <TableHead className="px-3 text-xs">Content</TableHead>
+                <TableHead className="px-3 text-xs">Effective From</TableHead>
+              </TableRow>
+            </TableHeader>
           <TableBody>
             {policies.length === 0 ? (
               <TableEmptyRow colSpan={5} message="No store policies published yet." />
@@ -143,17 +147,18 @@ export function SellerPoliciesPanel({
             )}
           </TableBody>
         </Table>
+        </div>
       </CardContent>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Publish Store Policy</DialogTitle>
-            <DialogDescription>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Publish Store Policy</SheetTitle>
+            <SheetDescription className="text-xs">
               Publishing increments the version number automatically for the selected policy type.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handlePublish} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handlePublish} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Policy Type *</Label>
               <SearchableSelect
@@ -192,21 +197,28 @@ export function SellerPoliciesPanel({
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={createMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={createMutation.isPending}
+              >
                 Publish Version
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </Card>
   );
 }

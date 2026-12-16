@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Loader2,
   Pencil,
-  Percent,
   Plus,
   Store,
   Tag,
@@ -17,22 +16,15 @@ import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -330,18 +322,18 @@ export function SellerPromotionsView() {
 
   if (!seller) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           title="Promotions & Coupons"
           description="Create discounts, coupons, and targeted store campaigns."
         />
-        <Card>
+        <Card className="rounded-md border-border bg-card shadow-none">
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <Store className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Complete your store onboarding before managing promotions.
             </p>
-            <Button asChild>
+            <Button asChild size="sm" className="rounded-md text-xs">
               <Link href="/seller/onboarding">Go to Store Onboarding</Link>
             </Button>
           </CardContent>
@@ -373,91 +365,87 @@ export function SellerPromotionsView() {
   const savingPromo = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Promotions & Coupons"
         description="Manage store-wide discounts, B2B/B2C coupon codes, usage limits, and target scoping."
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="size-4" />
+          <Button size="sm" className="rounded-md text-xs" onClick={openCreate}>
+            <Plus className="size-3.5" />
             New Promotion
           </Button>
         }
       />
 
-      <Card>
-        <CardHeader className="gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Percent className="size-4 text-primary" />
-              Store Promotions
-            </CardTitle>
-            <CardDescription>
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
               Scope promotions to specific listings, products, or categories.
-            </CardDescription>
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <Input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search name or code..."
+                className="h-9 w-52 rounded-md text-xs"
+              />
+              <select
+                value={typeFilter}
+                onChange={(e) => {
+                  setTypeFilter(e.target.value as PromotionType | "all");
+                  setPage(1);
+                }}
+                className="h-9 rounded-md border border-input bg-background px-3 text-xs"
+              >
+                <option value="all">All types</option>
+                <option value="percent">Percent</option>
+                <option value="fixed">Fixed amount</option>
+                <option value="free_shipping">Free shipping</option>
+              </select>
+              <select
+                value={channelFilter}
+                onChange={(e) => {
+                  setChannelFilter(e.target.value as PromotionChannel | "any");
+                  setPage(1);
+                }}
+                className="h-9 rounded-md border border-input bg-background px-3 text-xs"
+              >
+                <option value="any">All channels</option>
+                <option value="all">Storewide (All)</option>
+                <option value="b2c">B2C only</option>
+                <option value="b2b">B2B only</option>
+              </select>
+              <select
+                value={activeFilter}
+                onChange={(e) => {
+                  setActiveFilter(e.target.value as "all" | "true" | "false");
+                  setPage(1);
+                }}
+                className="h-9 rounded-md border border-input bg-background px-3 text-xs"
+              >
+                <option value="all">Any status</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search name or code..."
-              className="w-52"
-            />
-            <select
-              value={typeFilter}
-              onChange={(e) => {
-                setTypeFilter(e.target.value as PromotionType | "all");
-                setPage(1);
-              }}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="all">All types</option>
-              <option value="percent">Percent</option>
-              <option value="fixed">Fixed amount</option>
-              <option value="free_shipping">Free shipping</option>
-            </select>
-            <select
-              value={channelFilter}
-              onChange={(e) => {
-                setChannelFilter(e.target.value as PromotionChannel | "any");
-                setPage(1);
-              }}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="any">All channels</option>
-              <option value="all">Storewide (All)</option>
-              <option value="b2c">B2C only</option>
-              <option value="b2b">B2B only</option>
-            </select>
-            <select
-              value={activeFilter}
-              onChange={(e) => {
-                setActiveFilter(e.target.value as "all" | "true" | "false");
-                setPage(1);
-              }}
-              className="h-9 rounded-md border border-input bg-background px-3 text-sm"
-            >
-              <option value="all">Any status</option>
-              <option value="true">Active</option>
-              <option value="false">Inactive</option>
-            </select>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="overflow-x-auto rounded-md border">
+          <div className="overflow-hidden rounded-md border border-border">
             <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Promotion</TableHead>
-                  <TableHead>Discount</TableHead>
-                  <TableHead>Channel</TableHead>
-                  <TableHead>Scope</TableHead>
-                  <TableHead>Window</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Promotion</TableHead>
+                  <TableHead className="px-3 text-xs">Discount</TableHead>
+                  <TableHead className="px-3 text-xs">Channel</TableHead>
+                  <TableHead className="px-3 text-xs">Scope</TableHead>
+                  <TableHead className="px-3 text-xs">Window</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -605,19 +593,19 @@ export function SellerPromotionsView() {
         </CardContent>
       </Card>
 
-      {/* Create / Edit Promotion Dialog */}
-      <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
+      {/* Create / Edit Promotion Drawer */}
+      <Sheet open={formOpen} onOpenChange={setFormOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editing ? "Edit Promotion" : "Create Promotion"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure discount rules, coupon code, currency, and active date
               window.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSavePromotion} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSavePromotion} className="space-y-4 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="promo-name">Name *</Label>
@@ -803,38 +791,48 @@ export function SellerPromotionsView() {
               </label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setFormOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={savingPromo}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={savingPromo}
+              >
                 {editing ? "Save Changes" : "Create Promotion"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Targets Scoping Dialog */}
-      <Dialog
+      {/* Targets Scoping Drawer */}
+      <Sheet
         open={Boolean(targetsPromo)}
         onOpenChange={(open) => {
           if (!open) setTargetsPromo(null);
         }}
       >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Target Scoping — {targetsPromo?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Target Scoping — {targetsPromo?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Select specific listings, products, or categories. Leaving all
               unchecked applies this promotion to your entire store.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
+          <div className="space-y-4 p-4">
           <div className="flex gap-2 border-b pb-2">
             {(
               [
@@ -954,24 +952,29 @@ export function SellerPromotionsView() {
             )}
           </div>
 
-          <DialogFooter>
+          <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
               onClick={() => setTargetsPromo(null)}
             >
               Cancel
             </Button>
             <Button
               type="button"
+              size="sm"
+              className="rounded-md text-xs"
               loading={replaceTargetsMutation.isPending}
               onClick={() => void handleSaveTargets()}
             >
               Save Targets
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deletingPromo)}

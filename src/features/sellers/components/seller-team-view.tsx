@@ -16,13 +16,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -167,17 +166,17 @@ export function SellerTeamView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>No Seller Store Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">No Seller Store Found</CardTitle>
+          <CardDescription className="text-xs">
             Create your seller store first before inviting team members.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">
-              <Store className="mr-2 size-4" />
+              <Store className="mr-1.5 size-3.5" />
               Go to Store Onboarding
             </Link>
           </Button>
@@ -190,41 +189,48 @@ export function SellerTeamView() {
   const invitations = invitationsQuery.data ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Team & Invitations"
         description="Manage store team members, role assignments, and onboarding invitations."
         actions={
           isOwner ? (
-            <Button onClick={() => setInviteOpen(true)}>
-              <MailPlus className="mr-2 size-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => setInviteOpen(true)}
+            >
+              <MailPlus className="size-3.5" />
               Invite Member
             </Button>
           ) : null
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <Users className="size-4" />
             Store Team Members
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Active and suspended members belonging to {seller.store_name}.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Name</TableHead>
+                  <TableHead className="px-3 text-xs">Email</TableHead>
+                  <TableHead className="px-3 text-xs">Role</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {members.length === 0 ? (
                 <TableEmptyRow colSpan={5} message="No team members found." />
@@ -271,72 +277,77 @@ export function SellerTeamView() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Invitations</CardTitle>
-          <CardDescription>
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="text-sm font-semibold">Invitations</CardTitle>
+          <CardDescription className="text-xs">
             Pending and historical invitations for store managers and staff.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Expires</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invitations.length === 0 ? (
-                <TableEmptyRow colSpan={5} message="No invitations found." />
-              ) : (
-                invitations.map((invite) => (
-                  <TableRow key={invite.id}>
-                    <TableCell className="font-medium">{invite.email}</TableCell>
-                    <TableCell>{invite.role_name}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={invite.status} />
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {new Date(invite.expires_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {isOwner && invite.status === "pending" ? (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label="Revoke invitation"
-                          onClick={() => setRevokingInvite(invite)}
-                        >
-                          <Trash2 className="size-4 text-destructive" />
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Email</TableHead>
+                  <TableHead className="px-3 text-xs">Role</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-xs">Expires</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invitations.length === 0 ? (
+                  <TableEmptyRow colSpan={5} message="No invitations found." />
+                ) : (
+                  invitations.map((invite) => (
+                    <TableRow key={invite.id}>
+                      <TableCell className="font-medium">{invite.email}</TableCell>
+                      <TableCell>{invite.role_name}</TableCell>
+                      <TableCell>
+                        <StatusBadge status={invite.status} />
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(invite.expires_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {isOwner && invite.status === "pending" ? (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label="Revoke invitation"
+                            onClick={() => setRevokingInvite(invite)}
+                          >
+                            <Trash2 className="size-4 text-destructive" />
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Invite Team Member</DialogTitle>
-            <DialogDescription>
+      <Sheet open={inviteOpen} onOpenChange={setInviteOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Invite Team Member</SheetTitle>
+            <SheetDescription className="text-xs">
               Send an onboarding invitation to a new store manager or staff member.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSendInvite} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSendInvite} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="invite_email">Email Address *</Label>
               <Input
@@ -362,36 +373,43 @@ export function SellerTeamView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setInviteOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={createInviteMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={createInviteMutation.isPending}
+              >
                 Send Invitation
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      <Dialog
+      <Sheet
         open={Boolean(editingMember)}
         onOpenChange={(open) => {
           if (!open) setEditingMember(null);
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Team Member</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Edit Team Member</SheetTitle>
+            <SheetDescription className="text-xs">
               Update role or access status for {editingMember?.full_name}.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveMember} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveMember} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Role</Label>
               <SearchableSelect
@@ -412,21 +430,28 @@ export function SellerTeamView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setEditingMember(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={updateMemberMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={updateMemberMutation.isPending}
+              >
                 Save Changes
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(removingMember)}

@@ -11,13 +11,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -256,29 +255,30 @@ export function SellersQueueView() {
         </CardContent>
       </Card>
 
-      <Dialog
+      <Sheet
         open={Boolean(selected)}
         onOpenChange={(open) => {
           if (!open) setSelected(null);
         }}
       >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Review Seller KYC</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Review Seller KYC</SheetTitle>
+            <SheetDescription className="text-xs">
               {selected?.store_name} ({selected?.legal_name})
-            </DialogDescription>
-          </DialogHeader>
-          {modalError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {modalError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
+            {modalError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {modalError}
+              </div>
+            ) : null}
             <div className="flex gap-2">
               <Button
                 type="button"
                 size="sm"
+                className="rounded-md text-xs"
                 variant={decision === "approved" ? "default" : "outline"}
                 onClick={() => setDecision("approved")}
               >
@@ -287,6 +287,7 @@ export function SellersQueueView() {
               <Button
                 type="button"
                 size="sm"
+                className="rounded-md text-xs"
                 variant={decision === "rejected" ? "destructive" : "outline"}
                 onClick={() => setDecision("rejected")}
               >
@@ -343,25 +344,29 @@ export function SellersQueueView() {
               )}
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setSelected(null)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 variant={decision === "rejected" ? "destructive" : "default"}
                 loading={verifySeller.isPending}
               >
                 {decision === "approved" ? "Approve Seller" : "Reject Seller"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

@@ -25,13 +25,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -253,18 +252,18 @@ export function SellerShippingView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="h-5 w-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Complete store onboarding before configuring shipping methods.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>
@@ -276,32 +275,35 @@ export function SellerShippingView() {
   const meta = pageData?.meta;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Shipping Methods & Zone Rates"
         description="Configure your store's carriers, country coverage, COD support, and minor-unit-safe zone shipping rates."
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button size="sm" className="rounded-md text-xs" onClick={openCreate}>
+            <Plus className="size-3.5" />
             New Shipping Method
           </Button>
         }
       />
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Method</TableHead>
-                <TableHead>Carrier</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Countries</TableHead>
-                <TableHead>Rates</TableHead>
-                <TableHead>Flags</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Method</TableHead>
+                  <TableHead className="px-3 text-xs">Carrier</TableHead>
+                  <TableHead className="px-3 text-xs">Type</TableHead>
+                  <TableHead className="px-3 text-xs">Countries</TableHead>
+                  <TableHead className="px-3 text-xs">Rates</TableHead>
+                  <TableHead className="px-3 text-xs">Flags</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableEmptyRow colSpan={7} message="Loading shipping..." />
@@ -365,7 +367,7 @@ export function SellerShippingView() {
             </TableBody>
           </Table>
           {meta && meta.total_pages > 1 && (
-            <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
+            <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
               <span>
                 Page {meta.page} of {meta.total_pages}
               </span>
@@ -373,6 +375,7 @@ export function SellerShippingView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={meta.page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
@@ -381,6 +384,7 @@ export function SellerShippingView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={meta.page >= meta.total_pages}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -389,18 +393,22 @@ export function SellerShippingView() {
               </div>
             </div>
           )}
+          </div>
         </CardContent>
       </Card>
 
-      {/* Create / Edit Method Dialog */}
-      <Dialog open={methodOpen} onOpenChange={setMethodOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
+      {/* Create / Edit Method Drawer */}
+      <Sheet open={methodOpen} onOpenChange={setMethodOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingMethod ? "Edit Shipping Method" : "New Shipping Method"}
-            </DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSaveMethod} className="space-y-4">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Configure carrier, delivery type, COD support, and active state.
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveMethod} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Name *</Label>
               <Input
@@ -455,42 +463,47 @@ export function SellerShippingView() {
                 Active
               </label>
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setMethodOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createMethod.isPending || updateMethod.isPending}
               >
                 Save Method
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Countries Dialog */}
-      <Dialog
+      {/* Countries Drawer */}
+      <Sheet
         open={Boolean(countriesTarget)}
         onOpenChange={(open) => {
           if (!open) setCountriesTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               Country Coverage — {countriesTarget?.name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Select all destination countries served by this shipping method.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto rounded-md border p-3">
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
+          <div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto rounded-md border p-3">
             {(options?.countries ?? []).map((c) => {
               const checked = selectedCountries.includes(c.code);
               return (
@@ -515,40 +528,47 @@ export function SellerShippingView() {
               );
             })}
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
               onClick={() => setCountriesTarget(null)}
             >
               Cancel
             </Button>
             <Button
+              size="sm"
+              className="rounded-md text-xs"
               onClick={handleSaveCountries}
               disabled={replaceCountries.isPending}
             >
               Save Countries
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
-      {/* Rates Dialog */}
-      <Dialog
+      {/* Rates Drawer */}
+      <Sheet
         open={Boolean(ratesTarget)}
         onOpenChange={(open) => {
           if (!open) setRatesTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>Zone Rates — {ratesTarget?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-3xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Zone Rates — {ratesTarget?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure base fee, per-kg fee, free-shipping threshold, and
               delivery window per zone and currency.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveRates} className="space-y-3">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveRates} className="space-y-3 p-4">
             {rates.map((r, idx) => (
               <div
                 key={idx}
@@ -672,21 +692,28 @@ export function SellerShippingView() {
               <Plus className="mr-1.5 h-4 w-4" />
               Add Rate Row
             </Button>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setRatesTarget(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={replaceRates.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={replaceRates.isPending}
+              >
                 Save Rates
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

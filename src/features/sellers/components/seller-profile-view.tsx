@@ -138,17 +138,17 @@ export function SellerProfileView() {
 
   if (!seller || !form) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>No Seller Store Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">No Seller Store Found</CardTitle>
+          <CardDescription className="text-xs">
             Complete store onboarding before managing your store profile.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">
-              <Store className="mr-2 size-4" />
+              <Store className="mr-1.5 size-3.5" />
               Go to Store Onboarding
             </Link>
           </Button>
@@ -158,7 +158,7 @@ export function SellerProfileView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Profile, Policies & Tax"
         description="Manage your store identity, versioned store policies, and country tax registrations."
@@ -168,20 +168,29 @@ export function SellerProfileView() {
       <Tabs
         defaultValue="profile"
         orientation="vertical"
-        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+        className="grid gap-4 lg:grid-cols-12 lg:items-start"
       >
-        <Card className="p-2 lg:col-span-3">
-          <TabsList className="flex w-full flex-col items-stretch bg-transparent p-0">
-            <TabsTrigger value="profile" className="justify-start gap-2">
-              <ShieldCheck className="size-4" />
+        <Card className="rounded-md border-border bg-card p-2 shadow-none lg:col-span-3">
+          <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
+            <TabsTrigger
+              value="profile"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <ShieldCheck className="size-3.5" />
               Store Profile
             </TabsTrigger>
-            <TabsTrigger value="policies" className="justify-start gap-2">
-              <FileText className="size-4" />
+            <TabsTrigger
+              value="policies"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <FileText className="size-3.5" />
               Store Policies
             </TabsTrigger>
-            <TabsTrigger value="tax" className="justify-start gap-2">
-              <Globe className="size-4" />
+            <TabsTrigger
+              value="tax"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+            >
+              <Globe className="size-3.5" />
               Tax Registrations
             </TabsTrigger>
           </TabsList>
@@ -189,17 +198,19 @@ export function SellerProfileView() {
 
         <div className="min-w-0 lg:col-span-9">
           <TabsContent value="profile" className="mt-0">
-            <form onSubmit={handleSubmit} className="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Business &amp; Contact Information</CardTitle>
-            <CardDescription>
+            <form onSubmit={handleSubmit} className="space-y-4">
+        <Card className="rounded-md border-border bg-card py-0 shadow-none">
+          <CardHeader className="border-b border-border px-4 py-3">
+            <CardTitle className="text-sm font-semibold">
+              Business &amp; Contact Information
+            </CardTitle>
+            <CardDescription className="text-xs">
               {canEdit
                 ? "Only the store owner can update profile settings."
                 : "Read-only view. Only the store owner can modify these fields."}
             </CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2">
+          <CardContent className="grid gap-4 p-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="legal_name">Legal Name</Label>
               <Input
@@ -295,11 +306,13 @@ export function SellerProfileView() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Location, Currency &amp; B2B Defaults</CardTitle>
+        <Card className="rounded-md border-border bg-card py-0 shadow-none">
+          <CardHeader className="border-b border-border px-4 py-3">
+            <CardTitle className="text-sm font-semibold">
+              Location, Currency &amp; B2B Defaults
+            </CardTitle>
           </CardHeader>
-          <CardContent className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <CardContent className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
             <div className="space-y-1.5">
               <Label>Country</Label>
               <SearchableSelect

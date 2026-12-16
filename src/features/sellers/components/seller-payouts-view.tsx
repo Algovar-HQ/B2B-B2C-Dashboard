@@ -26,13 +26,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -214,17 +213,17 @@ export function SellerPayoutsView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>No Seller Store Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">No Seller Store Found</CardTitle>
+          <CardDescription className="text-xs">
             Create your seller store first before configuring payout accounts.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">
-              <Store className="mr-2 size-4" />
+              <Store className="mr-1.5 size-3.5" />
               Go to Store Onboarding
             </Link>
           </Button>
@@ -237,44 +236,51 @@ export function SellerPayoutsView() {
   const isSaving = addMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Payout Methods"
         description="Manage encrypted international bank and MFS payout accounts for store settlements."
         actions={
           isOwner ? (
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreate}
+            >
+              <Plus className="size-3.5" />
               Add Payout Method
             </Button>
           ) : null
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <CreditCard className="size-4" />
             Configured Payout Accounts
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Account numbers are encrypted at rest; only the last 4 digits are displayed.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Provider</TableHead>
-                <TableHead>Holder</TableHead>
-                <TableHead>Account</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Default</TableHead>
-                <TableHead>Verification</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Provider</TableHead>
+                  <TableHead className="px-3 text-xs">Holder</TableHead>
+                  <TableHead className="px-3 text-xs">Account</TableHead>
+                  <TableHead className="px-3 text-xs">Currency</TableHead>
+                  <TableHead className="px-3 text-xs">Country</TableHead>
+                  <TableHead className="px-3 text-xs">Default</TableHead>
+                  <TableHead className="px-3 text-xs">Verification</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {methods.length === 0 ? (
                 <TableEmptyRow colSpan={8} message="No payout methods configured yet." />
@@ -345,22 +351,23 @@ export function SellerPayoutsView() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editing ? "Edit Payout Method" : "Add Payout Method"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               {editing
                 ? "Leave account number blank to keep the existing encrypted number."
                 : "Account numbers are encrypted before storage."}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label>Method Type *</Label>
@@ -467,21 +474,28 @@ export function SellerPayoutsView() {
               </Label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={isSaving}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={isSaving}
+              >
                 {editing ? "Save Changes" : "Add Payout Method"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleting)}

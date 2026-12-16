@@ -90,13 +90,16 @@ export function AdminPlatformStaffView() {
   const revokeMutation = useRevokePlatformInvitation();
 
   const [inviteOpen, setInviteOpen] = React.useState(false);
-  const [selectedStaff, setSelectedStaff] =
-    React.useState<PlatformStaffMember | null>(null);
+  const [selectedStaffUserId, setSelectedStaffUserId] = React.useState<
+    string | null
+  >(null);
   const [inviteActionError, setInviteActionError] = React.useState<
     string | null
   >(null);
 
   const staffList = staffQuery.data ?? [];
+  const selectedStaff =
+    staffList.find((m) => m.user_id === selectedStaffUserId) ?? null;
   const invitationsList = invitationsQuery.data ?? [];
 
   const activeStaffCount = staffList.filter(
@@ -294,7 +297,7 @@ export function AdminPlatformStaffView() {
                               type="button"
                               variant="outline"
                               size="sm"
-                              onClick={() => setSelectedStaff(member)}
+                              onClick={() => setSelectedStaffUserId(member.user_id)}
                               className="h-7 rounded-md px-2.5 text-xs"
                             >
                               <UserCog className="size-3.5" />
@@ -454,7 +457,7 @@ export function AdminPlatformStaffView() {
           Boolean(selectedStaff) && currentUser?.id === selectedStaff?.user_id
         }
         actorIsSuperAdmin={actorIsSuperAdmin}
-        onClose={() => setSelectedStaff(null)}
+        onClose={() => setSelectedStaffUserId(null)}
       />
     </div>
   );

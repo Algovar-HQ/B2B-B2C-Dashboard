@@ -28,13 +28,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -336,17 +335,22 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
 
   if (!listing) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>Listing Not Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">Listing Not Found</CardTitle>
+          <CardDescription className="text-xs">
             This listing does not exist or belongs to another store.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild variant="outline">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+          >
             <Link href="/seller/listings">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="mr-1.5 size-3.5" />
               Back to Listings
             </Link>
           </Button>
@@ -358,16 +362,21 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
   const thumb = resolveImageUrl(listing.product.thumbnail_url);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title={listing.product.name}
         description={`${listing.product.category_name ?? "Uncategorized"}${listing.product.brand_name ? ` · ${listing.product.brand_name}` : ""} · Listing #${listing.id}`}
         actions={
           <div className="flex items-center gap-2">
             <StatusBadge status={listing.status} />
-            <Button asChild variant="outline">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+            >
               <Link href="/seller/listings">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeft className="size-3.5" />
                 Back
               </Link>
             </Button>
@@ -376,7 +385,7 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
       />
 
       {listing.status === "rejected" && listing.review_note && (
-        <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
+        <div className="flex items-start gap-3 rounded-md border border-destructive/40 bg-destructive/5 p-4 text-sm text-destructive">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <p className="font-medium">Listing Rejected</p>
@@ -389,15 +398,17 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        <Card className="lg:col-span-4">
-          <CardHeader>
-            <CardTitle className="text-base">Listing Settings</CardTitle>
-            <CardDescription>
+      <div className="grid gap-4 lg:grid-cols-12">
+        <Card className="rounded-md border-border bg-card py-0 shadow-none lg:col-span-4">
+          <CardHeader className="border-b border-border px-4 py-3">
+            <CardTitle className="text-sm font-semibold">
+              Listing Settings
+            </CardTitle>
+            <CardDescription className="text-xs">
               Configure sales channels, visibility, and fulfillment details.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="p-4">
             <div className="mb-4 flex items-center gap-3 rounded-md border bg-muted/40 p-3">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-md border bg-background">
                 {thumb ? (
@@ -520,37 +531,41 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
           </CardContent>
         </Card>
 
-        <Card className="lg:col-span-8">
-          <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <Card className="rounded-md border-border bg-card py-0 shadow-none lg:col-span-8">
+          <CardHeader className="flex flex-row items-start justify-between gap-4 border-b border-border px-4 py-3">
             <div>
-              <CardTitle className="text-base">
+              <CardTitle className="text-sm font-semibold">
                 Listing Variants & MOQ Rules
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs">
                 Assign store SKUs, minor-unit-safe pricing, units, and order
                 quantity constraints to each master product variant.
               </CardDescription>
             </div>
             <Button
               size="sm"
+              className="rounded-md text-xs"
               onClick={openAddVariant}
               disabled={availableProductVariantOptions.length === 0}
             >
-              <Plus className="mr-1.5 h-4 w-4" />
+              <Plus className="size-3.5" />
               Add Variant
             </Button>
           </CardHeader>
-          <CardContent className="p-0">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Variant / SKU</TableHead>
-                  <TableHead>Pricing</TableHead>
-                  <TableHead>MOQ / Step</TableHead>
-                  <TableHead>Flags</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
+          <CardContent className="p-4">
+            <div className="overflow-hidden rounded-md border border-border">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-3 text-xs">Variant / SKU</TableHead>
+                    <TableHead className="px-3 text-xs">Pricing</TableHead>
+                    <TableHead className="px-3 text-xs">MOQ / Step</TableHead>
+                    <TableHead className="px-3 text-xs">Flags</TableHead>
+                    <TableHead className="px-3 text-right text-xs">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
               <TableBody>
                 {listing.variants.length === 0 ? (
                   <TableEmptyRow
@@ -662,22 +677,23 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
                 )}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       </div>
 
-      <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingVariant ? "Edit Listing Variant" : "Add Listing Variant"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Prices are validated against the selected currency&apos;s
               minor-unit scale. Quantities respect unit fraction rules.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveVariant} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveVariant} className="space-y-4 p-4">
             {!editingVariant && (
               <div className="space-y-2">
                 <Label>Master Product Variant *</Label>
@@ -822,27 +838,31 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
               </label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setVariantDialogOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createVariant.isPending || updateVariant.isPending}
               >
                 {(createVariant.isPending || updateVariant.isPending) && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
                 {editingVariant ? "Save Variant" : "Add Variant"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

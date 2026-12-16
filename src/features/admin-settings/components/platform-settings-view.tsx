@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   Banknote,
+  RefreshCw,
   Save,
   Shield,
   ShoppingCart,
@@ -10,6 +11,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { toast } from "sonner";
+import { QueueErrorBanner } from "@/components/common/admin-queue-controls";
 import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -137,25 +139,47 @@ export function PlatformSettingsView() {
 
   if (settingsQuery.isLoading) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           title="Platform Settings"
           description="Configure global platform metadata, localization, checkout, settlement, security, and maintenance."
         />
-        <Skeleton className="h-72 w-full" />
+        <Skeleton className="h-72 w-full rounded-md" />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Platform Settings"
         description="Configure global platform metadata, localization, checkout, settlement, security, and maintenance."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={() => void settingsQuery.refetch()}
+            disabled={settingsQuery.isFetching}
+          >
+            <RefreshCw
+              className={`size-3.5 ${settingsQuery.isFetching ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </Button>
+        }
       />
 
+      {settingsQuery.isError ? (
+        <QueueErrorBanner
+          error={settingsQuery.error}
+          onRetry={() => void settingsQuery.refetch()}
+        />
+      ) : null}
+
       {errorText ? (
-        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs text-destructive">
           {errorText}
         </div>
       ) : null}
@@ -163,43 +187,43 @@ export function PlatformSettingsView() {
       <Tabs
         defaultValue="general"
         orientation="vertical"
-        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+        className="grid gap-4 lg:grid-cols-12 lg:items-start"
       >
-        <Card className="p-2 lg:col-span-3">
+        <Card className="rounded-md border-border bg-card p-2 shadow-none lg:col-span-3">
           <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
             <TabsTrigger
               value="general"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Sliders className="size-4" />
+              <Sliders className="size-3.5" />
               General
             </TabsTrigger>
             <TabsTrigger
               value="checkout"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <ShoppingCart className="size-4" />
+              <ShoppingCart className="size-3.5" />
               Checkout & B2B
             </TabsTrigger>
             <TabsTrigger
               value="settlement"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Banknote className="size-4" />
+              <Banknote className="size-3.5" />
               Finance
             </TabsTrigger>
             <TabsTrigger
               value="security"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Shield className="size-4" />
+              <Shield className="size-3.5" />
               Security
             </TabsTrigger>
             <TabsTrigger
               value="maintenance"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Wrench className="size-4" />
+              <Wrench className="size-3.5" />
               Maintenance
             </TabsTrigger>
           </TabsList>
@@ -207,14 +231,16 @@ export function PlatformSettingsView() {
 
         <div className="lg:col-span-9">
           <TabsContent value="general" className="mt-0">
-            <Card>
-              <CardHeader>
-                <CardTitle>General & Branding</CardTitle>
-              <CardDescription>
-                Platform display name, support contact details, and branding URLs.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="border-b border-border px-4 py-3">
+                <CardTitle className="text-sm font-semibold">
+                  General & Branding
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Platform display name, support contact details, and branding URLs.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -303,15 +329,17 @@ export function PlatformSettingsView() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="checkout">
-          <Card>
-            <CardHeader>
-              <CardTitle>Checkout & B2B Rules</CardTitle>
-              <CardDescription>
+        <TabsContent value="checkout" className="mt-0">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Checkout & B2B Rules
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Unpaid order auto-cancel TTL, B2B quote validity, and cart limits.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -417,15 +445,17 @@ export function PlatformSettingsView() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="settlement">
-          <Card>
-            <CardHeader>
-              <CardTitle>Finance & Settlement</CardTitle>
-              <CardDescription>
+        <TabsContent value="settlement" className="mt-0">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Finance & Settlement
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Platform commission rate, seller payout hold days, and minimum payout threshold.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -531,15 +561,17 @@ export function PlatformSettingsView() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="security">
-          <Card>
-            <CardHeader>
-              <CardTitle>Security Policy</CardTitle>
-              <CardDescription>
+        <TabsContent value="security" className="mt-0">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Security Policy
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Login brute-force lockout thresholds and staff MFA enforcement.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -624,15 +656,17 @@ export function PlatformSettingsView() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="maintenance">
-          <Card>
-            <CardHeader>
-              <CardTitle>Maintenance Mode</CardTitle>
-              <CardDescription>
+        <TabsContent value="maintenance" className="mt-0">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Maintenance Mode
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Toggle global maintenance mode and customize the public status notice.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();

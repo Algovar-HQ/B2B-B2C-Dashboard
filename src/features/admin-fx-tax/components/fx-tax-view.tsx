@@ -7,10 +7,19 @@ import {
   Pencil,
   Percent,
   Plus,
+  RefreshCw,
   Tags,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_SELECT_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -25,16 +34,15 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -335,57 +343,117 @@ export function FxTaxView() {
     }
   };
 
+  const isFetching =
+    fxQuery.isFetching ||
+    categoriesQuery.isFetching ||
+    jurisdictionsQuery.isFetching ||
+    ratesQuery.isFetching;
+
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Exchange Rates",
+        value: String(fxTotal),
+        unit: "FX pairs",
+        icon: ArrowLeftRight,
+      },
+      {
+        label: "Tax Categories",
+        value: String(categoryTotal),
+        unit: "classes",
+        icon: Tags,
+      },
+      {
+        label: "Jurisdictions",
+        value: String(jurisdictionTotal),
+        unit: "authorities",
+        icon: Landmark,
+      },
+      {
+        label: "Tax Rates",
+        value: String(rateTotal),
+        unit: "rules",
+        icon: Percent,
+      },
+    ],
+    [fxTotal, categoryTotal, jurisdictionTotal, rateTotal],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="FX & Multi-Jurisdiction Tax Engine"
         description="Manage currency exchange rate history, tax categories, jurisdictions, and effective tax rates."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={() => {
+              void fxQuery.refetch();
+              void categoriesQuery.refetch();
+              void jurisdictionsQuery.refetch();
+              void ratesQuery.refetch();
+            }}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </Button>
+        }
       />
+
+      <CompactStatStrip items={statItems} />
 
       <Tabs
         defaultValue="fx"
         orientation="vertical"
-        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+        className="grid gap-4 lg:grid-cols-12 lg:items-start"
       >
-        <Card className="p-2 lg:col-span-3">
+        <Card className="rounded-md border-border bg-card p-2 shadow-none lg:col-span-3">
           <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
             <TabsTrigger
               value="fx"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <ArrowLeftRight className="size-4" />
+              <ArrowLeftRight className="size-3.5" />
               Exchange Rates
             </TabsTrigger>
             <TabsTrigger
               value="categories"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Tags className="size-4" />
+              <Tags className="size-3.5" />
               Tax Categories
             </TabsTrigger>
             <TabsTrigger
               value="jurisdictions"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Landmark className="size-4" />
+              <Landmark className="size-3.5" />
               Tax Jurisdictions
             </TabsTrigger>
             <TabsTrigger
               value="rates"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Percent className="size-4" />
+              <Percent className="size-3.5" />
               Tax Rates
             </TabsTrigger>
           </TabsList>
         </Card>
 
-        <div className="lg:col-span-9">
+        <div className="min-w-0 lg:col-span-9">
           <TabsContent value="fx" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">Exchange Rates</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Exchange Rates
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Historical currency conversion rates used for multi-currency snapshots.
                   </CardDescription>
@@ -394,6 +462,7 @@ export function FxTaxView() {
                   <Button
                     type="button"
                     size="sm"
+                    className="rounded-md text-xs"
                     onClick={() => {
                       setEditingFx(null);
                       setFxBase(currencies[0]?.code ?? "USD");
@@ -404,28 +473,40 @@ export function FxTaxView() {
                       setFxOpen(true);
                     }}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="size-3.5" />
                     Add Rate
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                {fxQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-32 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Pair</TableHead>
-                          <TableHead>Rate</TableHead>
-                          <TableHead>Effective At</TableHead>
-                          <TableHead>Source</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {fxQuery.isError ? (
+                  <QueueErrorBanner
+                    error={fxQuery.error}
+                    onRetry={() => void fxQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {fxQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Pair</TableHead>
+                            <TableHead className="px-3 text-xs">Rate</TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Effective At
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">Source</TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {fxRates.length === 0 ? (
                           <TableEmptyRow colSpan={5} />
@@ -489,27 +570,30 @@ export function FxTaxView() {
                       )}
                     </TableBody>
                   </Table>
-                  <TablePagination
-                    page={fxPage}
-                    pageSize={fxPageSize}
-                    total={fxTotal}
-                    onPageChange={setFxPage}
-                    onPageSizeChange={(next) => {
-                      setFxPageSize(next);
-                      setFxPage(1);
-                    }}
-                  />
-                  </>
-                )}
+                    <TablePagination
+                      page={fxPage}
+                      pageSize={fxPageSize}
+                      total={fxTotal}
+                      onPageChange={setFxPage}
+                      onPageSizeChange={(next) => {
+                        setFxPageSize(next);
+                        setFxPage(1);
+                      }}
+                    />
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="categories" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">Tax Categories</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Tax Categories
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Catalog tax classifications (e.g. standard, reduced, zero, exempt).
                   </CardDescription>
@@ -518,6 +602,7 @@ export function FxTaxView() {
                   <Button
                     type="button"
                     size="sm"
+                    className="rounded-md text-xs"
                     onClick={() => {
                       setEditingCat(null);
                       setCatCode("");
@@ -526,20 +611,29 @@ export function FxTaxView() {
                       setCatOpen(true);
                     }}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="size-3.5" />
                     Add Category
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Code</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {categoriesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={categoriesQuery.error}
+                    onRetry={() => void categoriesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">Code</TableHead>
+                        <TableHead className="px-3 text-xs">Name</TableHead>
+                        <TableHead className="px-3 text-right text-xs">
+                          Actions
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {categoryRows.length === 0 ? (
                       <TableEmptyRow colSpan={3} />
@@ -605,15 +699,18 @@ export function FxTaxView() {
                     setCatPage(1);
                   }}
                 />
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="jurisdictions" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">Tax Jurisdictions</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Tax Jurisdictions
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     Country-level and regional tax authorities.
                   </CardDescription>
@@ -622,6 +719,7 @@ export function FxTaxView() {
                   <Button
                     type="button"
                     size="sm"
+                    className="rounded-md text-xs"
                     onClick={() => {
                       setEditingJur(null);
                       setJurCountry(countries[0]?.code ?? "US");
@@ -632,22 +730,31 @@ export function FxTaxView() {
                       setJurOpen(true);
                     }}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="size-3.5" />
                     Add Jurisdiction
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Code</TableHead>
-                      <TableHead>Name</TableHead>
-                      <TableHead>Country</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {jurisdictionsQuery.isError ? (
+                  <QueueErrorBanner
+                    error={jurisdictionsQuery.error}
+                    onRetry={() => void jurisdictionsQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">Code</TableHead>
+                        <TableHead className="px-3 text-xs">Name</TableHead>
+                        <TableHead className="px-3 text-xs">Country</TableHead>
+                        <TableHead className="px-3 text-xs">Status</TableHead>
+                        <TableHead className="px-3 text-right text-xs">
+                          Actions
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {jurisdictionRows.length === 0 ? (
                       <TableEmptyRow colSpan={5} />
@@ -723,15 +830,18 @@ export function FxTaxView() {
                     setJurPage(1);
                   }}
                 />
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           <TabsContent value="rates" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-row items-center justify-between gap-2 border-b border-border px-4 py-3">
                 <div>
-                  <CardTitle className="text-base">Tax Rates</CardTitle>
+                  <CardTitle className="text-sm font-semibold">
+                    Tax Rates
+                  </CardTitle>
                   <CardDescription className="text-xs">
                     VAT, GST, sales tax, withholding, and customs rules by jurisdiction and category.
                   </CardDescription>
@@ -740,6 +850,7 @@ export function FxTaxView() {
                   <Button
                     type="button"
                     size="sm"
+                    className="rounded-md text-xs"
                     onClick={() => {
                       setEditingRate(null);
                       setRateCatId(categories[0]?.id ?? "");
@@ -755,24 +866,37 @@ export function FxTaxView() {
                       setRateOpen(true);
                     }}
                   >
-                    <Plus className="size-4" />
+                    <Plus className="size-3.5" />
                     Add Tax Rate
                   </Button>
                 ) : null}
               </CardHeader>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Jurisdiction</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Type</TableHead>
-                      <TableHead>Rate</TableHead>
-                      <TableHead>Valid From</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {ratesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={ratesQuery.error}
+                    onRetry={() => void ratesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  <Table>
+                    <TableHeader className="bg-muted/40">
+                      <TableRow className="hover:bg-transparent">
+                        <TableHead className="px-3 text-xs">
+                          Jurisdiction
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">Category</TableHead>
+                        <TableHead className="px-3 text-xs">Type</TableHead>
+                        <TableHead className="px-3 text-xs">Rate</TableHead>
+                        <TableHead className="px-3 text-xs">
+                          Valid From
+                        </TableHead>
+                        <TableHead className="px-3 text-xs">Status</TableHead>
+                        <TableHead className="px-3 text-right text-xs">
+                          Actions
+                        </TableHead>
+                      </TableRow>
+                    </TableHeader>
                   <TableBody>
                     {taxRates.length === 0 ? (
                       <TableEmptyRow colSpan={7} />
@@ -861,33 +985,34 @@ export function FxTaxView() {
                     setRatePage(1);
                   }}
                 />
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
         </div>
       </Tabs>
 
-      {/* FX Modal */}
-      <Dialog open={fxOpen} onOpenChange={setFxOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* FX Drawer */}
+      <Sheet open={fxOpen} onOpenChange={setFxOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingFx
                 ? `Edit Exchange Rate (${editingFx.base_currency_code}/${editingFx.quote_currency_code})`
                 : "Record Exchange Rate"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               {editingFx
                 ? "Update the conversion rate or source for this currency pair."
                 : "Add a currency pair rate (e.g. 1 USD = 0.92 EUR)."}
-            </DialogDescription>
-          </DialogHeader>
-          {fxError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {fxError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveFx} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveFx} className="space-y-4 p-4">
+            {fxError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {fxError}
+              </div>
+            ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="fx-base">Base Currency</Label>
@@ -896,7 +1021,7 @@ export function FxTaxView() {
                   value={fxBase}
                   disabled={Boolean(editingFx)}
                   onChange={(e) => setFxBase(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                  className={`${QUEUE_SELECT_CLASS} w-full disabled:opacity-60`}
                 >
                   {currencies.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -912,7 +1037,7 @@ export function FxTaxView() {
                   value={fxQuote}
                   disabled={Boolean(editingFx)}
                   onChange={(e) => setFxQuote(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                  className={`${QUEUE_SELECT_CLASS} w-full disabled:opacity-60`}
                 >
                   {currencies.map((c) => (
                     <option key={c.code} value={c.code}>
@@ -945,44 +1070,48 @@ export function FxTaxView() {
                 />
               </div>
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setFxOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createFx.isPending || updateFx.isPending}
               >
                 {editingFx ? "Save Changes" : "Save Rate"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Category Modal */}
-      <Dialog open={catOpen} onOpenChange={setCatOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Category Drawer */}
+      <Sheet open={catOpen} onOpenChange={setCatOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingCat
                 ? `Edit Tax Category (${editingCat.code})`
                 : "Add Tax Category"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Define catalog tax classification.
-            </DialogDescription>
-          </DialogHeader>
-          {catError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {catError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveCategory} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveCategory} className="space-y-4 p-4">
+            {catError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {catError}
+              </div>
+            ) : null}
             {!editingCat ? (
               <div className="space-y-1.5">
                 <Label htmlFor="cat-code">Code (snake_case)</Label>
@@ -1005,44 +1134,48 @@ export function FxTaxView() {
                 required
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCatOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createCategory.isPending || updateCategory.isPending}
               >
                 {editingCat ? "Save Changes" : "Add Category"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Jurisdiction Modal */}
-      <Dialog open={jurOpen} onOpenChange={setJurOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Jurisdiction Drawer */}
+      <Sheet open={jurOpen} onOpenChange={setJurOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingJur
                 ? `Edit Jurisdiction (${editingJur.code})`
                 : "Add Tax Jurisdiction"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure country-level tax jurisdiction.
-            </DialogDescription>
-          </DialogHeader>
-          {jurError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {jurError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveJurisdiction} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveJurisdiction} className="space-y-4 p-4">
+            {jurError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {jurError}
+              </div>
+            ) : null}
             {!editingJur ? (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -1051,7 +1184,7 @@ export function FxTaxView() {
                     id="jur-country"
                     value={jurCountry}
                     onChange={(e) => setJurCountry(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                    className={`${QUEUE_SELECT_CLASS} w-full`}
                   >
                     {countries.map((c) => (
                       <option key={c.code} value={c.code}>
@@ -1089,44 +1222,48 @@ export function FxTaxView() {
               />
               Active
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setJurOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={
                   createJurisdiction.isPending || updateJurisdiction.isPending
                 }
               >
                 {editingJur ? "Save Changes" : "Add Jurisdiction"}
               </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      {/* Tax Rate Modal */}
-      <Dialog open={rateOpen} onOpenChange={setRateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {editingRate ? "Edit Tax Rate" : "Add Tax Rate"}
-            </DialogTitle>
-            <DialogDescription>
-              Rate is expressed as a decimal between 0 and 1 (e.g. 0.15 = 15%).
-            </DialogDescription>
-          </DialogHeader>
-          {rateError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {rateError}
             </div>
-          ) : null}
-          <form onSubmit={handleSaveRate} className="space-y-4">
+          </form>
+        </SheetContent>
+      </Sheet>
+
+      {/* Tax Rate Drawer */}
+      <Sheet open={rateOpen} onOpenChange={setRateOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              {editingRate ? "Edit Tax Rate" : "Add Tax Rate"}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Rate is expressed as a decimal between 0 and 1 (e.g. 0.15 = 15%).
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveRate} className="space-y-4 p-4">
+            {rateError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {rateError}
+              </div>
+            ) : null}
             {!editingRate ? (
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -1135,7 +1272,7 @@ export function FxTaxView() {
                     id="rate-jur"
                     value={rateJurId}
                     onChange={(e) => setRateJurId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                    className={`${QUEUE_SELECT_CLASS} w-full`}
                   >
                     {jurisdictions.map((j) => (
                       <option key={j.id} value={j.id}>
@@ -1150,7 +1287,7 @@ export function FxTaxView() {
                     id="rate-cat"
                     value={rateCatId}
                     onChange={(e) => setRateCatId(e.target.value)}
-                    className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                    className={`${QUEUE_SELECT_CLASS} w-full`}
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -1168,7 +1305,7 @@ export function FxTaxView() {
                   id="rate-type"
                   value={rateType}
                   onChange={(e) => setRateType(e.target.value as TaxType)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  className={`${QUEUE_SELECT_CLASS} w-full`}
                 >
                   <option value="VAT">VAT</option>
                   <option value="GST">GST</option>
@@ -1236,24 +1373,28 @@ export function FxTaxView() {
                 Active
               </label>
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setRateOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createRate.isPending || updateRate.isPending}
               >
                 {editingRate ? "Save Changes" : "Add Tax Rate"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

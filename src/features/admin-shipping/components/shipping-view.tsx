@@ -8,11 +8,17 @@ import {
   MapPin,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
   Truck,
 } from "lucide-react";
 import { toast } from "sonner";
+import { QueueErrorBanner } from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -28,13 +34,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -274,46 +279,104 @@ export function ShippingView() {
     }
   }
 
+  const isFetching =
+    carriersQuery.isFetching ||
+    zonesQuery.isFetching ||
+    methodsQuery.isFetching ||
+    ratesQuery.isFetching;
+
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Carriers",
+        value: String(carrierTotal),
+        unit: "providers",
+        icon: Truck,
+      },
+      {
+        label: "Shipping Zones",
+        value: String(zoneTotal),
+        unit: "regions",
+        icon: MapPin,
+      },
+      {
+        label: "Methods",
+        value: String(methodTotal),
+        unit: "configured",
+        icon: Globe2,
+      },
+      {
+        label: "Rate Rules",
+        value: String(rateTotal),
+        unit: "tariffs",
+        icon: DollarSign,
+      },
+    ],
+    [carrierTotal, zoneTotal, methodTotal, rateTotal],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Shipping & Carriers"
         description="Manage global carriers, shipping zones, platform shipping methods, country coverage, and zone rates."
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={() => {
+              void carriersQuery.refetch();
+              void zonesQuery.refetch();
+              void methodsQuery.refetch();
+              void ratesQuery.refetch();
+            }}
+            disabled={isFetching}
+          >
+            <RefreshCw
+              className={`size-3.5 ${isFetching ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </Button>
+        }
       />
+
+      <CompactStatStrip items={statItems} />
 
       <Tabs
         defaultValue="carriers"
         orientation="vertical"
-        className="grid gap-6 lg:grid-cols-12 lg:items-start"
+        className="grid gap-4 lg:grid-cols-12 lg:items-start"
       >
-        <Card className="p-2 lg:col-span-3">
+        <Card className="rounded-md border-border bg-card p-2 shadow-none lg:col-span-3">
           <TabsList className="flex h-auto w-full flex-col items-stretch gap-1 bg-transparent p-0">
             <TabsTrigger
               value="carriers"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Truck className="size-4" />
+              <Truck className="size-3.5" />
               Carriers
             </TabsTrigger>
             <TabsTrigger
               value="zones"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <MapPin className="size-4" />
+              <MapPin className="size-3.5" />
               Shipping Zones
             </TabsTrigger>
             <TabsTrigger
               value="methods"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <Globe2 className="size-4" />
+              <Globe2 className="size-3.5" />
               Shipping Methods
             </TabsTrigger>
             <TabsTrigger
               value="rates"
-              className="justify-start gap-2.5 px-3 py-2 text-sm data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
+              className="justify-start gap-2.5 rounded-sm px-3 py-2 text-xs data-[state=active]:bg-sidebar-accent data-[state=active]:text-sidebar-accent-foreground data-[state=active]:shadow-none"
             >
-              <DollarSign className="size-4" />
+              <DollarSign className="size-3.5" />
               Shipping Rates
             </TabsTrigger>
           </TabsList>
@@ -322,16 +385,18 @@ export function ShippingView() {
         <div className="min-w-0 lg:col-span-9">
           {/* CARRIERS TAB */}
           <TabsContent value="carriers" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <CardTitle className="text-base">Global Carriers</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="text-sm font-semibold">
+                    Global Carriers
+                  </CardTitle>
+                  <CardDescription className="text-xs">
                     Shipping carriers and tracking URL templates.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="relative w-48">
+                  <div className="relative w-52">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={carrierSearch}
@@ -340,13 +405,14 @@ export function ShippingView() {
                         setCarrierPage(1);
                       }}
                       placeholder="Search carriers..."
-                      className="h-8 pl-8 text-xs"
+                      className="h-9 rounded-md pl-8 text-xs"
                     />
                   </div>
                   {canWrite ? (
                     <Button
                       type="button"
                       size="sm"
+                      className="rounded-md text-xs"
                       onClick={() => {
                         setEditingCarrier(null);
                         setCarCode("");
@@ -357,29 +423,39 @@ export function ShippingView() {
                         setCarrierOpen(true);
                       }}
                     >
-                      <Plus className="size-4" />
+                      <Plus className="size-3.5" />
                       Add Carrier
                     </Button>
                   ) : null}
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
-                {carriersQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-36 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Code</TableHead>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Methods</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {carriersQuery.isError ? (
+                  <QueueErrorBanner
+                    error={carriersQuery.error}
+                    onRetry={() => void carriersQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {carriersQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Code</TableHead>
+                            <TableHead className="px-3 text-xs">Name</TableHead>
+                            <TableHead className="px-3 text-xs">Methods</TableHead>
+                            <TableHead className="px-3 text-xs">Status</TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {carriers.length === 0 ? (
                           <TableEmptyRow colSpan={5} />
@@ -457,24 +533,27 @@ export function ShippingView() {
                         setCarrierPage(1);
                       }}
                     />
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* ZONES TAB */}
           <TabsContent value="zones" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <CardTitle className="text-base">Shipping Zones</CardTitle>
-                  <CardDescription>
+                  <CardTitle className="text-sm font-semibold">
+                    Shipping Zones
+                  </CardTitle>
+                  <CardDescription className="text-xs">
                     Regional and international destination zones.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="relative w-48">
+                  <div className="relative w-52">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={zoneSearch}
@@ -483,13 +562,14 @@ export function ShippingView() {
                         setZonePage(1);
                       }}
                       placeholder="Search zones..."
-                      className="h-8 pl-8 text-xs"
+                      className="h-9 rounded-md pl-8 text-xs"
                     />
                   </div>
                   {canWrite ? (
                     <Button
                       type="button"
                       size="sm"
+                      className="rounded-md text-xs"
                       onClick={() => {
                         setEditingZone(null);
                         setZName("");
@@ -499,30 +579,42 @@ export function ShippingView() {
                         setZoneOpen(true);
                       }}
                     >
-                      <Plus className="size-4" />
+                      <Plus className="size-3.5" />
                       Add Zone
                     </Button>
                   ) : null}
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
-                {zonesQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-36 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Name</TableHead>
-                          <TableHead>Primary Country</TableHead>
-                          <TableHead>Areas</TableHead>
-                          <TableHead>Rates</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {zonesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={zonesQuery.error}
+                    onRetry={() => void zonesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {zonesQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">Name</TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Primary Country
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">Areas</TableHead>
+                            <TableHead className="px-3 text-xs">Rates</TableHead>
+                            <TableHead className="px-3 text-xs">Status</TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {zones.length === 0 ? (
                           <TableEmptyRow colSpan={6} />
@@ -624,26 +716,27 @@ export function ShippingView() {
                         setZonePage(1);
                       }}
                     />
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* METHODS TAB */}
           <TabsContent value="methods" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <CardTitle className="text-base">
+                  <CardTitle className="text-sm font-semibold">
                     Platform Shipping Methods
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-xs">
                     Platform-managed shipping methods and country availability.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="relative w-48">
+                  <div className="relative w-52">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={methodSearch}
@@ -652,13 +745,14 @@ export function ShippingView() {
                         setMethodPage(1);
                       }}
                       placeholder="Search methods..."
-                      className="h-8 pl-8 text-xs"
+                      className="h-9 rounded-md pl-8 text-xs"
                     />
                   </div>
                   {canWrite ? (
                     <Button
                       type="button"
                       size="sm"
+                      className="rounded-md text-xs"
                       onClick={() => {
                         setEditingMethod(null);
                         setMCarrierId("");
@@ -670,31 +764,49 @@ export function ShippingView() {
                         setMethodOpen(true);
                       }}
                     >
-                      <Plus className="size-4" />
+                      <Plus className="size-3.5" />
                       Add Method
                     </Button>
                   ) : null}
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
-                {methodsQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-36 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Method</TableHead>
-                          <TableHead>Carrier</TableHead>
-                          <TableHead>Type</TableHead>
-                          <TableHead>COD</TableHead>
-                          <TableHead>Countries</TableHead>
-                          <TableHead>Status</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {methodsQuery.isError ? (
+                  <QueueErrorBanner
+                    error={methodsQuery.error}
+                    onRetry={() => void methodsQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {methodsQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">
+                              Method
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Carrier
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">Type</TableHead>
+                            <TableHead className="px-3 text-xs">COD</TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Countries
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Status
+                            </TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {methods.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
@@ -798,27 +910,28 @@ export function ShippingView() {
                         setMethodPage(1);
                       }}
                     />
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
 
           {/* RATES TAB */}
           <TabsContent value="rates" className="mt-0">
-            <Card>
-              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <CardTitle className="text-base">
+                  <CardTitle className="text-sm font-semibold">
                     Platform Shipping Rates
                   </CardTitle>
-                  <CardDescription>
+                  <CardDescription className="text-xs">
                     Base fees, per-kg rates, free-shipping thresholds, and ETA
                     windows per method and zone.
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
-                  <div className="relative w-48">
+                  <div className="relative w-52">
                     <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
                     <Input
                       value={rateSearch}
@@ -827,13 +940,14 @@ export function ShippingView() {
                         setRatePage(1);
                       }}
                       placeholder="Search rates..."
-                      className="h-8 pl-8 text-xs"
+                      className="h-9 rounded-md pl-8 text-xs"
                     />
                   </div>
                   {canWrite ? (
                     <Button
                       type="button"
                       size="sm"
+                      className="rounded-md text-xs"
                       onClick={() => {
                         setEditingRate(null);
                         setRMethodId(allMethods[0]?.id ?? "");
@@ -848,31 +962,51 @@ export function ShippingView() {
                         setRateOpen(true);
                       }}
                     >
-                      <Plus className="size-4" />
+                      <Plus className="size-3.5" />
                       Add Rate
                     </Button>
                   ) : null}
                 </div>
               </CardHeader>
-              <CardContent className="p-0">
-                {ratesQuery.isLoading ? (
-                  <div className="p-6">
-                    <Skeleton className="h-36 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <Table>
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>Method</TableHead>
-                          <TableHead>Zone</TableHead>
-                          <TableHead>Base Fee</TableHead>
-                          <TableHead>Per kg</TableHead>
-                          <TableHead>Free Above</TableHead>
-                          <TableHead>ETA (Days)</TableHead>
-                          <TableHead className="text-right">Actions</TableHead>
-                        </TableRow>
-                      </TableHeader>
+              <CardContent className="space-y-3 p-4">
+                {ratesQuery.isError ? (
+                  <QueueErrorBanner
+                    error={ratesQuery.error}
+                    onRetry={() => void ratesQuery.refetch()}
+                  />
+                ) : null}
+                <div className="overflow-hidden rounded-md border border-border">
+                  {ratesQuery.isLoading ? (
+                    <div className="space-y-2 p-4">
+                      <Skeleton className="h-10 w-full rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ) : (
+                    <>
+                      <Table>
+                        <TableHeader className="bg-muted/40">
+                          <TableRow className="hover:bg-transparent">
+                            <TableHead className="px-3 text-xs">
+                              Method
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">Zone</TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Base Fee
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Per kg
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              Free Above
+                            </TableHead>
+                            <TableHead className="px-3 text-xs">
+                              ETA (Days)
+                            </TableHead>
+                            <TableHead className="px-3 text-right text-xs">
+                              Actions
+                            </TableHead>
+                          </TableRow>
+                        </TableHeader>
                       <TableBody>
                         {rates.length === 0 ? (
                           <TableEmptyRow colSpan={7} />
@@ -958,27 +1092,28 @@ export function ShippingView() {
                         setRatePage(1);
                       }}
                     />
-                  </>
-                )}
+                    </>
+                  )}
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
         </div>
       </Tabs>
 
-      {/* Carrier Modal */}
-      <Dialog open={carrierOpen} onOpenChange={setCarrierOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Carrier Drawer */}
+      <Sheet open={carrierOpen} onOpenChange={setCarrierOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingCarrier
                 ? `Edit Carrier (${editingCarrier.code})`
                 : "Add Carrier"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure shipping carrier details and tracking template.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1008,7 +1143,7 @@ export function ShippingView() {
                 setCarErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             {!editingCarrier ? (
               <div className="space-y-1.5">
@@ -1040,7 +1175,7 @@ export function ShippingView() {
                 placeholder="https://track.example.com/{tracking_number}"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-xs font-medium">
               <Checkbox
                 checked={carActive}
                 onCheckedChange={(v) => setCarActive(Boolean(v))}
@@ -1048,43 +1183,47 @@ export function ShippingView() {
               Active
             </label>
             {carErr ? <p className="text-xs text-destructive">{carErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCarrierOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createCarrier.isPending || updateCarrier.isPending}
               >
                 {createCarrier.isPending || updateCarrier.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Carrier"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Zone Modal */}
-      <Dialog open={zoneOpen} onOpenChange={setZoneOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Zone Drawer */}
+      <Sheet open={zoneOpen} onOpenChange={setZoneOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingZone ? `Edit Zone (${editingZone.name})` : "Add Zone"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Create or update a shipping destination zone.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1113,7 +1252,7 @@ export function ShippingView() {
                 setZErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             <div className="space-y-1.5">
               <Label htmlFor="z-name">Zone Name</Label>
@@ -1140,7 +1279,7 @@ export function ShippingView() {
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-xs font-medium">
               <Checkbox
                 checked={zActive}
                 onCheckedChange={(v) => setZActive(Boolean(v))}
@@ -1148,45 +1287,51 @@ export function ShippingView() {
               Active
             </label>
             {zErr ? <p className="text-xs text-destructive">{zErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setZoneOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createZone.isPending || updateZone.isPending}
               >
                 {createZone.isPending || updateZone.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Zone"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Zone Areas Modal */}
-      <Dialog
+      {/* Zone Areas Drawer */}
+      <Sheet
         open={Boolean(areasZone)}
         onOpenChange={(open) => !open && setAreasZone(null)}
       >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Zone Areas — {areasZone?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Zone Areas — {areasZone?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Assign countries and optional regions to this shipping zone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
             <div className="flex gap-2">
               <select
                 value={newAreaCountry}
@@ -1208,6 +1353,7 @@ export function ShippingView() {
               <Button
                 type="button"
                 size="sm"
+                className="rounded-md text-xs"
                 onClick={() => {
                   setAreaDraft((prev) => [
                     ...prev,
@@ -1222,7 +1368,7 @@ export function ShippingView() {
                 Add
               </Button>
             </div>
-            <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
+            <div className="max-h-80 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
               {areaDraft.length === 0 ? (
                 <p className="py-4 text-center text-xs text-muted-foreground">
                   No areas added.
@@ -1250,16 +1396,20 @@ export function ShippingView() {
                 ))
               )}
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setAreasZone(null)}
               >
                 Cancel
               </Button>
               <Button
                 type="button"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={putZoneAreas.isPending}
                 onClick={async () => {
                   if (!areasZone) return;
@@ -1280,31 +1430,31 @@ export function ShippingView() {
               >
                 {putZoneAreas.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Areas"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Method Modal */}
-      <Dialog open={methodOpen} onOpenChange={setMethodOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Method Drawer */}
+      <Sheet open={methodOpen} onOpenChange={setMethodOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingMethod
                 ? `Edit Method (${editingMethod.name})`
                 : "Add Platform Shipping Method"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure a platform-managed shipping method.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1337,7 +1487,7 @@ export function ShippingView() {
                 setMErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             <div className="space-y-1.5">
               <Label htmlFor="m-name">Method Name</Label>
@@ -1383,14 +1533,14 @@ export function ShippingView() {
               </div>
             </div>
             <div className="flex items-center gap-6">
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-xs font-medium">
                 <Checkbox
                   checked={mCod}
                   onCheckedChange={(v) => setMCod(Boolean(v))}
                 />
                 Supports COD
               </label>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-xs font-medium">
                 <Checkbox
                   checked={mActive}
                   onCheckedChange={(v) => setMActive(Boolean(v))}
@@ -1399,124 +1549,134 @@ export function ShippingView() {
               </label>
             </div>
             {mErr ? <p className="text-xs text-destructive">{mErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setMethodOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createMethod.isPending || updateMethod.isPending}
               >
                 {createMethod.isPending || updateMethod.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Method"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Method Countries Modal */}
-      <Dialog
+      {/* Method Countries Drawer */}
+      <Sheet
         open={Boolean(countriesMethod)}
         onOpenChange={(open) => !open && setCountriesMethod(null)}
       >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               Country Coverage — {countriesMethod?.name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Select countries where this shipping method is available.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="max-h-64 grid grid-cols-2 gap-2 overflow-y-auto rounded-md border border-border p-3">
-            {countries.map((c) => {
-              const checked = selectedMethodCountries.has(c.code);
-              return (
-                <label
-                  key={c.code}
-                  className="flex cursor-pointer items-center gap-2 text-xs"
-                >
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={(v) => {
-                      setSelectedMethodCountries((prev) => {
-                        const next = new Set(prev);
-                        if (v) next.add(c.code);
-                        else next.delete(c.code);
-                        return next;
-                      });
-                    }}
-                  />
-                  <span className="truncate">
-                    <strong className="font-mono">{c.code}</strong> {c.name}
-                  </span>
-                </label>
-              );
-            })}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
+            <div className="max-h-96 grid grid-cols-2 gap-2 overflow-y-auto rounded-md border border-border p-3">
+              {countries.map((c) => {
+                const checked = selectedMethodCountries.has(c.code);
+                return (
+                  <label
+                    key={c.code}
+                    className="flex cursor-pointer items-center gap-2 text-xs"
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={(v) => {
+                        setSelectedMethodCountries((prev) => {
+                          const next = new Set(prev);
+                          if (v) next.add(c.code);
+                          else next.delete(c.code);
+                          return next;
+                        });
+                      }}
+                    />
+                    <span className="truncate">
+                      <strong className="font-mono">{c.code}</strong> {c.name}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
+                onClick={() => setCountriesMethod(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={putMethodCountries.isPending}
+                onClick={async () => {
+                  if (!countriesMethod) return;
+                  try {
+                    await putMethodCountries.mutateAsync({
+                      id: countriesMethod.id,
+                      items: [...selectedMethodCountries].map((code) => ({
+                        country_code: code,
+                        is_active: true,
+                      })),
+                    });
+                    toast.success("Updated method country coverage.");
+                    setCountriesMethod(null);
+                  } catch (err) {
+                    toast.error(formatError(err));
+                  }
+                }}
+              >
+                {putMethodCountries.isPending ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Coverage"
+                )}
+              </Button>
+            </div>
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCountriesMethod(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              disabled={putMethodCountries.isPending}
-              onClick={async () => {
-                if (!countriesMethod) return;
-                try {
-                  await putMethodCountries.mutateAsync({
-                    id: countriesMethod.id,
-                    items: [...selectedMethodCountries].map((code) => ({
-                      country_code: code,
-                      is_active: true,
-                    })),
-                  });
-                  toast.success("Updated method country coverage.");
-                  setCountriesMethod(null);
-                } catch (err) {
-                  toast.error(formatError(err));
-                }
-              }}
-            >
-              {putMethodCountries.isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Saving
-                </>
-              ) : (
-                "Save Coverage"
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Rate Modal */}
-      <Dialog open={rateOpen} onOpenChange={setRateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Rate Drawer */}
+      <Sheet open={rateOpen} onOpenChange={setRateOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingRate ? "Edit Shipping Rate" : "Add Shipping Rate"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure shipping fee rules per method and zone.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1557,7 +1717,7 @@ export function ShippingView() {
                 setRErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             {!editingRate ? (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1670,31 +1830,35 @@ export function ShippingView() {
               </div>
             </div>
             {rErr ? <p className="text-xs text-destructive">{rErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setRateOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createRate.isPending || updateRate.isPending}
               >
                 {createRate.isPending || updateRate.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Rate"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

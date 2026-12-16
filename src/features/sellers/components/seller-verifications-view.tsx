@@ -22,13 +22,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -121,17 +120,17 @@ export function SellerVerificationsView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>No Seller Store Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">No Seller Store Found</CardTitle>
+          <CardDescription className="text-xs">
             Create your seller store first before submitting KYC verifications.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">
-              <Store className="mr-2 size-4" />
+              <Store className="mr-1.5 size-3.5" />
               Go to Store Onboarding
             </Link>
           </Button>
@@ -143,7 +142,7 @@ export function SellerVerificationsView() {
   const canSubmit = seller.verification_status !== "approved";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="KYC Verifications"
         description="Upload required business documents and submit your store for platform approval."
@@ -152,20 +151,15 @@ export function SellerVerificationsView() {
             <StatusBadge status={seller.verification_status} />
             {canSubmit ? (
               <Button
+                size="sm"
+                className="rounded-md text-xs"
+                loading={submitVerificationMutation.isPending}
                 onClick={handleSubmitVerification}
-                disabled={submitVerificationMutation.isPending}
               >
-                {submitVerificationMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Submitting...
-                  </>
-                ) : (
-                  <>
-                    <Send className="mr-2 size-4" />
-                    Submit for Verification
-                  </>
-                )}
+                {!submitVerificationMutation.isPending ? (
+                  <Send className="size-3.5" />
+                ) : null}
+                Submit for Verification
               </Button>
             ) : null}
           </div>
@@ -173,37 +167,42 @@ export function SellerVerificationsView() {
       />
 
       {seller.verification_status === "rejected" && seller.rejection_reason ? (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">
+        <div className="rounded-md border border-destructive/30 bg-destructive/10 p-4 text-xs text-destructive">
           <strong>Previous submission rejected:</strong> {seller.rejection_reason}
         </div>
       ) : null}
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-4">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="flex flex-row items-center justify-between gap-4 border-b border-border px-4 py-3">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <FileCheck2 className="size-4" />
               Uploaded KYC Documents
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs">
               Supporting trade license, tax certificates, owner ID, and bank proof files.
             </CardDescription>
           </div>
-          <Button onClick={() => setUploadOpen(true)}>
-            <Plus className="mr-2 size-4" />
+          <Button
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={() => setUploadOpen(true)}
+          >
+            <Plus className="size-3.5" />
             Upload Document
           </Button>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Document Type</TableHead>
-                <TableHead>Filename</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Uploaded</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Document Type</TableHead>
+                  <TableHead className="px-3 text-xs">Filename</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-xs">Uploaded</TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {documents.length === 0 ? (
                 <TableEmptyRow colSpan={4} message="No KYC documents uploaded yet." />
@@ -225,27 +224,31 @@ export function SellerVerificationsView() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Verification Submission History</CardTitle>
-          <CardDescription>
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="text-sm font-semibold">
+            Verification Submission History
+          </CardTitle>
+          <CardDescription className="text-xs">
             Audit trail of verification snapshots reviewed by platform compliance.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>ID</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Submitted</TableHead>
-                <TableHead>Reviewed</TableHead>
-                <TableHead>Review Note</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">ID</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-xs">Submitted</TableHead>
+                  <TableHead className="px-3 text-xs">Reviewed</TableHead>
+                  <TableHead className="px-3 text-xs">Review Note</TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {(verificationsQuery.data ?? []).length === 0 ? (
                 <TableEmptyRow colSpan={5} message="No verification submissions found." />
@@ -272,18 +275,19 @@ export function SellerVerificationsView() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 
-      <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Upload KYC Document</DialogTitle>
-            <DialogDescription>
+      <Sheet open={uploadOpen} onOpenChange={setUploadOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Upload KYC Document</SheetTitle>
+            <SheetDescription className="text-xs">
               Attach a PDF, JPEG, PNG, or WebP document for compliance verification.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleUpload} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleUpload} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Document Type *</Label>
               <SearchableSelect
@@ -305,31 +309,31 @@ export function SellerVerificationsView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setUploadOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={uploadDocMutation.isPending}>
-                {uploadDocMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Uploading...
-                  </>
-                ) : (
-                  <>
-                    <UploadCloud className="mr-2 size-4" />
-                    Upload Document
-                  </>
-                )}
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={uploadDocMutation.isPending}
+              >
+                {!uploadDocMutation.isPending ? (
+                  <UploadCloud className="size-3.5" />
+                ) : null}
+                Upload Document
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
