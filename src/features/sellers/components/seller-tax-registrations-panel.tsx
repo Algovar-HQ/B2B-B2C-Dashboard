@@ -16,13 +16,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -250,17 +249,17 @@ export function SellerTaxRegistrationsPanel({
         </div>
       </CardContent>
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editing ? "Edit Tax Registration" : "Add Tax Registration"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Updating country, type, or tax ID resets verification status to pending.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Country *</Label>
               <SearchableSelect
@@ -311,21 +310,28 @@ export function SellerTaxRegistrationsPanel({
               </Label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={isSaving}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={isSaving}
+              >
                 {editing ? "Save Changes" : "Add Registration"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleting)}

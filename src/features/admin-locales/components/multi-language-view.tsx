@@ -25,13 +25,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -387,20 +386,20 @@ export function MultiLanguageView() {
         </CardContent>
       </Card>
 
-      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Add Supported Language</DialogTitle>
-            <DialogDescription>
+      <Sheet open={createOpen} onOpenChange={setCreateOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Add Supported Language</SheetTitle>
+            <SheetDescription className="text-xs">
               Enter the display name and select a standard language code.
-            </DialogDescription>
-          </DialogHeader>
-          {createError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {createError}
-            </div>
-          ) : null}
-          <form onSubmit={handleCreate} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreate} className="space-y-4 p-4">
+            {createError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {createError}
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="create-locale-name">Language Name</Label>
               <Input
@@ -434,23 +433,30 @@ export function MultiLanguageView() {
               />
               Set as Default Language
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCreateOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={createMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={createMutation.isPending}
+              >
                 Add Language
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      <Dialog
+      <Sheet
         open={Boolean(editingLocale)}
         onOpenChange={(open) => {
           if (!open) {
@@ -459,21 +465,21 @@ export function MultiLanguageView() {
           }
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Language</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Edit Language</SheetTitle>
+            <SheetDescription className="text-xs">
               {editingLocale
                 ? `Update settings for "${editingLocale.code}".`
                 : ""}
-            </DialogDescription>
-          </DialogHeader>
-          {editError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {editError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveEdit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveEdit} className="space-y-4 p-4">
+            {editError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {editError}
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="edit-locale-name">Language Name</Label>
               <Input
@@ -521,21 +527,28 @@ export function MultiLanguageView() {
                 </label>
               </>
             ) : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setEditingLocale(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={updateMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={updateMutation.isPending}
+              >
                 Save Changes
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deletingLocale)}

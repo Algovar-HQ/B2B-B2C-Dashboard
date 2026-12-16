@@ -17,13 +17,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -353,15 +352,17 @@ export function SellerSuppliersView() {
         </CardContent>
       </Card>
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editing ? "Edit Supplier" : "Add Supplier"}</DialogTitle>
-            <DialogDescription>
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              {editing ? "Edit Supplier" : "Add Supplier"}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Provide supplier contact details and country-scoped tax ID if available.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sup_name">Supplier Name *</Label>
@@ -453,21 +454,28 @@ export function SellerSuppliersView() {
               </Label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={isSaving}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={isSaving}
+              >
                 {editing ? "Save Changes" : "Create Supplier"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleting)}

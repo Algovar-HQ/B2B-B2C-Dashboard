@@ -39,13 +39,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -743,26 +742,26 @@ export function CategoriesView() {
         </CardContent>
       </Card>
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingCat
                 ? `Edit Category (${editingCat.name})`
                 : catParentId
                   ? "Add Subcategory"
                   : "Add Root Category"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure category hierarchy, URL slug, image, and display order.
-            </DialogDescription>
-          </DialogHeader>
-          {catError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {catError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveCategory} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveCategory} className="space-y-4 p-4">
+            {catError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {catError}
+              </div>
+            ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="cat-name">Name</Label>
@@ -845,16 +844,20 @@ export function CategoriesView() {
               />
               Active
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={
                   createCategory.isPending ||
                   updateCategory.isPending ||
@@ -863,10 +866,10 @@ export function CategoriesView() {
               >
                 {editingCat ? "Save Changes" : "Add Category"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

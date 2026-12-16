@@ -26,13 +26,12 @@ import { TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -354,16 +353,20 @@ export function QuestionsView() {
         </CardContent>
       </Card>
 
-      <Dialog
+      <Sheet
         open={Boolean(selected)}
         onOpenChange={(open) => !open && setSelected(null)}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Moderate Product Question</DialogTitle>
-            <DialogDescription>{selected?.product_name}</DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSave} className="space-y-4">
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Moderate Product Question
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              {selected?.product_name}
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSave} className="space-y-4 p-4">
             <div className="rounded-md border border-border bg-muted/30 p-3 text-xs">
               {selected?.question}
             </div>
@@ -386,27 +389,34 @@ export function QuestionsView() {
                 id="q-answer"
                 value={answer}
                 onChange={(e) => setAnswer(e.target.value)}
-                rows={3}
+                rows={4}
                 placeholder="Optional answer..."
                 className={QUEUE_TEXTAREA_CLASS}
               />
             </div>
             {error ? <p className="text-xs text-destructive">{error}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setSelected(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={moderate.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={moderate.isPending}
+              >
                 Save Changes
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

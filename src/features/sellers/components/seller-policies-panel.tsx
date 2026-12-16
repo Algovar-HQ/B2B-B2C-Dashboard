@@ -13,13 +13,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -151,15 +150,15 @@ export function SellerPoliciesPanel({
         </div>
       </CardContent>
 
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Publish Store Policy</DialogTitle>
-            <DialogDescription>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Publish Store Policy</SheetTitle>
+            <SheetDescription className="text-xs">
               Publishing increments the version number automatically for the selected policy type.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handlePublish} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handlePublish} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Policy Type *</Label>
               <SearchableSelect
@@ -198,21 +197,28 @@ export function SellerPoliciesPanel({
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={createMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={createMutation.isPending}
+              >
                 Publish Version
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </Card>
   );
 }

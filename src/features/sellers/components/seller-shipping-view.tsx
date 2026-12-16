@@ -25,13 +25,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -398,15 +397,18 @@ export function SellerShippingView() {
         </CardContent>
       </Card>
 
-      {/* Create / Edit Method Dialog */}
-      <Dialog open={methodOpen} onOpenChange={setMethodOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>
+      {/* Create / Edit Method Drawer */}
+      <Sheet open={methodOpen} onOpenChange={setMethodOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingMethod ? "Edit Shipping Method" : "New Shipping Method"}
-            </DialogTitle>
-          </DialogHeader>
-          <form onSubmit={handleSaveMethod} className="space-y-4">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
+              Configure carrier, delivery type, COD support, and active state.
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveMethod} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Name *</Label>
               <Input
@@ -461,42 +463,47 @@ export function SellerShippingView() {
                 Active
               </label>
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setMethodOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createMethod.isPending || updateMethod.isPending}
               >
                 Save Method
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Countries Dialog */}
-      <Dialog
+      {/* Countries Drawer */}
+      <Sheet
         open={Boolean(countriesTarget)}
         onOpenChange={(open) => {
           if (!open) setCountriesTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               Country Coverage — {countriesTarget?.name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Select all destination countries served by this shipping method.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto rounded-md border p-3">
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
+          <div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto rounded-md border p-3">
             {(options?.countries ?? []).map((c) => {
               const checked = selectedCountries.includes(c.code);
               return (
@@ -521,40 +528,47 @@ export function SellerShippingView() {
               );
             })}
           </div>
-          <DialogFooter>
+          <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
               onClick={() => setCountriesTarget(null)}
             >
               Cancel
             </Button>
             <Button
+              size="sm"
+              className="rounded-md text-xs"
               onClick={handleSaveCountries}
               disabled={replaceCountries.isPending}
             >
               Save Countries
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
-      {/* Rates Dialog */}
-      <Dialog
+      {/* Rates Drawer */}
+      <Sheet
         open={Boolean(ratesTarget)}
         onOpenChange={(open) => {
           if (!open) setRatesTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-4xl">
-          <DialogHeader>
-            <DialogTitle>Zone Rates — {ratesTarget?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-3xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Zone Rates — {ratesTarget?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure base fee, per-kg fee, free-shipping threshold, and
               delivery window per zone and currency.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveRates} className="space-y-3">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveRates} className="space-y-3 p-4">
             {rates.map((r, idx) => (
               <div
                 key={idx}
@@ -678,21 +692,28 @@ export function SellerShippingView() {
               <Plus className="mr-1.5 h-4 w-4" />
               Add Rate Row
             </Button>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setRatesTarget(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={replaceRates.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={replaceRates.isPending}
+              >
                 Save Rates
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

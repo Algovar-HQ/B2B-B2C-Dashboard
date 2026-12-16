@@ -28,13 +28,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -678,18 +677,18 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
         </Card>
       </div>
 
-      <Dialog open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
-        <DialogContent className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={variantDialogOpen} onOpenChange={setVariantDialogOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingVariant ? "Edit Listing Variant" : "Add Listing Variant"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Prices are validated against the selected currency&apos;s
               minor-unit scale. Quantities respect unit fraction rules.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveVariant} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveVariant} className="space-y-4 p-4">
             {!editingVariant && (
               <div className="space-y-2">
                 <Label>Master Product Variant *</Label>
@@ -834,27 +833,31 @@ export function SellerListingDetailView({ listingId }: { listingId: string }) {
               </label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setVariantDialogOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createVariant.isPending || updateVariant.isPending}
               >
                 {(createVariant.isPending || updateVariant.isPending) && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="size-3.5 animate-spin" />
                 )}
                 {editingVariant ? "Save Variant" : "Add Variant"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

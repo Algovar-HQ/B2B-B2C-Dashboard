@@ -22,13 +22,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -280,15 +279,15 @@ export function SellerVerificationsView() {
         </CardContent>
       </Card>
 
-      <Dialog open={uploadOpen} onOpenChange={setUploadOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Upload KYC Document</DialogTitle>
-            <DialogDescription>
+      <Sheet open={uploadOpen} onOpenChange={setUploadOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Upload KYC Document</SheetTitle>
+            <SheetDescription className="text-xs">
               Attach a PDF, JPEG, PNG, or WebP document for compliance verification.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleUpload} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleUpload} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Document Type *</Label>
               <SearchableSelect
@@ -310,31 +309,31 @@ export function SellerVerificationsView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setUploadOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={uploadDocMutation.isPending}>
-                {uploadDocMutation.isPending ? (
-                  <>
-                    <Loader2 className="mr-2 size-4 animate-spin" />
-                    Uploading...
-                  </>
-                ) : (
-                  <>
-                    <UploadCloud className="mr-2 size-4" />
-                    Upload Document
-                  </>
-                )}
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={uploadDocMutation.isPending}
+              >
+                {!uploadDocMutation.isPending ? (
+                  <UploadCloud className="size-3.5" />
+                ) : null}
+                Upload Document
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

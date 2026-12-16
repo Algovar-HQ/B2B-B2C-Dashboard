@@ -16,13 +16,12 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -340,15 +339,15 @@ export function SellerTeamView() {
         </CardContent>
       </Card>
 
-      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Invite Team Member</DialogTitle>
-            <DialogDescription>
+      <Sheet open={inviteOpen} onOpenChange={setInviteOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Invite Team Member</SheetTitle>
+            <SheetDescription className="text-xs">
               Send an onboarding invitation to a new store manager or staff member.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSendInvite} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSendInvite} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="invite_email">Email Address *</Label>
               <Input
@@ -374,36 +373,43 @@ export function SellerTeamView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setInviteOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={createInviteMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={createInviteMutation.isPending}
+              >
                 Send Invitation
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      <Dialog
+      <Sheet
         open={Boolean(editingMember)}
         onOpenChange={(open) => {
           if (!open) setEditingMember(null);
         }}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Edit Team Member</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Edit Team Member</SheetTitle>
+            <SheetDescription className="text-xs">
               Update role or access status for {editingMember?.full_name}.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveMember} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveMember} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label>Role</Label>
               <SearchableSelect
@@ -424,21 +430,28 @@ export function SellerTeamView() {
               />
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setEditingMember(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={updateMemberMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={updateMemberMutation.isPending}
+              >
                 Save Changes
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(removingMember)}

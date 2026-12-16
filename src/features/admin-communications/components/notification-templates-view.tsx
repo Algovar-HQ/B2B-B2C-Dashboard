@@ -31,13 +31,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -459,23 +458,23 @@ export function NotificationTemplatesView() {
         </CardContent>
       </Card>
 
-      {/* Create / Edit Modal */}
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent className="max-w-xl">
-          <DialogHeader>
-            <DialogTitle>
+      {/* Create / Edit Drawer */}
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editing ? `Edit Template (${editing.code})` : "Add Template"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Use {"{{variable}}"} placeholders for dynamic values.
-            </DialogDescription>
-          </DialogHeader>
-          {modalError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {modalError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSave} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSave} className="space-y-4 p-4">
+            {modalError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {modalError}
+              </div>
+            ) : null}
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="tpl-code">Code (snake_case)</Label>
@@ -497,7 +496,7 @@ export function NotificationTemplatesView() {
                   onChange={(e) =>
                     setChannel(e.target.value as NotificationChannel)
                   }
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                  className={`${QUEUE_SELECT_CLASS} w-full disabled:opacity-60`}
                 >
                   <option value="email">email</option>
                   <option value="sms">sms</option>
@@ -512,7 +511,7 @@ export function NotificationTemplatesView() {
                   value={locale}
                   disabled={Boolean(editing)}
                   onChange={(e) => setLocale(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                  className={`${QUEUE_SELECT_CLASS} w-full disabled:opacity-60`}
                 >
                   {locales.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -535,7 +534,7 @@ export function NotificationTemplatesView() {
               <Label htmlFor="tpl-body">Body</Label>
               <textarea
                 id="tpl-body"
-                rows={5}
+                rows={6}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="Hi {{name}}, your order is confirmed."
@@ -550,47 +549,51 @@ export function NotificationTemplatesView() {
               />
               Active
             </label>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createTpl.isPending || updateTpl.isPending}
               >
                 {editing ? "Save Changes" : "Create Template"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Preview / Test Send Modal */}
-      <Dialog
+      {/* Preview / Test Send Drawer */}
+      <Sheet
         open={Boolean(previewTarget)}
         onOpenChange={(open) => {
           if (!open) setPreviewTarget(null);
         }}
       >
-        <DialogContent className="max-w-xl">
-          <DialogHeader>
-            <DialogTitle>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               Preview Template — {previewTarget?.code} ({previewTarget?.locale})
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Provide sample JSON variables to render the template and optionally send a test email.
-            </DialogDescription>
-          </DialogHeader>
-          {previewError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {previewError}
-            </div>
-          ) : null}
-          <form onSubmit={handlePreview} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handlePreview} className="space-y-4 p-4">
+            {previewError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {previewError}
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="tpl-vars">Variables (JSON)</Label>
               <textarea
@@ -634,21 +637,28 @@ export function NotificationTemplatesView() {
                 ) : null}
               </div>
             ) : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setPreviewTarget(null)}
               >
                 Close
               </Button>
-              <Button type="submit" loading={previewTpl.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={previewTpl.isPending}
+              >
                 {testEmail.trim() ? "Render & Send Test" : "Render Preview"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

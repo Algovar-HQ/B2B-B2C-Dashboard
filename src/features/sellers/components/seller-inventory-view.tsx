@@ -28,13 +28,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -844,17 +843,17 @@ export function SellerInventoryView() {
         </div>
       </Tabs>
 
-      {/* Adjust Stock Dialog */}
-      <Dialog open={adjustOpen} onOpenChange={setAdjustOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Manual Stock Adjustment</DialogTitle>
-            <DialogDescription>
+      {/* Adjust Stock Drawer */}
+      <Sheet open={adjustOpen} onOpenChange={setAdjustOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Manual Stock Adjustment</SheetTitle>
+            <SheetDescription className="text-xs">
               Updates inventory level and writes an immutable audit entry in
               stock movements.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleAdjust} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleAdjust} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Warehouse *</Label>
               <SearchableSelect
@@ -899,40 +898,47 @@ export function SellerInventoryView() {
                 placeholder="e.g. Opening stock / Cycle count"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setAdjustOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={adjustMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={adjustMutation.isPending}
+              >
                 {adjustMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Apply Adjustment
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Reorder Point Dialog */}
-      <Dialog
+      {/* Reorder Point Drawer */}
+      <Sheet
         open={Boolean(reorderTarget)}
         onOpenChange={(open) => {
           if (!open) setReorderTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Update Reorder Point</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-sm">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">Update Reorder Point</SheetTitle>
+            <SheetDescription className="text-xs">
               {reorderTarget?.sku} @ {reorderTarget?.warehouse_name}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSaveReorder} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveReorder} className="space-y-4 p-4">
             <div className="space-y-2">
               <Label>Reorder Point (leave blank to clear)</Label>
               <Input
@@ -941,32 +947,41 @@ export function SellerInventoryView() {
                 placeholder="e.g. 10"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setReorderTarget(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={reorderMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={reorderMutation.isPending}
+              >
                 Save
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Create Supplier PO Dialog */}
-      <Dialog open={poOpen} onOpenChange={setPoOpen}>
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>New Supplier Purchase Order</DialogTitle>
-            <DialogDescription>
+      {/* Create Supplier PO Drawer */}
+      <Sheet open={poOpen} onOpenChange={setPoOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              New Supplier Purchase Order
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Record inbound stock order with currency &amp; FX snapshot.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreatePo} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreatePo} className="space-y-4 p-4">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label>Supplier *</Label>
@@ -1097,41 +1112,50 @@ export function SellerInventoryView() {
                 placeholder="Optional PO notes"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setPoOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createPoMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={createPoMutation.isPending}
+              >
                 {createPoMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Create PO
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Receive Goods (GRN) Dialog */}
-      <Dialog
+      {/* Receive Goods (GRN) Drawer */}
+      <Sheet
         open={Boolean(grnTarget)}
         onOpenChange={(open) => {
           if (!open) setGrnTarget(null);
         }}
       >
-        <DialogContent className="sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Receive Goods — {grnTarget?.po_number}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Receive Goods — {grnTarget?.po_number}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               received_qty must equal accepted_qty + rejected_qty. Accepted
               quantities increment warehouse on_hand atomically.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleCreateGrn} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleCreateGrn} className="space-y-4 p-4">
             <div className="grid grid-cols-[1fr_90px_90px_90px] gap-2 px-1 text-xs font-medium text-muted-foreground">
               <span>SKU (Remaining)</span>
               <span>Received</span>
@@ -1192,24 +1216,31 @@ export function SellerInventoryView() {
                 placeholder="Optional inspection note"
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setGrnTarget(null)}
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={createGrnMutation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={createGrnMutation.isPending}
+              >
                 {createGrnMutation.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Post GRN
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

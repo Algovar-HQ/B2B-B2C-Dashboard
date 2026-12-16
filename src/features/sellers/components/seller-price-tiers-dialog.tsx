@@ -5,13 +5,12 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { ListingVariantDto } from "../api/seller-listings.api";
@@ -87,112 +86,124 @@ export function SellerPriceTiersDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>Quantity-Break Price Tiers</DialogTitle>
-          <DialogDescription>
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+        <SheetHeader className="border-b border-border">
+          <SheetTitle className="text-base">
+            Quantity-Break Price Tiers
+          </SheetTitle>
+          <SheetDescription className="text-xs">
             {variant
               ? `${variant.product_variant_name} (${variant.sku}) · Currency: ${variant.currency_code} (${variant.currency_minor_unit} decimals). Enter tiers in strictly ascending min_qty order.`
               : "Configure wholesale volume pricing breaks."}
-          </DialogDescription>
-        </DialogHeader>
+          </SheetDescription>
+        </SheetHeader>
 
-        {tiersQuery.isLoading ? (
-          <div className="flex h-32 items-center justify-center">
-            <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-          </div>
-        ) : (
-          <form onSubmit={handleSave} className="space-y-4">
-            <div className="space-y-2">
-              {rows.length === 0 ? (
-                <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
-                  No volume tiers configured. Add a tier to offer discounted
-                  unit prices for larger orders.
-                </p>
-              ) : (
-                <>
-                  <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 text-xs font-medium text-muted-foreground">
-                    <Label>Min Qty ({variant?.unit_code})</Label>
-                    <Label>Unit Price ({variant?.currency_code})</Label>
-                    <span className="w-8" />
-                  </div>
-                  {rows.map((row, idx) => (
-                    <div
-                      key={idx}
-                      className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
-                    >
-                      <Input
-                        value={row.min_qty}
-                        placeholder="e.g. 10"
-                        onChange={(e) =>
-                          setRows((prev) =>
-                            prev.map((item, i) =>
-                              i === idx
-                                ? { ...item, min_qty: e.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                      <Input
-                        value={row.unit_price}
-                        placeholder="e.g. 125.00"
-                        onChange={(e) =>
-                          setRows((prev) =>
-                            prev.map((item, i) =>
-                              i === idx
-                                ? { ...item, unit_price: e.target.value }
-                                : item,
-                            ),
-                          )
-                        }
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="text-destructive hover:text-destructive"
-                        onClick={() =>
-                          setRows((prev) => prev.filter((_, i) => i !== idx))
-                        }
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ))}
-                </>
-              )}
+        <div className="p-4">
+          {tiersQuery.isLoading ? (
+            <div className="flex h-32 items-center justify-center">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
+          ) : (
+            <form onSubmit={handleSave} className="space-y-4">
+              <div className="space-y-2">
+                {rows.length === 0 ? (
+                  <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">
+                    No volume tiers configured. Add a tier to offer discounted
+                    unit prices for larger orders.
+                  </p>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-[1fr_1fr_auto] gap-2 px-1 text-xs font-medium text-muted-foreground">
+                      <Label>Min Qty ({variant?.unit_code})</Label>
+                      <Label>Unit Price ({variant?.currency_code})</Label>
+                      <span className="w-8" />
+                    </div>
+                    {rows.map((row, idx) => (
+                      <div
+                        key={idx}
+                        className="grid grid-cols-[1fr_1fr_auto] items-center gap-2"
+                      >
+                        <Input
+                          value={row.min_qty}
+                          placeholder="e.g. 10"
+                          onChange={(e) =>
+                            setRows((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, min_qty: e.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                        <Input
+                          value={row.unit_price}
+                          placeholder="e.g. 125.00"
+                          onChange={(e) =>
+                            setRows((prev) =>
+                              prev.map((item, i) =>
+                                i === idx
+                                  ? { ...item, unit_price: e.target.value }
+                                  : item,
+                              ),
+                            )
+                          }
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="text-destructive hover:text-destructive"
+                          onClick={() =>
+                            setRows((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </>
+                )}
+              </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleAddRow}
-            >
-              <Plus className="mr-1.5 h-4 w-4" />
-              Add Tier
-            </Button>
-
-            <DialogFooter>
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => onOpenChange(false)}
+                size="sm"
+                className="rounded-md text-xs"
+                onClick={handleAddRow}
               >
-                Cancel
+                <Plus className="size-3.5" />
+                Add Tier
               </Button>
-              <Button type="submit" disabled={replaceTiers.isPending}>
-                {replaceTiers.isPending && (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                )}
-                Save Tiers
-              </Button>
-            </DialogFooter>
-          </form>
-        )}
-      </DialogContent>
-    </Dialog>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-md text-xs"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="rounded-md text-xs"
+                  disabled={replaceTiers.isPending}
+                >
+                  {replaceTiers.isPending && (
+                    <Loader2 className="size-3.5 animate-spin" />
+                  )}
+                  Save Tiers
+                </Button>
+              </div>
+            </form>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

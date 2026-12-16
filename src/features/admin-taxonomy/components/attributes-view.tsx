@@ -28,13 +28,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -423,24 +422,24 @@ export function AttributesView() {
         </CardContent>
       </Card>
 
-      <Dialog open={attrModalOpen} onOpenChange={setAttrModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={attrModalOpen} onOpenChange={setAttrModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingAttr
                 ? `Edit Attribute (${editingAttr.code})`
                 : "Add Attribute"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Define attribute code, display name, and input type.
-            </DialogDescription>
-          </DialogHeader>
-          {attrError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {attrError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveAttr} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSaveAttr} className="space-y-4 p-4">
+            {attrError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {attrError}
+              </div>
+            ) : null}
             {!editingAttr ? (
               <div className="space-y-1.5">
                 <Label htmlFor="attr-code">Code (snake_case)</Label>
@@ -482,165 +481,175 @@ export function AttributesView() {
                 </select>
               </div>
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setAttrModalOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 loading={createAttr.isPending || updateAttr.isPending}
               >
                 {editingAttr ? "Save Changes" : "Add Attribute"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      <Dialog
+      <Sheet
         open={Boolean(optionsAttr)}
         onOpenChange={(open) => {
           if (!open) setOptionsAttrId(null);
         }}
       >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Options — {optionsAttr?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Options — {optionsAttr?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Add, edit, or remove selectable values for {optionsAttr?.code}.
-            </DialogDescription>
-          </DialogHeader>
-          {optError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {optError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSaveOption} className="flex items-end gap-2">
-            <div className="flex-1 space-y-1">
-              <Label htmlFor="opt-val">Value</Label>
-              <Input
-                id="opt-val"
-                value={optValue}
-                onChange={(e) => setOptValue(e.target.value)}
-                placeholder="220V"
-                required
-              />
-            </div>
-            <div className="w-20 space-y-1">
-              <Label htmlFor="opt-sort">Order</Label>
-              <Input
-                id="opt-sort"
-                type="number"
-                min={0}
-                value={optSort}
-                onChange={(e) => setOptSort(Number(e.target.value))}
-              />
-            </div>
-            <Button
-              type="submit"
-              size="sm"
-              loading={createOption.isPending || updateOption.isPending}
-            >
-              {editingOption ? "Save" : "Add"}
-            </Button>
-            {editingOption ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setEditingOption(null);
-                  setOptValue("");
-                  setOptSort(0);
-                }}
-              >
-                Cancel
-              </Button>
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
+            {optError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {optError}
+              </div>
             ) : null}
-          </form>
-          <div className="overflow-hidden rounded-md border border-border">
-            <Table>
-              <TableHeader className="bg-muted/40">
-                <TableRow className="hover:bg-transparent">
-                  <TableHead className="px-3 text-xs">Value</TableHead>
-                  <TableHead className="px-3 text-xs">Order</TableHead>
-                  <TableHead className="px-3 text-right text-xs">
-                    Actions
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {optionItems.length === 0 ? (
-                  <TableEmptyRow colSpan={3} />
-                ) : (
-                  optionItems.map((o) => (
-                    <TableRow key={o.id}>
-                      <TableCell className="px-3 py-2.5 font-medium">
-                        {o.value}
-                      </TableCell>
-                      <TableCell className="px-3 py-2.5 font-mono text-xs tabular-nums">
-                        {o.sort_order}
-                      </TableCell>
-                      <TableCell className="px-3 py-2.5 text-right">
-                        <div className="inline-flex items-center justify-end gap-1">
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            className="rounded-md text-xs"
-                            title="Edit option"
-                            aria-label="Edit option"
-                            onClick={() => {
-                              setEditingOption(o);
-                              setOptValue(o.value);
-                              setOptSort(o.sort_order);
-                            }}
-                          >
-                            <Pencil className="size-3.5" />
-                          </Button>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="ghost"
-                            className="rounded-md text-xs"
-                            title="Delete option"
-                            aria-label="Delete option"
-                            onClick={() =>
-                              optionsAttr &&
-                              setDeleteTarget({
-                                kind: "option",
-                                attributeId: optionsAttr.id,
-                                optionId: o.id,
-                                label: o.value,
-                              })
-                            }
-                          >
-                            <Trash2 className="size-3.5 text-destructive" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-            <TablePagination
-              page={optionPage}
-              pageSize={optionPageSize}
-              total={totalOptions}
-              onPageChange={setOptionPage}
-              onPageSizeChange={(next) => {
-                setOptionPageSize(next);
-                setOptionPage(1);
-              }}
-            />
+            <form onSubmit={handleSaveOption} className="flex items-end gap-2">
+              <div className="flex-1 space-y-1">
+                <Label htmlFor="opt-val">Value</Label>
+                <Input
+                  id="opt-val"
+                  value={optValue}
+                  onChange={(e) => setOptValue(e.target.value)}
+                  placeholder="220V"
+                  required
+                />
+              </div>
+              <div className="w-20 space-y-1">
+                <Label htmlFor="opt-sort">Order</Label>
+                <Input
+                  id="opt-sort"
+                  type="number"
+                  min={0}
+                  value={optSort}
+                  onChange={(e) => setOptSort(Number(e.target.value))}
+                />
+              </div>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={createOption.isPending || updateOption.isPending}
+              >
+                {editingOption ? "Save" : "Add"}
+              </Button>
+              {editingOption ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="rounded-md text-xs"
+                  onClick={() => {
+                    setEditingOption(null);
+                    setOptValue("");
+                    setOptSort(0);
+                  }}
+                >
+                  Cancel
+                </Button>
+              ) : null}
+            </form>
+            <div className="overflow-hidden rounded-md border border-border">
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-3 text-xs">Value</TableHead>
+                    <TableHead className="px-3 text-xs">Order</TableHead>
+                    <TableHead className="px-3 text-right text-xs">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {optionItems.length === 0 ? (
+                    <TableEmptyRow colSpan={3} />
+                  ) : (
+                    optionItems.map((o) => (
+                      <TableRow key={o.id}>
+                        <TableCell className="px-3 py-2.5 font-medium">
+                          {o.value}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5 font-mono text-xs tabular-nums">
+                          {o.sort_order}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5 text-right">
+                          <div className="inline-flex items-center justify-end gap-1">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              className="rounded-md text-xs"
+                              title="Edit option"
+                              aria-label="Edit option"
+                              onClick={() => {
+                                setEditingOption(o);
+                                setOptValue(o.value);
+                                setOptSort(o.sort_order);
+                              }}
+                            >
+                              <Pencil className="size-3.5" />
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="ghost"
+                              className="rounded-md text-xs"
+                              title="Delete option"
+                              aria-label="Delete option"
+                              onClick={() =>
+                                optionsAttr &&
+                                setDeleteTarget({
+                                  kind: "option",
+                                  attributeId: optionsAttr.id,
+                                  optionId: o.id,
+                                  label: o.value,
+                                })
+                              }
+                            >
+                              <Trash2 className="size-3.5 text-destructive" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+              <TablePagination
+                page={optionPage}
+                pageSize={optionPageSize}
+                total={totalOptions}
+                onPageChange={setOptionPage}
+                onPageSizeChange={(next) => {
+                  setOptionPageSize(next);
+                  setOptionPage(1);
+                }}
+              />
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

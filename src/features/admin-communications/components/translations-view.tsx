@@ -28,13 +28,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -371,22 +370,22 @@ export function TranslationsView() {
         </CardContent>
       </Card>
 
-      <Dialog open={modalOpen} onOpenChange={setModalOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      <Sheet open={modalOpen} onOpenChange={setModalOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editing ? "Edit Translation" : "Add Translation"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Upsert a localized value for an entity field using a supported platform language.
-            </DialogDescription>
-          </DialogHeader>
-          {modalError ? (
-            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
-              {modalError}
-            </div>
-          ) : null}
-          <form onSubmit={handleSave} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSave} className="space-y-4 p-4">
+            {modalError ? (
+              <div className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+                {modalError}
+              </div>
+            ) : null}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="tr-entity">Entity Type</Label>
@@ -419,7 +418,7 @@ export function TranslationsView() {
                   value={locale}
                   disabled={Boolean(editing)}
                   onChange={(e) => setLocale(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm disabled:opacity-60"
+                  className={`${QUEUE_SELECT_CLASS} w-full disabled:opacity-60`}
                 >
                   {locales.map((l) => (
                     <option key={l.code} value={l.code}>
@@ -444,7 +443,7 @@ export function TranslationsView() {
               <Label htmlFor="tr-value">Translated Value</Label>
               <textarea
                 id="tr-value"
-                rows={3}
+                rows={4}
                 value={value}
                 onChange={(e) => setValue(e.target.value)}
                 placeholder="Enter localized text..."
@@ -452,21 +451,28 @@ export function TranslationsView() {
                 required
               />
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={upsertTranslation.isPending}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={upsertTranslation.isPending}
+              >
                 {editing ? "Save Changes" : "Save Translation"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

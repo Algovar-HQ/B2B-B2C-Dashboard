@@ -26,13 +26,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -382,20 +381,20 @@ export function ListingsView() {
         </CardContent>
       </Card>
 
-      <Dialog
+      <Sheet
         open={Boolean(selected)}
         onOpenChange={(open) => !open && setSelected(null)}
       >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="capitalize">
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base capitalize">
               {decision} Listing — {selected?.product_name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Seller: {selected?.seller_name}
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSubmit} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSubmit} className="space-y-4 p-4">
             <div className="space-y-1.5">
               <Label htmlFor="listing-note">Review Note</Label>
               <textarea
@@ -403,7 +402,7 @@ export function ListingsView() {
                 value={reviewNote}
                 onChange={(e) => setReviewNote(e.target.value)}
                 required={decision !== "approved"}
-                rows={3}
+                rows={4}
                 placeholder={
                   decision === "approved"
                     ? "Optional approval note..."
@@ -413,25 +412,29 @@ export function ListingsView() {
               />
             </div>
             {error ? <p className="text-xs text-destructive">{error}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setSelected(null)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 variant={decision === "approved" ? "default" : "destructive"}
                 loading={reviewListing.isPending}
               >
                 {`Confirm ${decision}`}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }

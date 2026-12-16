@@ -19,13 +19,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -594,19 +593,19 @@ export function SellerPromotionsView() {
         </CardContent>
       </Card>
 
-      {/* Create / Edit Promotion Dialog */}
-      <Dialog open={formOpen} onOpenChange={setFormOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
+      {/* Create / Edit Promotion Drawer */}
+      <Sheet open={formOpen} onOpenChange={setFormOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-2xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editing ? "Edit Promotion" : "Create Promotion"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure discount rules, coupon code, currency, and active date
               window.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleSavePromotion} className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <form onSubmit={handleSavePromotion} className="space-y-4 p-4">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="promo-name">Name *</Label>
@@ -792,38 +791,48 @@ export function SellerPromotionsView() {
               </label>
             </div>
 
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setFormOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" loading={savingPromo}>
+              <Button
+                type="submit"
+                size="sm"
+                className="rounded-md text-xs"
+                loading={savingPromo}
+              >
                 {editing ? "Save Changes" : "Create Promotion"}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Targets Scoping Dialog */}
-      <Dialog
+      {/* Targets Scoping Drawer */}
+      <Sheet
         open={Boolean(targetsPromo)}
         onOpenChange={(open) => {
           if (!open) setTargetsPromo(null);
         }}
       >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>Target Scoping — {targetsPromo?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Target Scoping — {targetsPromo?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Select specific listings, products, or categories. Leaving all
               unchecked applies this promotion to your entire store.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
 
+          <div className="space-y-4 p-4">
           <div className="flex gap-2 border-b pb-2">
             {(
               [
@@ -943,24 +952,29 @@ export function SellerPromotionsView() {
             )}
           </div>
 
-          <DialogFooter>
+          <div className="flex justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
               onClick={() => setTargetsPromo(null)}
             >
               Cancel
             </Button>
             <Button
               type="button"
+              size="sm"
+              className="rounded-md text-xs"
               loading={replaceTargetsMutation.isPending}
               onClick={() => void handleSaveTargets()}
             >
               Save Targets
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deletingPromo)}

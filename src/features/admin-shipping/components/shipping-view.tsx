@@ -34,13 +34,12 @@ import {
 } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -1102,19 +1101,19 @@ export function ShippingView() {
         </div>
       </Tabs>
 
-      {/* Carrier Modal */}
-      <Dialog open={carrierOpen} onOpenChange={setCarrierOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Carrier Drawer */}
+      <Sheet open={carrierOpen} onOpenChange={setCarrierOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingCarrier
                 ? `Edit Carrier (${editingCarrier.code})`
                 : "Add Carrier"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure shipping carrier details and tracking template.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1144,7 +1143,7 @@ export function ShippingView() {
                 setCarErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             {!editingCarrier ? (
               <div className="space-y-1.5">
@@ -1176,7 +1175,7 @@ export function ShippingView() {
                 placeholder="https://track.example.com/{tracking_number}"
               />
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-xs font-medium">
               <Checkbox
                 checked={carActive}
                 onCheckedChange={(v) => setCarActive(Boolean(v))}
@@ -1184,43 +1183,47 @@ export function ShippingView() {
               Active
             </label>
             {carErr ? <p className="text-xs text-destructive">{carErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setCarrierOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createCarrier.isPending || updateCarrier.isPending}
               >
                 {createCarrier.isPending || updateCarrier.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Carrier"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Zone Modal */}
-      <Dialog open={zoneOpen} onOpenChange={setZoneOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Zone Drawer */}
+      <Sheet open={zoneOpen} onOpenChange={setZoneOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingZone ? `Edit Zone (${editingZone.name})` : "Add Zone"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Create or update a shipping destination zone.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1249,7 +1252,7 @@ export function ShippingView() {
                 setZErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             <div className="space-y-1.5">
               <Label htmlFor="z-name">Zone Name</Label>
@@ -1276,7 +1279,7 @@ export function ShippingView() {
                 ))}
               </select>
             </div>
-            <label className="flex items-center gap-2 text-sm">
+            <label className="flex items-center gap-2 text-xs font-medium">
               <Checkbox
                 checked={zActive}
                 onCheckedChange={(v) => setZActive(Boolean(v))}
@@ -1284,45 +1287,51 @@ export function ShippingView() {
               Active
             </label>
             {zErr ? <p className="text-xs text-destructive">{zErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setZoneOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createZone.isPending || updateZone.isPending}
               >
                 {createZone.isPending || updateZone.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Zone"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Zone Areas Modal */}
-      <Dialog
+      {/* Zone Areas Drawer */}
+      <Sheet
         open={Boolean(areasZone)}
         onOpenChange={(open) => !open && setAreasZone(null)}
       >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Zone Areas — {areasZone?.name}</DialogTitle>
-            <DialogDescription>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
+              Zone Areas — {areasZone?.name}
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Assign countries and optional regions to this shipping zone.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
             <div className="flex gap-2">
               <select
                 value={newAreaCountry}
@@ -1344,6 +1353,7 @@ export function ShippingView() {
               <Button
                 type="button"
                 size="sm"
+                className="rounded-md text-xs"
                 onClick={() => {
                   setAreaDraft((prev) => [
                     ...prev,
@@ -1358,7 +1368,7 @@ export function ShippingView() {
                 Add
               </Button>
             </div>
-            <div className="max-h-56 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
+            <div className="max-h-80 space-y-1.5 overflow-y-auto rounded-md border border-border p-2">
               {areaDraft.length === 0 ? (
                 <p className="py-4 text-center text-xs text-muted-foreground">
                   No areas added.
@@ -1386,16 +1396,20 @@ export function ShippingView() {
                 ))
               )}
             </div>
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setAreasZone(null)}
               >
                 Cancel
               </Button>
               <Button
                 type="button"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={putZoneAreas.isPending}
                 onClick={async () => {
                   if (!areasZone) return;
@@ -1416,31 +1430,31 @@ export function ShippingView() {
               >
                 {putZoneAreas.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Areas"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </div>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Method Modal */}
-      <Dialog open={methodOpen} onOpenChange={setMethodOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Method Drawer */}
+      <Sheet open={methodOpen} onOpenChange={setMethodOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-md">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingMethod
                 ? `Edit Method (${editingMethod.name})`
                 : "Add Platform Shipping Method"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure a platform-managed shipping method.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1473,7 +1487,7 @@ export function ShippingView() {
                 setMErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             <div className="space-y-1.5">
               <Label htmlFor="m-name">Method Name</Label>
@@ -1519,14 +1533,14 @@ export function ShippingView() {
               </div>
             </div>
             <div className="flex items-center gap-6">
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-xs font-medium">
                 <Checkbox
                   checked={mCod}
                   onCheckedChange={(v) => setMCod(Boolean(v))}
                 />
                 Supports COD
               </label>
-              <label className="flex items-center gap-2 text-sm">
+              <label className="flex items-center gap-2 text-xs font-medium">
                 <Checkbox
                   checked={mActive}
                   onCheckedChange={(v) => setMActive(Boolean(v))}
@@ -1535,124 +1549,134 @@ export function ShippingView() {
               </label>
             </div>
             {mErr ? <p className="text-xs text-destructive">{mErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setMethodOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createMethod.isPending || updateMethod.isPending}
               >
                 {createMethod.isPending || updateMethod.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Method"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Method Countries Modal */}
-      <Dialog
+      {/* Method Countries Drawer */}
+      <Sheet
         open={Boolean(countriesMethod)}
         onOpenChange={(open) => !open && setCountriesMethod(null)}
       >
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               Country Coverage — {countriesMethod?.name}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Select countries where this shipping method is available.
-            </DialogDescription>
-          </DialogHeader>
-          <div className="max-h-64 grid grid-cols-2 gap-2 overflow-y-auto rounded-md border border-border p-3">
-            {countries.map((c) => {
-              const checked = selectedMethodCountries.has(c.code);
-              return (
-                <label
-                  key={c.code}
-                  className="flex cursor-pointer items-center gap-2 text-xs"
-                >
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={(v) => {
-                      setSelectedMethodCountries((prev) => {
-                        const next = new Set(prev);
-                        if (v) next.add(c.code);
-                        else next.delete(c.code);
-                        return next;
-                      });
-                    }}
-                  />
-                  <span className="truncate">
-                    <strong className="font-mono">{c.code}</strong> {c.name}
-                  </span>
-                </label>
-              );
-            })}
+            </SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 p-4">
+            <div className="max-h-96 grid grid-cols-2 gap-2 overflow-y-auto rounded-md border border-border p-3">
+              {countries.map((c) => {
+                const checked = selectedMethodCountries.has(c.code);
+                return (
+                  <label
+                    key={c.code}
+                    className="flex cursor-pointer items-center gap-2 text-xs"
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={(v) => {
+                        setSelectedMethodCountries((prev) => {
+                          const next = new Set(prev);
+                          if (v) next.add(c.code);
+                          else next.delete(c.code);
+                          return next;
+                        });
+                      }}
+                    />
+                    <span className="truncate">
+                      <strong className="font-mono">{c.code}</strong> {c.name}
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
+                onClick={() => setCountriesMethod(null)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-md text-xs"
+                disabled={putMethodCountries.isPending}
+                onClick={async () => {
+                  if (!countriesMethod) return;
+                  try {
+                    await putMethodCountries.mutateAsync({
+                      id: countriesMethod.id,
+                      items: [...selectedMethodCountries].map((code) => ({
+                        country_code: code,
+                        is_active: true,
+                      })),
+                    });
+                    toast.success("Updated method country coverage.");
+                    setCountriesMethod(null);
+                  } catch (err) {
+                    toast.error(formatError(err));
+                  }
+                }}
+              >
+                {putMethodCountries.isPending ? (
+                  <>
+                    <Loader2 className="size-3.5 animate-spin" />
+                    Saving
+                  </>
+                ) : (
+                  "Save Coverage"
+                )}
+              </Button>
+            </div>
           </div>
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setCountriesMethod(null)}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="button"
-              disabled={putMethodCountries.isPending}
-              onClick={async () => {
-                if (!countriesMethod) return;
-                try {
-                  await putMethodCountries.mutateAsync({
-                    id: countriesMethod.id,
-                    items: [...selectedMethodCountries].map((code) => ({
-                      country_code: code,
-                      is_active: true,
-                    })),
-                  });
-                  toast.success("Updated method country coverage.");
-                  setCountriesMethod(null);
-                } catch (err) {
-                  toast.error(formatError(err));
-                }
-              }}
-            >
-              {putMethodCountries.isPending ? (
-                <>
-                  <Loader2 className="size-4 animate-spin" />
-                  Saving
-                </>
-              ) : (
-                "Save Coverage"
-              )}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
-      {/* Rate Modal */}
-      <Dialog open={rateOpen} onOpenChange={setRateOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
+      {/* Rate Drawer */}
+      <Sheet open={rateOpen} onOpenChange={setRateOpen}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-lg">
+          <SheetHeader className="border-b border-border">
+            <SheetTitle className="text-base">
               {editingRate ? "Edit Shipping Rate" : "Add Shipping Rate"}
-            </DialogTitle>
-            <DialogDescription>
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               Configure shipping fee rules per method and zone.
-            </DialogDescription>
-          </DialogHeader>
+            </SheetDescription>
+          </SheetHeader>
           <form
             onSubmit={async (e) => {
               e.preventDefault();
@@ -1693,7 +1717,7 @@ export function ShippingView() {
                 setRErr(formatError(err));
               }
             }}
-            className="space-y-4"
+            className="space-y-4 p-4"
           >
             {!editingRate ? (
               <div className="grid gap-3 sm:grid-cols-2">
@@ -1806,31 +1830,35 @@ export function ShippingView() {
               </div>
             </div>
             {rErr ? <p className="text-xs text-destructive">{rErr}</p> : null}
-            <DialogFooter>
+            <div className="flex justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
+                className="rounded-md text-xs"
                 onClick={() => setRateOpen(false)}
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
+                size="sm"
+                className="rounded-md text-xs"
                 disabled={createRate.isPending || updateRate.isPending}
               >
                 {createRate.isPending || updateRate.isPending ? (
                   <>
-                    <Loader2 className="size-4 animate-spin" />
+                    <Loader2 className="size-3.5 animate-spin" />
                     Saving
                   </>
                 ) : (
                   "Save Rate"
                 )}
               </Button>
-            </DialogFooter>
+            </div>
           </form>
-        </DialogContent>
-      </Dialog>
+        </SheetContent>
+      </Sheet>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
