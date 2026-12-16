@@ -322,18 +322,18 @@ export function SellerPromotionsView() {
 
   if (!seller) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           title="Promotions & Coupons"
           description="Create discounts, coupons, and targeted store campaigns."
         />
-        <Card>
+        <Card className="rounded-md border-border bg-card shadow-none">
           <CardContent className="flex flex-col items-center gap-3 py-12 text-center">
             <Store className="size-8 text-muted-foreground" />
-            <p className="text-sm text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Complete your store onboarding before managing promotions.
             </p>
-            <Button asChild>
+            <Button asChild size="sm" className="rounded-md text-xs">
               <Link href="/seller/onboarding">Go to Store Onboarding</Link>
             </Button>
           </CardContent>

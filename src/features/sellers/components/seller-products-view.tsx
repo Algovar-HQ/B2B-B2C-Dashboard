@@ -96,18 +96,18 @@ export function SellerProductsView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="size-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Create your seller store before submitting master products.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>

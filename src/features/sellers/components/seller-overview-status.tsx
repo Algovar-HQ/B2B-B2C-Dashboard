@@ -31,7 +31,7 @@ export function SellerOverviewStatus() {
               </p>
             </div>
           </div>
-          <Button asChild className="shrink-0 rounded-md text-xs">
+          <Button asChild size="sm" className="shrink-0 rounded-md text-xs">
             <Link href="/seller/onboarding">
               <span>Create Store</span>
               <ArrowRight className="size-3.5" />

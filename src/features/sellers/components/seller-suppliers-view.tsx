@@ -185,17 +185,17 @@ export function SellerSuppliersView() {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>No Seller Store Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">No Seller Store Found</CardTitle>
+          <CardDescription className="text-xs">
             Complete store onboarding before adding suppliers.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">
-              <Store className="mr-2 size-4" />
+              <Store className="mr-1.5 size-3.5" />
               Go to Store Onboarding
             </Link>
           </Button>

@@ -207,17 +207,22 @@ export function SellerPriceListDetailView({ listId }: { listId: string }) {
 
   if (!priceList) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>Price List Not Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">Price List Not Found</CardTitle>
+          <CardDescription className="text-xs">
             This price list does not exist or belongs to another store.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild variant="outline">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+          >
             <Link href="/seller/price-lists">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="mr-1.5 size-3.5" />
               Back to Price Lists
             </Link>
           </Button>

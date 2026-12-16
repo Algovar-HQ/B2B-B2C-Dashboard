@@ -130,18 +130,18 @@ export function SellerProductEditor({ productId }: { productId?: string }) {
 
   if (!seller) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Store className="size-5" />
+          <CardTitle className="flex items-center gap-2 text-base">
+            <Store className="size-4 text-primary" />
             Store Onboarding Required
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Create your seller store before submitting products.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild>
+          <Button asChild size="sm" className="rounded-md text-xs">
             <Link href="/seller/onboarding">Go to Store Onboarding</Link>
           </Button>
         </CardContent>
@@ -151,15 +151,20 @@ export function SellerProductEditor({ productId }: { productId?: string }) {
 
   if (isEdit && !productQuery.data) {
     return (
-      <Card>
+      <Card className="rounded-md border-border bg-card shadow-none">
         <CardHeader>
-          <CardTitle>Product Not Found</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-base">Product Not Found</CardTitle>
+          <CardDescription className="text-xs">
             This product submission does not exist or belongs to another store.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button asChild variant="outline">
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="rounded-md text-xs"
+          >
             <Link href="/seller/products">Back to Products</Link>
           </Button>
         </CardContent>
