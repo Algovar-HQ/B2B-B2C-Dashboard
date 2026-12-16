@@ -3,18 +3,30 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
   CornerDownRight,
+  FolderTree,
   GripVertical,
   Image as ImageIcon,
+  Layers,
   ListChecks,
   Pencil,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_SELECT_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import {
   ImageUploadField,
@@ -24,13 +36,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -385,75 +391,133 @@ export function CategoriesView() {
     return set;
   }, [editingCat, descendantsMap]);
 
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Total Categories",
+        value: String(categories.length),
+        unit: "nodes",
+        icon: FolderTree,
+      },
+      {
+        label: "Root Categories",
+        value: String(roots.length),
+        unit: "top-level",
+        icon: Layers,
+      },
+      {
+        label: "Active",
+        value: String(categories.filter((c) => c.is_active).length),
+        unit: "visible",
+        icon: CheckCircle2,
+      },
+      {
+        label: "With Schema",
+        value: String(categories.filter((c) => c.attributes_count > 0).length),
+        unit: "mapped",
+        icon: ListChecks,
+      },
+    ],
+    [categories, roots.length],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Categories & Attribute Schemas"
         description="Organize multi-level product categories in a collapsible tree and map attribute schemas."
         actions={
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => openCreateModal("")}
-          >
-            <Plus className="size-4" />
-            Add Root Category
-          </Button>
-        }
-      />
-
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base">Category Tree</CardTitle>
-            <CardDescription className="text-xs">
-              Subcategories are grouped directly under their parent. Use + Sub to nest quickly.
-            </CardDescription>
-          </div>
           <div className="flex flex-wrap items-center gap-2">
             <Button
               type="button"
-              size="sm"
               variant="outline"
-              onClick={expandAll}
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => void categoriesQuery.refetch()}
+              disabled={categoriesQuery.isFetching}
             >
-              Expand All
+              <RefreshCw
+                className={`size-3.5 ${categoriesQuery.isFetching ? "animate-spin" : ""}`}
+              />
+              Refresh
             </Button>
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              onClick={collapseAll}
+              className="rounded-md text-xs"
+              onClick={() => openCreateModal("")}
             >
-              Collapse All
+              <Plus className="size-3.5" />
+              Add Root Category
             </Button>
-            <div className="relative w-56">
+          </div>
+        }
+      />
+
+      <CompactStatStrip items={statItems} />
+
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="rounded-md text-xs"
+                onClick={expandAll}
+              >
+                Expand All
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="rounded-md text-xs"
+                onClick={collapseAll}
+              >
+                Collapse All
+              </Button>
+            </div>
+            <div className="relative w-full min-w-[220px] sm:w-64">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search categories..."
-                className="h-8 pl-8 text-xs"
+                className="h-9 rounded-md pl-8 text-xs"
               />
             </div>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {categoriesQuery.isLoading ? (
-            <div className="p-6">
-              <Skeleton className="h-40 w-full" />
-            </div>
-          ) : (
-            <>
+
+          {categoriesQuery.isError ? (
+            <QueueErrorBanner
+              error={categoriesQuery.error}
+              onRetry={() => void categoriesQuery.refetch()}
+            />
+          ) : null}
+
+          <div className="overflow-hidden rounded-md border border-border">
+            {categoriesQuery.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
+            ) : (
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Category Hierarchy</TableHead>
-                    <TableHead>Slug</TableHead>
-                    <TableHead>Order</TableHead>
-                    <TableHead>Attributes</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-3 text-xs">
+                      Category Hierarchy
+                    </TableHead>
+                    <TableHead className="px-3 text-xs">Slug</TableHead>
+                    <TableHead className="px-3 text-xs">Order</TableHead>
+                    <TableHead className="px-3 text-xs">Attributes</TableHead>
+                    <TableHead className="px-3 text-xs">Status</TableHead>
+                    <TableHead className="px-3 text-right text-xs">
+                      Actions
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -674,8 +738,8 @@ export function CategoriesView() {
                   )}
                 </TableBody>
               </Table>
-            </>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
 
@@ -732,7 +796,7 @@ export function CategoriesView() {
                   id="cat-parent"
                   value={catParentId}
                   onChange={(e) => setCatParentId(e.target.value)}
-                  className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm"
+                  className={QUEUE_SELECT_CLASS}
                 >
                   <option value="">None (Root Category)</option>
                   {flatWithPaths

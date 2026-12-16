@@ -9,12 +9,17 @@ import {
   KeyRound,
   LogOut,
   MonitorSmartphone,
+  RefreshCw,
   ShieldAlert,
   ShieldCheck,
   Trash2,
   UserCog,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_SELECT_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
@@ -394,41 +399,55 @@ export function AdminSettingsView() {
 
   if (profileQuery.isLoading) {
     return (
-      <div className="space-y-6">
-        <Skeleton className="h-12 w-72" />
-        <Skeleton className="h-96 w-full rounded-xl" />
+      <div className="space-y-4">
+        <Skeleton className="h-12 w-72 rounded-md" />
+        <Skeleton className="h-96 w-full rounded-md" />
       </div>
     );
   }
 
   if (profileQuery.isError || !profile) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-4">
         <PageHeader
           title="Admin Account & Security"
           description="Manage your platform staff profile, MFA posture, password, and active sessions."
         />
-        <Card className="border-destructive/30">
-          <CardHeader>
-            <CardTitle className="text-base text-destructive">
-              Unable to load admin profile
-            </CardTitle>
-            <CardDescription>
-              {formatError(profileQuery.error)}
-            </CardDescription>
-          </CardHeader>
-        </Card>
+        <QueueErrorBanner
+          error={profileQuery.error}
+          onRetry={() => void profileQuery.refetch()}
+        />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Admin Account & Security"
         description="Manage your platform staff profile, TOTP MFA posture, password, and active device sessions."
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => {
+                void profileQuery.refetch();
+                void sessionsQuery.refetch();
+              }}
+              disabled={profileQuery.isFetching || sessionsQuery.isFetching}
+            >
+              <RefreshCw
+                className={`size-3.5 ${
+                  profileQuery.isFetching || sessionsQuery.isFetching
+                    ? "animate-spin"
+                    : ""
+                }`}
+              />
+              Refresh
+            </Button>
             <Badge variant="outline" className="gap-1.5">
               <UserCog className="size-3.5" />
               {profile.staff_role_name}
@@ -439,28 +458,36 @@ export function AdminSettingsView() {
       />
 
       <Tabs defaultValue="profile" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="profile">Profile & Avatar</TabsTrigger>
-          <TabsTrigger value="security">Security & MFA</TabsTrigger>
-          <TabsTrigger value="sessions">Active Sessions</TabsTrigger>
+        <TabsList className="rounded-md">
+          <TabsTrigger value="profile" className="rounded-sm text-xs">
+            Profile & Avatar
+          </TabsTrigger>
+          <TabsTrigger value="security" className="rounded-sm text-xs">
+            Security & MFA
+          </TabsTrigger>
+          <TabsTrigger value="sessions" className="rounded-sm text-xs">
+            Active Sessions
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>Avatar & Staff Identity</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Avatar & Staff Identity
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Upload a profile image (JPEG, PNG, or WebP, max 2 MB;
                 automatically compressed to WebP) and review your assigned
                 platform role.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               {avatarNotice ? (
                 <div
-                  className={`rounded-lg border px-3 py-2 text-xs ${
+                  className={`rounded-md border px-3 py-2 text-xs ${
                     avatarNotice.type === "success"
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      ? "border-success/30 bg-success/10 text-success"
                       : "border-destructive/30 bg-destructive/10 text-destructive"
                   }`}
                 >
@@ -541,20 +568,22 @@ export function AdminSettingsView() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Profile Details</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Profile Details
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Update your display name, contact phone, locale, country, and timezone.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <form onSubmit={handleProfileSubmit} className="space-y-4">
                 {profileNotice ? (
                   <div
-                    className={`rounded-lg border px-3 py-2 text-xs ${
+                    className={`rounded-md border px-3 py-2 text-xs ${
                       profileNotice.type === "success"
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        ? "border-success/30 bg-success/10 text-success"
                         : "border-destructive/30 bg-destructive/10 text-destructive"
                     }`}
                   >
@@ -602,7 +631,7 @@ export function AdminSettingsView() {
                       onChange={(e) =>
                         updateDraft({ locale: e.target.value === "bn" ? "bn" : "en" })
                       }
-                      className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                      className={QUEUE_SELECT_CLASS}
                     >
                       <option value="en">English (en)</option>
                       <option value="bn">Bengali (bn)</option>
@@ -662,26 +691,26 @@ export function AdminSettingsView() {
         </TabsContent>
 
         <TabsContent value="security" className="space-y-4">
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="flex items-center gap-2 text-sm font-semibold">
                 {profile.mfa_enabled ? (
-                  <ShieldCheck className="size-4 text-emerald-500" />
+                  <ShieldCheck className="size-4 text-success" />
                 ) : (
-                  <ShieldAlert className="size-4 text-amber-500" />
+                  <ShieldAlert className="size-4 text-warning" />
                 )}
                 Two-Factor Authentication (TOTP MFA)
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-xs">
                 Sensitive admin endpoints require TOTP MFA enabled on your platform staff account.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               {mfaNotice ? (
                 <div
-                  className={`rounded-lg border px-3 py-2 text-xs ${
+                  className={`rounded-md border px-3 py-2 text-xs ${
                     mfaNotice.type === "success"
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      ? "border-success/30 bg-success/10 text-success"
                       : "border-destructive/30 bg-destructive/10 text-destructive"
                   }`}
                 >
@@ -691,10 +720,10 @@ export function AdminSettingsView() {
 
               {profile.mfa_enabled ? (
                 <div className="space-y-4">
-                  <div className="grid gap-3 rounded-lg border bg-muted/30 p-3 text-xs sm:grid-cols-3">
+                  <div className="grid gap-3 rounded-md border bg-muted/30 p-3 text-xs sm:grid-cols-3">
                     <div>
                       <div className="text-muted-foreground">MFA Status</div>
-                      <div className="mt-0.5 flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                      <div className="mt-0.5 flex items-center gap-1 font-medium text-success">
                         <CheckCircle2 className="size-3.5" />
                         Protected
                       </div>
@@ -718,7 +747,7 @@ export function AdminSettingsView() {
                   </div>
 
                   {backupCodes && backupCodes.length > 0 ? (
-                    <div className="space-y-2 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3">
+                    <div className="space-y-2 rounded-md border border-warning/30 bg-warning/10 p-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-medium">
                           One-Time Backup Codes (store safely)
@@ -727,6 +756,7 @@ export function AdminSettingsView() {
                           type="button"
                           variant="ghost"
                           size="sm"
+                          className="rounded-md text-xs"
                           onClick={() =>
                             navigator.clipboard?.writeText(backupCodes.join("\n"))
                           }
@@ -739,7 +769,7 @@ export function AdminSettingsView() {
                         {backupCodes.map((code) => (
                           <div
                             key={code}
-                            className="rounded border bg-background px-2 py-1 text-center"
+                            className="rounded-sm border bg-background px-2 py-1 text-center"
                           >
                             {code}
                           </div>
@@ -750,7 +780,7 @@ export function AdminSettingsView() {
 
                   <form
                     onSubmit={handleDisableMfa}
-                    className="space-y-3 rounded-lg border p-3"
+                    className="space-y-3 rounded-md border p-3"
                   >
                     <div className="text-xs font-medium text-foreground">
                       Disable TOTP MFA
@@ -790,7 +820,7 @@ export function AdminSettingsView() {
               ) : (
                 <div className="space-y-4">
                   {!mfaSetupData ? (
-                    <div className="flex flex-col gap-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 rounded-md border border-warning/30 bg-warning/10 p-4 sm:flex-row sm:items-center sm:justify-between">
                       <div className="space-y-1">
                         <div className="text-sm font-medium text-foreground">
                           MFA is not enabled on your admin account
@@ -801,24 +831,26 @@ export function AdminSettingsView() {
                       </div>
                       <Button
                         type="button"
+                        size="sm"
+                        className="rounded-md text-xs"
+                        loading={setupMfaMutation.isPending}
                         onClick={handleStartMfaSetup}
-                        disabled={setupMfaMutation.isPending}
                       >
                         <KeyRound className="size-3.5" />
-                        {setupMfaMutation.isPending ? "Generating..." : "Setup TOTP MFA"}
+                        Setup TOTP MFA
                       </Button>
                     </div>
                   ) : (
                     <form
                       onSubmit={handleEnableMfa}
-                      className="space-y-4 rounded-lg border p-4"
+                      className="space-y-4 rounded-md border p-4"
                     >
                       <div className="space-y-1">
                         <div className="text-sm font-medium">
                           1. Add this secret to your authenticator app
                         </div>
                         <div className="flex items-center gap-2">
-                          <code className="rounded bg-muted px-2 py-1 font-mono text-xs">
+                          <code className="rounded-sm bg-muted px-2 py-1 font-mono text-xs">
                             {mfaSetupData.secret}
                           </code>
                           <Button
@@ -851,12 +883,18 @@ export function AdminSettingsView() {
                             className="max-w-44 font-mono"
                             required
                           />
-                          <Button type="submit" disabled={enableMfaMutation.isPending}>
-                            {enableMfaMutation.isPending ? "Verifying..." : "Verify & Enable"}
+                          <Button
+                            type="submit"
+                            size="sm"
+                            className="rounded-md text-xs"
+                            loading={enableMfaMutation.isPending}
+                          >
+                            Verify & Enable
                           </Button>
                           <Button
                             type="button"
                             variant="ghost"
+                            size="sm"
                             onClick={() => setMfaSetupData(null)}
                           >
                             Cancel
@@ -870,20 +908,22 @@ export function AdminSettingsView() {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Change Password</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Change Password
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Updating your password revokes all other active sessions.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="p-4">
               <form onSubmit={handleChangePassword} className="space-y-4">
                 {passwordNotice ? (
                   <div
-                    className={`rounded-lg border px-3 py-2 text-xs ${
+                    className={`rounded-md border px-3 py-2 text-xs ${
                       passwordNotice.type === "success"
-                        ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                        ? "border-success/30 bg-success/10 text-success"
                         : "border-destructive/30 bg-destructive/10 text-destructive"
                     }`}
                   >
@@ -935,11 +975,13 @@ export function AdminSettingsView() {
         </TabsContent>
 
         <TabsContent value="sessions" className="space-y-4">
-          <Card>
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle>Active Device Sessions</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-sm font-semibold">
+                  Active Device Sessions
+                </CardTitle>
+                <CardDescription className="text-xs">
                   Review signed-in devices and revoke any unrecognized session.
                 </CardDescription>
               </div>
@@ -947,19 +989,20 @@ export function AdminSettingsView() {
                 type="button"
                 variant="destructive"
                 size="sm"
-                disabled={logoutAllMutation.isPending}
+                className="rounded-md text-xs"
+                loading={logoutAllMutation.isPending}
                 onClick={handleLogoutAll}
               >
                 <LogOut className="size-3.5" />
-                {logoutAllMutation.isPending ? "Signing out..." : "Log Out All Devices"}
+                Log Out All Devices
               </Button>
             </CardHeader>
-            <CardContent className="space-y-3">
+            <CardContent className="space-y-3 p-4">
               {sessionsNotice ? (
                 <div
-                  className={`rounded-lg border px-3 py-2 text-xs ${
+                  className={`rounded-md border px-3 py-2 text-xs ${
                     sessionsNotice.type === "success"
-                      ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      ? "border-success/30 bg-success/10 text-success"
                       : "border-destructive/30 bg-destructive/10 text-destructive"
                   }`}
                 >
@@ -969,11 +1012,11 @@ export function AdminSettingsView() {
 
               {sessionsQuery.isLoading ? (
                 <div className="space-y-2">
-                  <Skeleton className="h-14 w-full" />
-                  <Skeleton className="h-14 w-full" />
+                  <Skeleton className="h-14 w-full rounded-md" />
+                  <Skeleton className="h-14 w-full rounded-md" />
                 </div>
               ) : sessionsQuery.data && sessionsQuery.data.length > 0 ? (
-                <div className="divide-y rounded-lg border">
+                <div className="divide-y rounded-md border border-border">
                   {sessionsQuery.data.map((session) => (
                     <div
                       key={session.id}

@@ -1,20 +1,28 @@
 "use client";
 
 import * as React from "react";
-import { Pencil, Plus, Star, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Globe,
+  Languages,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
+import { QueueErrorBanner } from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -87,7 +95,10 @@ export function MultiLanguageView() {
   const [deletingLocale, setDeletingLocale] =
     React.useState<AdminLocale | null>(null);
 
-  const locales = localesQuery.data ?? [];
+  const locales = React.useMemo(
+    () => localesQuery.data ?? [],
+    [localesQuery.data],
+  );
 
   const handleOpenCreate = () => {
     setNewCode("");
@@ -177,137 +188,202 @@ export function MultiLanguageView() {
     }
   };
 
+  const defaultLocale = locales.find((l) => l.is_default);
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Total Languages",
+        value: String(locales.length),
+        unit: "configured",
+        icon: Globe,
+      },
+      {
+        label: "Active",
+        value: String(locales.filter((l) => l.is_active).length),
+        unit: "enabled",
+        icon: CheckCircle2,
+      },
+      {
+        label: "Inactive",
+        value: String(locales.filter((l) => !l.is_active).length),
+        unit: "disabled",
+        icon: Languages,
+      },
+      {
+        label: "Default Locale",
+        value: defaultLocale?.code.toUpperCase() ?? "—",
+        unit: defaultLocale?.name ?? "unset",
+        icon: Star,
+      },
+    ],
+    [locales, defaultLocale],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Multi-Language Management"
         description="Manage supported platform languages and choose the default language used for visitors."
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => void localesQuery.refetch()}
+              disabled={localesQuery.isFetching}
+            >
+              <RefreshCw
+                className={`size-3.5 ${localesQuery.isFetching ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+            {canWrite ? (
+              <Button
+                type="button"
+                size="sm"
+                className="rounded-md text-xs"
+                onClick={handleOpenCreate}
+              >
+                <Plus className="size-3.5" />
+                Add Language
+              </Button>
+            ) : null}
+          </div>
+        }
       />
 
-      {errorText ? (
-        <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm text-destructive">
-          {errorText}
-        </div>
-      ) : null}
+      <CompactStatStrip items={statItems} />
 
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-2">
-          <div>
-            <CardTitle className="text-base">Supported Languages</CardTitle>
-            <CardDescription className="text-xs">
-              Visitors without a saved preference will default to the active default language.
-            </CardDescription>
-          </div>
-          {canWrite ? (
-            <Button type="button" size="sm" onClick={handleOpenCreate}>
-              <Plus className="size-4" />
-              Add Language
-            </Button>
-          ) : null}
-        </CardHeader>
-        <CardContent className="p-0">
-          {localesQuery.isLoading ? (
-            <div className="space-y-2 p-6">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <p className="text-xs text-muted-foreground">
+            Visitors without a saved preference will default to the active default language.
+          </p>
+
+          {errorText ? (
+            <div className="rounded-md border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-xs text-destructive">
+              {errorText}
             </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Language</TableHead>
-                  <TableHead>Default</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {locales.length === 0 ? (
-                  <TableEmptyRow colSpan={5} />
-                ) : (
-                  locales.map((locale) => (
-                    <TableRow key={locale.code}>
-                      <TableCell className="font-mono text-xs font-medium">
-                        {locale.code}
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        {locale.name}
-                      </TableCell>
-                      <TableCell>
-                        {locale.is_default ? (
-                          <Badge variant="default" className="gap-1 text-[10px]">
-                            <Star className="size-3 fill-current" />
-                            Default
-                          </Badge>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">
-                            —
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        <StatusBadge
-                          status={locale.is_active ? "active" : "inactive"}
-                        />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        {canWrite ? (
-                          <div className="inline-flex items-center justify-end gap-1">
-                            {!locale.is_default ? (
-                              <Button
-                                type="button"
-                                size="sm"
-                                variant="outline"
-                                disabled={updateMutation.isPending}
-                                onClick={() => handleSetDefault(locale)}
-                              >
-                                <Star className="size-3.5" />
-                                Set Default
-                              </Button>
-                            ) : null}
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Edit language"
-                              aria-label="Edit language"
-                              onClick={() => {
-                                setEditingLocale(locale);
-                                setEditCode(locale.code);
-                                setEditName(locale.name);
-                                setEditActive(locale.is_active);
-                                setEditDefault(locale.is_default);
-                                setEditError(null);
-                              }}
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            {!locale.is_default ? (
+          ) : null}
+
+          {localesQuery.isError ? (
+            <QueueErrorBanner
+              error={localesQuery.error}
+              onRetry={() => void localesQuery.refetch()}
+            />
+          ) : null}
+
+          <div className="overflow-hidden rounded-md border border-border">
+            {localesQuery.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
+            ) : (
+              <Table>
+                <TableHeader className="bg-muted/40">
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className="px-3 text-xs">Code</TableHead>
+                    <TableHead className="px-3 text-xs">Language</TableHead>
+                    <TableHead className="px-3 text-xs">Default</TableHead>
+                    <TableHead className="px-3 text-xs">Status</TableHead>
+                    <TableHead className="px-3 text-right text-xs">
+                      Actions
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {locales.length === 0 ? (
+                    <TableEmptyRow colSpan={5} />
+                  ) : (
+                    locales.map((locale) => (
+                      <TableRow key={locale.code}>
+                        <TableCell className="px-3 py-2.5 font-mono text-xs font-medium">
+                          {locale.code}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5 font-medium">
+                          {locale.name}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5">
+                          {locale.is_default ? (
+                            <Badge variant="default" className="gap-1 text-[11px]">
+                              <Star className="size-3 fill-current" />
+                              Default
+                            </Badge>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5">
+                          <StatusBadge
+                            status={locale.is_active ? "active" : "inactive"}
+                          />
+                        </TableCell>
+                        <TableCell className="px-3 py-2.5 text-right">
+                          {canWrite ? (
+                            <div className="inline-flex items-center justify-end gap-1">
+                              {!locale.is_default ? (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="rounded-md text-xs"
+                                  disabled={updateMutation.isPending}
+                                  onClick={() => handleSetDefault(locale)}
+                                >
+                                  <Star className="size-3.5" />
+                                  Set Default
+                                </Button>
+                              ) : null}
                               <Button
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                title="Delete language"
-                                aria-label="Delete language"
-                                onClick={() => setDeletingLocale(locale)}
+                                className="rounded-md text-xs"
+                                title="Edit language"
+                                aria-label="Edit language"
+                                onClick={() => {
+                                  setEditingLocale(locale);
+                                  setEditCode(locale.code);
+                                  setEditName(locale.name);
+                                  setEditActive(locale.is_active);
+                                  setEditDefault(locale.is_default);
+                                  setEditError(null);
+                                }}
                               >
-                                <Trash2 className="size-3.5 text-destructive" />
+                                <Pencil className="size-3.5" />
                               </Button>
-                            ) : null}
-                          </div>
-                        ) : (
-                          <span className="text-xs text-muted-foreground">
-                            —
-                          </span>
-                        )}
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          )}
+                              {!locale.is_default ? (
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  className="rounded-md text-xs"
+                                  title="Delete language"
+                                  aria-label="Delete language"
+                                  onClick={() => setDeletingLocale(locale)}
+                                >
+                                  <Trash2 className="size-3.5 text-destructive" />
+                                </Button>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-xs text-muted-foreground">
+                              —
+                            </span>
+                          )}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            )}
+          </div>
         </CardContent>
       </Card>
 

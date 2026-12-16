@@ -1,20 +1,32 @@
 "use client";
 
 import * as React from "react";
-import { Globe, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  FileText,
+  Globe,
+  Languages,
+  Layers,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_SELECT_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { TablePagination } from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -71,7 +83,7 @@ export function TranslationsView() {
   const deleteTranslation = useDeleteTranslation();
 
   const locales = localesQuery.data ?? [];
-  const items = query.data?.items ?? [];
+  const items = React.useMemo(() => query.data?.items ?? [], [query.data]);
   const total = query.data?.total ?? 0;
 
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -137,158 +149,225 @@ export function TranslationsView() {
     }
   };
 
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Total Translations",
+        value: String(total),
+        unit: "records",
+        icon: Globe,
+      },
+      {
+        label: "Loaded",
+        value: String(items.length),
+        unit: "this page",
+        icon: Layers,
+      },
+      {
+        label: "Active Locales",
+        value: String(locales.length),
+        unit: "languages",
+        icon: Languages,
+      },
+      {
+        label: "Entity Types",
+        value: String(new Set(items.map((item) => item.entity_type)).size),
+        unit: "in view",
+        icon: FileText,
+      },
+    ],
+    [total, items, locales.length],
+  );
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Entity Translations"
         description="Manage localized content overrides for categories, brands, products, and attributes using active Multi-Language locales."
         actions={
-          <Button type="button" size="sm" onClick={openCreate}>
-            <Plus className="size-4" />
-            Add Translation
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => void query.refetch()}
+              disabled={query.isFetching}
+            >
+              <RefreshCw
+                className={`size-3.5 ${query.isFetching ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreate}
+            >
+              <Plus className="size-3.5" />
+              Add Translation
+            </Button>
+          </div>
         }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <Globe className="size-4 text-primary" />
-              Translations Directory
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Filter by entity type, supported language, or search translated text.
-            </CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search text or field..."
-                className="h-8 w-48 pl-8 text-xs"
-              />
-            </div>
-            <select
-              aria-label="Filter by entity type"
-              value={entityFilter}
-              onChange={(e) => {
-                setEntityFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-8 rounded-md border border-input bg-transparent px-2.5 text-xs"
-            >
-              <option value="">All Entities</option>
-              <option value="category">category</option>
-              <option value="brand">brand</option>
-              <option value="attribute">attribute</option>
-              <option value="product">product</option>
-              <option value="banner">banner</option>
-            </select>
-            <select
-              aria-label="Filter by language"
-              value={localeFilter}
-              onChange={(e) => {
-                setLocaleFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-8 rounded-md border border-input bg-transparent px-2.5 text-xs"
-            >
-              <option value="">All Languages</option>
-              {locales.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.code} — {l.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </CardHeader>
+      <CompactStatStrip items={statItems} />
 
-        <CardContent className="p-0">
-          {query.isLoading ? (
-            <div className="p-6">
-              <Skeleton className="h-40 w-full" />
-            </div>
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Entity</TableHead>
-                    <TableHead>Language</TableHead>
-                    <TableHead>Field</TableHead>
-                    <TableHead>Translated Value</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.length === 0 ? (
-                    <TableEmptyRow colSpan={5} />
-                  ) : (
-                    items.map((t) => (
-                      <TableRow key={t.id}>
-                        <TableCell>
-                          <Badge variant="secondary" className="mr-1.5 text-[10px]">
-                            {t.entity_type}
-                          </Badge>
-                          <span className="font-mono text-xs">#{t.entity_id}</span>
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <span className="font-mono font-medium">{t.locale}</span>{" "}
-                          — {t.locale_name}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {t.field}
-                        </TableCell>
-                        <TableCell className="max-w-md truncate font-medium">
-                          {t.value}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Edit translation"
-                              aria-label="Edit translation"
-                              onClick={() => openEdit(t)}
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Delete translation"
-                              aria-label="Delete translation"
-                              onClick={() => setDeleteTarget(t)}
-                            >
-                              <Trash2 className="size-3.5 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-              <TablePagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next);
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Filter by entity type, supported language, or search translated text.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full min-w-[200px] sm:w-52">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search text or field..."
+                  className="h-9 rounded-md pl-8 text-xs"
+                />
+              </div>
+              <select
+                aria-label="Filter by entity type"
+                value={entityFilter}
+                onChange={(e) => {
+                  setEntityFilter(e.target.value);
                   setPage(1);
                 }}
-              />
-            </>
-          )}
+                className={`${QUEUE_SELECT_CLASS} w-auto`}
+              >
+                <option value="">All Entities</option>
+                <option value="category">category</option>
+                <option value="brand">brand</option>
+                <option value="attribute">attribute</option>
+                <option value="product">product</option>
+                <option value="banner">banner</option>
+              </select>
+              <select
+                aria-label="Filter by language"
+                value={localeFilter}
+                onChange={(e) => {
+                  setLocaleFilter(e.target.value);
+                  setPage(1);
+                }}
+                className={`${QUEUE_SELECT_CLASS} w-auto`}
+              >
+                <option value="">All Languages</option>
+                {locales.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.code} — {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {query.isError ? (
+            <QueueErrorBanner
+              error={query.error}
+              onRetry={() => void query.refetch()}
+            />
+          ) : null}
+
+          <div className="overflow-hidden rounded-md border border-border">
+            {query.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
+            ) : (
+              <>
+                <Table>
+                  <TableHeader className="bg-muted/40">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="px-3 text-xs">Entity</TableHead>
+                      <TableHead className="px-3 text-xs">Language</TableHead>
+                      <TableHead className="px-3 text-xs">Field</TableHead>
+                      <TableHead className="px-3 text-xs">
+                        Translated Value
+                      </TableHead>
+                      <TableHead className="px-3 text-right text-xs">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.length === 0 ? (
+                      <TableEmptyRow colSpan={5} />
+                    ) : (
+                      items.map((t) => (
+                        <TableRow key={t.id}>
+                          <TableCell className="px-3 py-2.5">
+                            <Badge variant="secondary" className="mr-1.5 text-[11px]">
+                              {t.entity_type}
+                            </Badge>
+                            <span className="font-mono text-xs">
+                              #{t.entity_id}
+                            </span>
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 text-xs">
+                            <span className="font-mono font-medium">
+                              {t.locale}
+                            </span>{" "}
+                            — {t.locale_name}
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 font-mono text-xs">
+                            {t.field}
+                          </TableCell>
+                          <TableCell className="max-w-md truncate px-3 py-2.5 font-medium">
+                            {t.value}
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 text-right">
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="rounded-md text-xs"
+                                title="Edit translation"
+                                aria-label="Edit translation"
+                                onClick={() => openEdit(t)}
+                              >
+                                <Pencil className="size-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="rounded-md text-xs"
+                                title="Delete translation"
+                                aria-label="Delete translation"
+                                onClick={() => setDeleteTarget(t)}
+                              >
+                                <Trash2 className="size-3.5 text-destructive" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+                <TablePagination
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  onPageChange={setPage}
+                  onPageSizeChange={(next) => {
+                    setPageSize(next);
+                    setPage(1);
+                  }}
+                />
+              </>
+            )}
+          </div>
         </CardContent>
       </Card>
 

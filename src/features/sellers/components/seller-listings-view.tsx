@@ -202,32 +202,36 @@ export function SellerListingsView() {
   const meta = listingsPage?.meta;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Storefront Listings"
         description="List approved master products with B2C/B2B channels, SKU pricing, minor-unit-safe currencies, and MOQ rules."
         actions={
-          <Button onClick={handleOpenCreate}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button
+            size="sm"
+            className="rounded-md text-xs"
+            onClick={handleOpenCreate}
+          >
+            <Plus className="size-3.5" />
             New Listing
           </Button>
         }
       />
 
-      <Card>
-        <CardHeader className="pb-4">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative w-full sm:max-w-sm">
-              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search by product name, slug, or SKU..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                className="pl-9"
+                className="h-9 rounded-md pl-8 text-xs"
               />
             </div>
             <select
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-44"
+              className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring sm:w-44"
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(
@@ -242,20 +246,21 @@ export function SellerListingsView() {
               <option value="rejected">Rejected</option>
             </select>
           </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Product</TableHead>
-                <TableHead>Channels</TableHead>
-                <TableHead>Visibility</TableHead>
-                <TableHead>Variants</TableHead>
-                <TableHead>Dispatch</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Product</TableHead>
+                  <TableHead className="px-3 text-xs">Channels</TableHead>
+                  <TableHead className="px-3 text-xs">Visibility</TableHead>
+                  <TableHead className="px-3 text-xs">Variants</TableHead>
+                  <TableHead className="px-3 text-xs">Dispatch</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Action
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {loadingListings ? (
                 <TableEmptyRow colSpan={7} message="Loading listings..." />
@@ -340,31 +345,34 @@ export function SellerListingsView() {
             </TableBody>
           </Table>
 
-          {meta && meta.total_pages > 1 && (
-            <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
-              <span>
-                Page {meta.page} of {meta.total_pages} ({meta.total} total)
-              </span>
-              <div className="flex items-center gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={meta.page >= meta.total_pages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
+              {meta && meta.total_pages > 1 && (
+                <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
+                  <span>
+                    Page {meta.page} of {meta.total_pages} ({meta.total} total)
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-md text-xs"
+                      disabled={meta.page <= 1}
+                      onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    >
+                      Previous
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="rounded-md text-xs"
+                      disabled={meta.page >= meta.total_pages}
+                      onClick={() => setPage((p) => p + 1)}
+                    >
+                      Next
+                    </Button>
+                  </div>
+                </div>
+              )}
+          </div>
         </CardContent>
       </Card>
 

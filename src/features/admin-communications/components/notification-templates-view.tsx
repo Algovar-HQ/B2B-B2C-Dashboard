@@ -1,21 +1,34 @@
 "use client";
 
 import * as React from "react";
-import { Eye, MailCheck, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Eye,
+  Languages,
+  Layers,
+  MailCheck,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
+import {
+  QUEUE_SELECT_CLASS,
+  QueueErrorBanner,
+} from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { TablePagination } from "@/components/common/table-pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -82,8 +95,38 @@ export function NotificationTemplatesView() {
   const previewTpl = usePreviewNotificationTemplate();
 
   const locales = localesQuery.data ?? [];
-  const items = query.data?.items ?? [];
+  const items = React.useMemo(() => query.data?.items ?? [], [query.data]);
   const total = query.data?.total ?? 0;
+
+  const statItems: CompactStatItem[] = React.useMemo(
+    () => [
+      {
+        label: "Total Templates",
+        value: String(total),
+        unit: "templates",
+        icon: MailCheck,
+      },
+      {
+        label: "Loaded",
+        value: String(items.length),
+        unit: "this page",
+        icon: Layers,
+      },
+      {
+        label: "Active",
+        value: String(items.filter((t) => t.is_active).length),
+        unit: "in view",
+        icon: CheckCircle2,
+      },
+      {
+        label: "Active Locales",
+        value: String(locales.length),
+        unit: "languages",
+        icon: Languages,
+      },
+    ],
+    [total, items, locales.length],
+  );
 
   // Create / Edit modal
   const [modalOpen, setModalOpen] = React.useState(false);
@@ -208,175 +251,211 @@ export function NotificationTemplatesView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Notification Templates"
         description="Manage localized email, SMS, push, and in-app message templates with {{variable}} previews."
         actions={
-          <Button type="button" size="sm" onClick={openCreate}>
-            <Plus className="size-4" />
-            Add Template
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => void query.refetch()}
+              disabled={query.isFetching}
+            >
+              <RefreshCw
+                className={`size-3.5 ${query.isFetching ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreate}
+            >
+              <Plus className="size-3.5" />
+              Add Template
+            </Button>
+          </div>
         }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="flex items-center gap-2 text-base">
-              <MailCheck className="size-4 text-primary" />
-              Message Templates
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Templates are keyed by (code, channel, language) from Multi-Language.
-            </CardDescription>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search code or subject..."
-                className="h-8 w-48 pl-8 text-xs"
-              />
-            </div>
-            <select
-              aria-label="Filter by channel"
-              value={channelFilter}
-              onChange={(e) => {
-                setChannelFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-8 rounded-md border border-input bg-transparent px-2.5 text-xs"
-            >
-              <option value="">All Channels</option>
-              <option value="email">email</option>
-              <option value="sms">sms</option>
-              <option value="push">push</option>
-              <option value="in_app">in_app</option>
-            </select>
-            <select
-              aria-label="Filter by language"
-              value={localeFilter}
-              onChange={(e) => {
-                setLocaleFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-8 rounded-md border border-input bg-transparent px-2.5 text-xs"
-            >
-              <option value="">All Languages</option>
-              {locales.map((l) => (
-                <option key={l.code} value={l.code}>
-                  {l.code} — {l.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </CardHeader>
+      <CompactStatStrip items={statItems} />
 
-        <CardContent className="p-0">
-          {query.isLoading ? (
-            <div className="p-6">
-              <Skeleton className="h-40 w-full" />
-            </div>
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Code</TableHead>
-                    <TableHead>Channel</TableHead>
-                    <TableHead>Language</TableHead>
-                    <TableHead>Subject / Preview</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.length === 0 ? (
-                    <TableEmptyRow colSpan={6} />
-                  ) : (
-                    items.map((t) => (
-                      <TableRow key={t.id}>
-                        <TableCell className="font-mono text-xs font-medium">
-                          {t.code}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="secondary" className="text-[10px]">
-                            {t.channel}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          <span className="font-mono font-medium">{t.locale}</span>{" "}
-                          — {t.locale_name}
-                        </TableCell>
-                        <TableCell className="max-w-sm truncate text-xs">
-                          {t.subject ?? t.body}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge
-                            status={t.is_active ? "active" : "inactive"}
-                          />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setPreviewTarget(t);
-                                setPreviewResult(null);
-                                setPreviewError(null);
-                                setTestEmail("");
-                              }}
-                            >
-                              <Eye className="size-3.5" />
-                              Preview
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Edit template"
-                              aria-label="Edit template"
-                              onClick={() => openEdit(t)}
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Delete template"
-                              aria-label="Delete template"
-                              onClick={() => setDeleteTarget(t)}
-                            >
-                              <Trash2 className="size-3.5 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-              <TablePagination
-                page={page}
-                pageSize={pageSize}
-                total={total}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next);
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
+              Templates are keyed by (code, channel, language) from Multi-Language.
+            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative w-full min-w-[200px] sm:w-52">
+                <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => {
+                    setSearch(e.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search code or subject..."
+                  className="h-9 rounded-md pl-8 text-xs"
+                />
+              </div>
+              <select
+                aria-label="Filter by channel"
+                value={channelFilter}
+                onChange={(e) => {
+                  setChannelFilter(e.target.value);
                   setPage(1);
                 }}
-              />
-            </>
-          )}
+                className={`${QUEUE_SELECT_CLASS} w-auto`}
+              >
+                <option value="">All Channels</option>
+                <option value="email">email</option>
+                <option value="sms">sms</option>
+                <option value="push">push</option>
+                <option value="in_app">in_app</option>
+              </select>
+              <select
+                aria-label="Filter by language"
+                value={localeFilter}
+                onChange={(e) => {
+                  setLocaleFilter(e.target.value);
+                  setPage(1);
+                }}
+                className={`${QUEUE_SELECT_CLASS} w-auto`}
+              >
+                <option value="">All Languages</option>
+                {locales.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.code} — {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {query.isError ? (
+            <QueueErrorBanner
+              error={query.error}
+              onRetry={() => void query.refetch()}
+            />
+          ) : null}
+
+          <div className="overflow-hidden rounded-md border border-border">
+            {query.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
+            ) : (
+              <>
+                <Table>
+                  <TableHeader className="bg-muted/40">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="px-3 text-xs">Code</TableHead>
+                      <TableHead className="px-3 text-xs">Channel</TableHead>
+                      <TableHead className="px-3 text-xs">Language</TableHead>
+                      <TableHead className="px-3 text-xs">
+                        Subject / Preview
+                      </TableHead>
+                      <TableHead className="px-3 text-xs">Status</TableHead>
+                      <TableHead className="px-3 text-right text-xs">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {items.length === 0 ? (
+                      <TableEmptyRow colSpan={6} />
+                    ) : (
+                      items.map((t) => (
+                        <TableRow key={t.id}>
+                          <TableCell className="px-3 py-2.5 font-mono text-xs font-medium">
+                            {t.code}
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
+                            <Badge variant="secondary" className="text-[11px]">
+                              {t.channel}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 text-xs">
+                            <span className="font-mono font-medium">
+                              {t.locale}
+                            </span>{" "}
+                            — {t.locale_name}
+                          </TableCell>
+                          <TableCell className="max-w-sm truncate px-3 py-2.5 text-xs">
+                            {t.subject ?? t.body}
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5">
+                            <StatusBadge
+                              status={t.is_active ? "active" : "inactive"}
+                            />
+                          </TableCell>
+                          <TableCell className="px-3 py-2.5 text-right">
+                            <div className="inline-flex items-center justify-end gap-1">
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                className="rounded-md text-xs"
+                                onClick={() => {
+                                  setPreviewTarget(t);
+                                  setPreviewResult(null);
+                                  setPreviewError(null);
+                                  setTestEmail("");
+                                }}
+                              >
+                                <Eye className="size-3.5" />
+                                Preview
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="rounded-md text-xs"
+                                title="Edit template"
+                                aria-label="Edit template"
+                                onClick={() => openEdit(t)}
+                              >
+                                <Pencil className="size-3.5" />
+                              </Button>
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="rounded-md text-xs"
+                                title="Delete template"
+                                aria-label="Delete template"
+                                onClick={() => setDeleteTarget(t)}
+                              >
+                                <Trash2 className="size-3.5 text-destructive" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+                <TablePagination
+                  page={page}
+                  pageSize={pageSize}
+                  total={total}
+                  onPageChange={setPage}
+                  onPageSizeChange={(next) => {
+                    setPageSize(next);
+                    setPage(1);
+                  }}
+                />
+              </>
+            )}
+          </div>
         </CardContent>
       </Card>
 

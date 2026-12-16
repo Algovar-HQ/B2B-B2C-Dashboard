@@ -1,8 +1,23 @@
 "use client";
 
 import * as React from "react";
-import { Image as ImageIcon, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  CheckCircle2,
+  Image as ImageIcon,
+  Layers,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Tag,
+  Trash2,
+} from "lucide-react";
 import { toast } from "sonner";
+import { QueueErrorBanner } from "@/components/common/admin-queue-controls";
+import {
+  CompactStatStrip,
+  type CompactStatItem,
+} from "@/components/common/compact-stat-strip";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import {
   ImageUploadField,
@@ -12,13 +27,7 @@ import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { TablePagination } from "@/components/common/table-pagination";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -83,8 +92,42 @@ export function BrandsView() {
   const uploadBrandLogo = useUploadBrandLogo();
   const deleteBrandLogo = useDeleteBrandLogo();
 
-  const brands = brandsQuery.data?.items ?? [];
+  const brands = React.useMemo(
+    () => brandsQuery.data?.items ?? [],
+    [brandsQuery.data],
+  );
   const totalBrands = brandsQuery.data?.total ?? 0;
+
+  const statItems: CompactStatItem[] = React.useMemo(() => {
+    const activeOnPage = brands.filter((b) => b.is_active).length;
+    const withLogoOnPage = brands.filter((b) => Boolean(b.logo_url)).length;
+    return [
+      {
+        label: "Total Brands",
+        value: String(totalBrands),
+        unit: "brands",
+        icon: Tag,
+      },
+      {
+        label: "Loaded",
+        value: String(brands.length),
+        unit: "this page",
+        icon: Layers,
+      },
+      {
+        label: "Active",
+        value: String(activeOnPage),
+        unit: "in view",
+        icon: CheckCircle2,
+      },
+      {
+        label: "With Logo",
+        value: String(withLogoOnPage),
+        unit: "in view",
+        icon: ImageIcon,
+      },
+    ];
+  }, [brands, totalBrands]);
 
   const [modalOpen, setModalOpen] = React.useState(false);
   const [editingBrand, setEditingBrand] = React.useState<AdminBrand | null>(
@@ -153,152 +196,183 @@ export function BrandsView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Brands"
         description="Manage approved marketplace brands and manufacturers."
         actions={
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => {
-              setEditingBrand(null);
-              setBrandName("");
-              setBrandSlug("");
-              setBrandLogoFile(null);
-              setBrandActive(true);
-              setBrandError(null);
-              setModalOpen(true);
-            }}
-          >
-            <Plus className="size-4" />
-            Add Brand
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => void brandsQuery.refetch()}
+              disabled={brandsQuery.isFetching}
+            >
+              <RefreshCw
+                className={`size-3.5 ${brandsQuery.isFetching ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => {
+                setEditingBrand(null);
+                setBrandName("");
+                setBrandSlug("");
+                setBrandLogoFile(null);
+                setBrandActive(true);
+                setBrandError(null);
+                setModalOpen(true);
+              }}
+            >
+              <Plus className="size-3.5" />
+              Add Brand
+            </Button>
+          </div>
         }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <CardTitle className="text-base">Brand Directory</CardTitle>
-            <CardDescription className="text-xs">
+      <CompactStatStrip items={statItems} />
+
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">
               Unique brand names, slugs, and active status for catalog listings.
-            </CardDescription>
-          </div>
-          <div className="relative max-w-xs">
-            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search brands..."
-              className="h-8 pl-8 text-xs"
-            />
-          </div>
-        </CardHeader>
-        <CardContent className="p-0">
-          {brandsQuery.isLoading ? (
-            <div className="p-6">
-              <Skeleton className="h-40 w-full" />
-            </div>
-          ) : (
-            <>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Brand</TableHead>
-                    <TableHead>Slug</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {brands.length === 0 ? (
-                    <TableEmptyRow colSpan={4} />
-                  ) : (
-                    brands.map((b) => {
-                      const logoUrl = resolveMediaUrl(b.logo_url);
-                      return (
-                      <TableRow key={b.id}>
-                        <TableCell>
-                          <div className="flex items-center gap-2.5">
-                            <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted/40">
-                              {logoUrl ? (
-                                // eslint-disable-next-line @next/next/no-img-element
-                                <img
-                                  src={logoUrl}
-                                  alt={b.name}
-                                  className="size-full object-cover"
-                                />
-                              ) : (
-                                <ImageIcon className="size-3.5 text-muted-foreground" />
-                              )}
-                            </div>
-                            <span className="font-medium">{b.name}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">
-                          {b.slug}
-                        </TableCell>
-                        <TableCell>
-                          <StatusBadge
-                            status={b.is_active ? "active" : "inactive"}
-                          />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center justify-end gap-1">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Edit brand"
-                              aria-label="Edit brand"
-                              onClick={() => {
-                                setEditingBrand(b);
-                                setBrandName(b.name);
-                                setBrandSlug(b.slug);
-                                setBrandLogoFile(null);
-                                setBrandActive(b.is_active);
-                                setBrandError(null);
-                                setModalOpen(true);
-                              }}
-                            >
-                              <Pencil className="size-3.5" />
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              title="Delete brand"
-                              aria-label="Delete brand"
-                              onClick={() =>
-                                setDeleteTarget({ id: b.id, label: b.name })
-                              }
-                            >
-                              <Trash2 className="size-3.5 text-destructive" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-              <TablePagination
-                page={page}
-                pageSize={pageSize}
-                total={totalBrands}
-                onPageChange={setPage}
-                onPageSizeChange={(next) => {
-                  setPageSize(next);
+            </p>
+            <div className="relative w-full min-w-[220px] sm:w-64">
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
                   setPage(1);
                 }}
+                placeholder="Search brands..."
+                className="h-9 rounded-md pl-8 text-xs"
               />
-            </>
-          )}
+            </div>
+          </div>
+
+          {brandsQuery.isError ? (
+            <QueueErrorBanner
+              error={brandsQuery.error}
+              onRetry={() => void brandsQuery.refetch()}
+            />
+          ) : null}
+
+          <div className="overflow-hidden rounded-md border border-border">
+            {brandsQuery.isLoading ? (
+              <div className="space-y-2 p-4">
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+              </div>
+            ) : (
+              <>
+                <Table>
+                  <TableHeader className="bg-muted/40">
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead className="px-3 text-xs">Brand</TableHead>
+                      <TableHead className="px-3 text-xs">Slug</TableHead>
+                      <TableHead className="px-3 text-xs">Status</TableHead>
+                      <TableHead className="px-3 text-right text-xs">
+                        Actions
+                      </TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {brands.length === 0 ? (
+                      <TableEmptyRow colSpan={4} />
+                    ) : (
+                      brands.map((b) => {
+                        const logoUrl = resolveMediaUrl(b.logo_url);
+                        return (
+                          <TableRow key={b.id}>
+                            <TableCell className="px-3 py-2.5">
+                              <div className="flex items-center gap-2.5">
+                                <div className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-sm border border-border bg-muted/40">
+                                  {logoUrl ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={logoUrl}
+                                      alt={b.name}
+                                      className="size-full object-cover"
+                                    />
+                                  ) : (
+                                    <ImageIcon className="size-3.5 text-muted-foreground" />
+                                  )}
+                                </div>
+                                <span className="font-medium">{b.name}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5 font-mono text-xs text-muted-foreground">
+                              {b.slug}
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5">
+                              <StatusBadge
+                                status={b.is_active ? "active" : "inactive"}
+                              />
+                            </TableCell>
+                            <TableCell className="px-3 py-2.5 text-right">
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  className="rounded-md text-xs"
+                                  title="Edit brand"
+                                  aria-label="Edit brand"
+                                  onClick={() => {
+                                    setEditingBrand(b);
+                                    setBrandName(b.name);
+                                    setBrandSlug(b.slug);
+                                    setBrandLogoFile(null);
+                                    setBrandActive(b.is_active);
+                                    setBrandError(null);
+                                    setModalOpen(true);
+                                  }}
+                                >
+                                  <Pencil className="size-3.5" />
+                                </Button>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="ghost"
+                                  className="rounded-md text-xs"
+                                  title="Delete brand"
+                                  aria-label="Delete brand"
+                                  onClick={() =>
+                                    setDeleteTarget({ id: b.id, label: b.name })
+                                  }
+                                >
+                                  <Trash2 className="size-3.5 text-destructive" />
+                                </Button>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
+                  </TableBody>
+                </Table>
+                <TablePagination
+                  page={page}
+                  pageSize={pageSize}
+                  total={totalBrands}
+                  onPageChange={setPage}
+                  onPageSizeChange={(next) => {
+                    setPageSize(next);
+                    setPage(1);
+                  }}
+                />
+              </>
+            )}
+          </div>
         </CardContent>
       </Card>
 

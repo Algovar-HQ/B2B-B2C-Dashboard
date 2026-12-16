@@ -190,41 +190,48 @@ export function SellerTeamView() {
   const invitations = invitationsQuery.data ?? [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Team & Invitations"
         description="Manage store team members, role assignments, and onboarding invitations."
         actions={
           isOwner ? (
-            <Button onClick={() => setInviteOpen(true)}>
-              <MailPlus className="mr-2 size-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={() => setInviteOpen(true)}
+            >
+              <MailPlus className="size-3.5" />
               Invite Member
             </Button>
           ) : null
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <Users className="size-4" />
             Store Team Members
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Active and suspended members belonging to {seller.store_name}.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Name</TableHead>
+                  <TableHead className="px-3 text-xs">Email</TableHead>
+                  <TableHead className="px-3 text-xs">Role</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {members.length === 0 ? (
                 <TableEmptyRow colSpan={5} message="No team members found." />
@@ -271,60 +278,65 @@ export function SellerTeamView() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Invitations</CardTitle>
-          <CardDescription>
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="text-sm font-semibold">Invitations</CardTitle>
+          <CardDescription className="text-xs">
             Pending and historical invitations for store managers and staff.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Expires</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {invitations.length === 0 ? (
-                <TableEmptyRow colSpan={5} message="No invitations found." />
-              ) : (
-                invitations.map((invite) => (
-                  <TableRow key={invite.id}>
-                    <TableCell className="font-medium">{invite.email}</TableCell>
-                    <TableCell>{invite.role_name}</TableCell>
-                    <TableCell>
-                      <StatusBadge status={invite.status} />
-                    </TableCell>
-                    <TableCell className="text-muted-foreground">
-                      {new Date(invite.expires_at).toLocaleDateString()}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {isOwner && invite.status === "pending" ? (
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label="Revoke invitation"
-                          onClick={() => setRevokingInvite(invite)}
-                        >
-                          <Trash2 className="size-4 text-destructive" />
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-muted-foreground">—</span>
-                      )}
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Email</TableHead>
+                  <TableHead className="px-3 text-xs">Role</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-xs">Expires</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {invitations.length === 0 ? (
+                  <TableEmptyRow colSpan={5} message="No invitations found." />
+                ) : (
+                  invitations.map((invite) => (
+                    <TableRow key={invite.id}>
+                      <TableCell className="font-medium">{invite.email}</TableCell>
+                      <TableCell>{invite.role_name}</TableCell>
+                      <TableCell>
+                        <StatusBadge status={invite.status} />
+                      </TableCell>
+                      <TableCell className="text-muted-foreground">
+                        {new Date(invite.expires_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {isOwner && invite.status === "pending" ? (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            aria-label="Revoke invitation"
+                            onClick={() => setRevokingInvite(invite)}
+                          >
+                            <Trash2 className="size-4 text-destructive" />
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">—</span>
+                        )}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
 

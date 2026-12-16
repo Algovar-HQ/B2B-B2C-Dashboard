@@ -102,8 +102,8 @@ export function AdminResetPasswordForm() {
         ) : null}
 
         {doneMessage ? (
-          <div className="space-y-3 rounded-md border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
-            <div className="flex items-start gap-2 text-emerald-700 dark:text-emerald-300">
+          <div className="space-y-3 rounded-md border border-success/30 bg-success/10 p-3 text-xs">
+            <div className="flex items-start gap-2 text-success">
               <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
               <p>{doneMessage}</p>
             </div>

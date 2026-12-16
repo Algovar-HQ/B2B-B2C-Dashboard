@@ -212,35 +212,39 @@ export function SellerSuppliersView() {
   const isSaving = createMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Suppliers"
         description="Manage upstream vendors and manufacturers for inbound procurement and purchase orders."
         actions={
           canManage ? (
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreate}
+            >
+              <Plus className="size-3.5" />
               Add Supplier
             </Button>
           ) : null
         }
       />
 
-      <Card>
-        <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-sm font-semibold">
               <Factory className="size-4" />
               Registered Suppliers
             </CardTitle>
-            <CardDescription>
+            <CardDescription className="text-xs">
               Tax IDs are scoped uniquely per store and country.
             </CardDescription>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-4 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
             <Input
-              className="pl-8"
+              className="h-9 rounded-md pl-8 text-xs"
               placeholder="Search suppliers..."
               value={search}
               onChange={(e) => {
@@ -250,18 +254,23 @@ export function SellerSuppliersView() {
             />
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Supplier Name</TableHead>
-                <TableHead>Contact</TableHead>
-                <TableHead>Country / Region</TableHead>
-                <TableHead>Tax ID</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="space-y-3 p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Supplier Name</TableHead>
+                  <TableHead className="px-3 text-xs">Contact</TableHead>
+                  <TableHead className="px-3 text-xs">
+                    Country / Region
+                  </TableHead>
+                  <TableHead className="px-3 text-xs">Tax ID</TableHead>
+                  <TableHead className="px-3 text-xs">Status</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {items.length === 0 ? (
                 <TableEmptyRow colSpan={6} message="No suppliers found." />
@@ -315,7 +324,7 @@ export function SellerSuppliersView() {
             </TableBody>
           </Table>
 
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
             <span>
               Total: {total} · Page {page} of {totalPages}
             </span>
@@ -323,6 +332,7 @@ export function SellerSuppliersView() {
               <Button
                 variant="outline"
                 size="sm"
+                className="rounded-md text-xs"
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
               >
@@ -331,12 +341,14 @@ export function SellerSuppliersView() {
               <Button
                 variant="outline"
                 size="sm"
+                className="rounded-md text-xs"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               >
                 Next
               </Button>
             </div>
+          </div>
           </div>
         </CardContent>
       </Card>

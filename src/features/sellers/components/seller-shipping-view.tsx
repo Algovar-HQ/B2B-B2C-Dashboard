@@ -276,32 +276,35 @@ export function SellerShippingView() {
   const meta = pageData?.meta;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Shipping Methods & Zone Rates"
         description="Configure your store's carriers, country coverage, COD support, and minor-unit-safe zone shipping rates."
         actions={
-          <Button onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button size="sm" className="rounded-md text-xs" onClick={openCreate}>
+            <Plus className="size-3.5" />
             New Shipping Method
           </Button>
         }
       />
 
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Method</TableHead>
-                <TableHead>Carrier</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Countries</TableHead>
-                <TableHead>Rates</TableHead>
-                <TableHead>Flags</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Method</TableHead>
+                  <TableHead className="px-3 text-xs">Carrier</TableHead>
+                  <TableHead className="px-3 text-xs">Type</TableHead>
+                  <TableHead className="px-3 text-xs">Countries</TableHead>
+                  <TableHead className="px-3 text-xs">Rates</TableHead>
+                  <TableHead className="px-3 text-xs">Flags</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {isLoading ? (
                 <TableEmptyRow colSpan={7} message="Loading shipping..." />
@@ -365,7 +368,7 @@ export function SellerShippingView() {
             </TableBody>
           </Table>
           {meta && meta.total_pages > 1 && (
-            <div className="flex items-center justify-between border-t px-4 py-3 text-sm text-muted-foreground">
+            <div className="flex items-center justify-between border-t px-4 py-3 text-xs text-muted-foreground">
               <span>
                 Page {meta.page} of {meta.total_pages}
               </span>
@@ -373,6 +376,7 @@ export function SellerShippingView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={meta.page <= 1}
                   onClick={() => setPage((p) => p - 1)}
                 >
@@ -381,6 +385,7 @@ export function SellerShippingView() {
                 <Button
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   disabled={meta.page >= meta.total_pages}
                   onClick={() => setPage((p) => p + 1)}
                 >
@@ -389,6 +394,7 @@ export function SellerShippingView() {
               </div>
             </div>
           )}
+          </div>
         </CardContent>
       </Card>
 

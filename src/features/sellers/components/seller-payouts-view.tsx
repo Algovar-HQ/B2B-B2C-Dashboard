@@ -237,44 +237,51 @@ export function SellerPayoutsView() {
   const isSaving = addMutation.isPending || updateMutation.isPending;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageHeader
         title="Payout Methods"
         description="Manage encrypted international bank and MFS payout accounts for store settlements."
         actions={
           isOwner ? (
-            <Button onClick={openCreate}>
-              <Plus className="mr-2 size-4" />
+            <Button
+              size="sm"
+              className="rounded-md text-xs"
+              onClick={openCreate}
+            >
+              <Plus className="size-3.5" />
               Add Payout Method
             </Button>
           ) : null
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+      <Card className="rounded-md border-border bg-card py-0 shadow-none">
+        <CardHeader className="border-b border-border px-4 py-3">
+          <CardTitle className="flex items-center gap-2 text-sm font-semibold">
             <CreditCard className="size-4" />
             Configured Payout Accounts
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-xs">
             Account numbers are encrypted at rest; only the last 4 digits are displayed.
           </CardDescription>
         </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Provider</TableHead>
-                <TableHead>Holder</TableHead>
-                <TableHead>Account</TableHead>
-                <TableHead>Currency</TableHead>
-                <TableHead>Country</TableHead>
-                <TableHead>Default</TableHead>
-                <TableHead>Verification</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+        <CardContent className="p-4">
+          <div className="overflow-hidden rounded-md border border-border">
+            <Table>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="px-3 text-xs">Provider</TableHead>
+                  <TableHead className="px-3 text-xs">Holder</TableHead>
+                  <TableHead className="px-3 text-xs">Account</TableHead>
+                  <TableHead className="px-3 text-xs">Currency</TableHead>
+                  <TableHead className="px-3 text-xs">Country</TableHead>
+                  <TableHead className="px-3 text-xs">Default</TableHead>
+                  <TableHead className="px-3 text-xs">Verification</TableHead>
+                  <TableHead className="px-3 text-right text-xs">
+                    Actions
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
             <TableBody>
               {methods.length === 0 ? (
                 <TableEmptyRow colSpan={8} message="No payout methods configured yet." />
@@ -345,6 +352,7 @@ export function SellerPayoutsView() {
               )}
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
 

@@ -676,7 +676,7 @@ function SellerProductEditorForm({
   ];
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-16">
+    <form onSubmit={handleSubmit} className="space-y-4 pb-16">
       {/* Sticky Top Action Bar */}
       <div className="sticky top-0 z-20 -mx-4 flex flex-wrap items-center justify-between gap-3 border-b bg-background/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
         <div className="flex items-center gap-3">
@@ -724,14 +724,14 @@ function SellerProductEditorForm({
       </div>
 
       {isReadOnly ? (
-        <div className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/5 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+        <div className="flex items-center gap-2 rounded-md border border-success/30 bg-success/10 px-4 py-3 text-sm text-success">
           <CheckCircle2 className="size-4 shrink-0" />
           This product is approved and locked from direct editing so storefront listings stay consistent.
         </div>
       ) : null}
 
       {existingProduct?.status === "rejected" && existingProduct.review_note ? (
-        <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+        <div className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
           <div>
             <p className="font-semibold">Changes requested by reviewer</p>
@@ -740,18 +740,20 @@ function SellerProductEditorForm({
         </div>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-12 lg:items-start">
         {/* MAIN COLUMN */}
-        <div className="space-y-6 lg:col-span-8">
+        <div className="space-y-4 lg:col-span-8">
           {/* 1. Basic Information */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Basic Information</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Basic Information
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Clear product title, URL slug, and detailed technical description.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5 sm:col-span-2">
                   <Label htmlFor="prod-name">Product Name *</Label>
@@ -800,14 +802,16 @@ function SellerProductEditorForm({
           </Card>
 
           {/* 2. Product Gallery (Multiple Images) */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Product Gallery</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Product Gallery
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Upload multiple high-resolution images (PNG, JPG, WebP, max 2 MB each). The first image acts as the primary thumbnail.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               {!isReadOnly ? (
                 <label
                   onDragOver={(e) => e.preventDefault()}
@@ -815,7 +819,7 @@ function SellerProductEditorForm({
                     e.preventDefault();
                     handlePickGalleryFiles(e.dataTransfer.files);
                   }}
-                  className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 bg-muted/20 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/40"
+                  className="flex cursor-pointer flex-col items-center justify-center rounded-md border-2 border-dashed border-muted-foreground/25 bg-muted/20 px-6 py-8 text-center transition-colors hover:border-primary/50 hover:bg-muted/40"
                 >
                   <input
                     type="file"
@@ -846,7 +850,7 @@ function SellerProductEditorForm({
                     {productLevelMedia.map((media, idx) => (
                       <div
                         key={media.id}
-                        className="group relative overflow-hidden rounded-lg border bg-muted/20"
+                        className="group relative overflow-hidden rounded-md border bg-muted/20"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -924,7 +928,7 @@ function SellerProductEditorForm({
                   {stagedGallery.map((item, idx) => (
                     <div
                       key={item.key}
-                      className="relative overflow-hidden rounded-lg border bg-muted/20"
+                      className="relative overflow-hidden rounded-md border bg-muted/20"
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
@@ -960,16 +964,16 @@ function SellerProductEditorForm({
 
           {/* 3. Category Attributes */}
           {selectedCategory && selectedCategory.attributes.length > 0 ? (
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-base">
+            <Card className="rounded-md border-border bg-card py-0 shadow-none">
+              <CardHeader className="border-b border-border px-4 py-3">
+                <CardTitle className="text-sm font-semibold">
                   Category Attributes ({selectedCategory.name})
                 </CardTitle>
-                <CardDescription>
+                <CardDescription className="text-xs">
                   Required specifications must be completed before submission.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid gap-4 sm:grid-cols-2">
+              <CardContent className="grid gap-4 p-4 sm:grid-cols-2">
                 {selectedCategory.attributes.map((attr) => {
                   const current = attrValues[attr.attribute_id] ?? {};
                   return (
@@ -1017,11 +1021,13 @@ function SellerProductEditorForm({
           ) : null}
 
           {/* 4. Variants, Variant Images & Customs Matrix */}
-          <Card>
-            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="flex flex-col gap-3 border-b border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <CardTitle className="text-base">Variants & Customs Metadata</CardTitle>
-                <CardDescription>
+                <CardTitle className="text-sm font-semibold">
+                  Variants & Customs Metadata
+                </CardTitle>
+                <CardDescription className="text-xs">
                   Configure SKU options, dedicated variant images, barcodes, weight, and international customs declarations.
                 </CardDescription>
               </div>
@@ -1030,6 +1036,7 @@ function SellerProductEditorForm({
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="rounded-md text-xs"
                   onClick={() =>
                     setVariants((prev) => [
                       ...prev,
@@ -1037,15 +1044,15 @@ function SellerProductEditorForm({
                     ])
                   }
                 >
-                  <Plus className="mr-1.5 size-4" />
+                  <Plus className="size-3.5" />
                   Add Variant
                 </Button>
               ) : null}
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               {/* Optional Variant Matrix Generator */}
               {!isReadOnly && variantAxisAttributes.length > 0 ? (
-                <div className="space-y-3 rounded-lg border bg-muted/20 p-4">
+                <div className="space-y-3 rounded-md border bg-muted/20 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-sm font-medium">
                       <Sparkles className="size-4 text-primary" />
@@ -1119,7 +1126,7 @@ function SellerProductEditorForm({
                   return (
                     <div
                       key={variant.key}
-                      className="rounded-lg border bg-card p-4 shadow-xs"
+                      className="rounded-md border bg-card p-4 shadow-none"
                     >
                       <div className="mb-3 flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -1224,7 +1231,7 @@ function SellerProductEditorForm({
                                         void handleDeleteExistingMedia(existingVarMedia.id);
                                       }
                                     }}
-                                    className="absolute right-1 top-1 rounded-full bg-background/90 p-0.5 shadow"
+                                    className="absolute right-1 top-1 rounded-sm bg-background/90 p-0.5 shadow"
                                     title="Remove variant image"
                                   >
                                     <X className="size-3" />
@@ -1389,14 +1396,16 @@ function SellerProductEditorForm({
           </Card>
 
           {/* 5. Compliance Documents */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Compliance & Certificates</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Compliance & Certificates
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Attach safety certificates, CE/UL/ISO declarations, or MSDS files (PDF or images).
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               {!isReadOnly ? (
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="w-64">
@@ -1487,17 +1496,19 @@ function SellerProductEditorForm({
         </div>
 
         {/* STICKY SIDEBAR COLUMN */}
-        <div className="space-y-6 lg:sticky lg:top-20 lg:col-span-4">
+        <div className="space-y-4 lg:sticky lg:top-20 lg:col-span-4">
           {/* Primary Thumbnail Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Product Thumbnail</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Product Thumbnail
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Primary cover image shown across search & catalog tables.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="relative aspect-square w-full overflow-hidden rounded-lg border bg-muted/20">
+            <CardContent className="space-y-3 p-4">
+              <div className="relative aspect-square w-full overflow-hidden rounded-md border bg-muted/20">
                 {stagedThumbnail?.previewUrl || existingThumbnail ? (
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -1516,7 +1527,7 @@ function SellerProductEditorForm({
                           URL.revokeObjectURL(stagedThumbnail.previewUrl);
                           setStagedThumbnail(null);
                         }}
-                        className="absolute right-2 top-2 rounded-full bg-background/90 p-1 shadow"
+                        className="absolute right-2 top-2 rounded-sm bg-background/90 p-1 shadow"
                       >
                         <X className="size-4" />
                       </button>
@@ -1553,14 +1564,16 @@ function SellerProductEditorForm({
           </Card>
 
           {/* Organization & Tax Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Organization & Tax</CardTitle>
-              <CardDescription>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Organization & Tax
+              </CardTitle>
+              <CardDescription className="text-xs">
                 Assign master taxonomy and tax classification.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-4 p-4">
               <div className="space-y-1.5">
                 <Label>Category *</Label>
                 <SearchableSelect
@@ -1611,15 +1624,17 @@ function SellerProductEditorForm({
           </Card>
 
           {/* Readiness Checklist Card */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Submission Checklist</CardTitle>
+          <Card className="rounded-md border-border bg-card py-0 shadow-none">
+            <CardHeader className="border-b border-border px-4 py-3">
+              <CardTitle className="text-sm font-semibold">
+                Submission Checklist
+              </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-2 text-sm">
+            <CardContent className="space-y-2 p-4 text-xs">
               {checklist.map((item) => (
                 <div key={item.label} className="flex items-center gap-2">
                   {item.done ? (
-                    <CheckCircle2 className="size-4 text-emerald-600" />
+                    <CheckCircle2 className="size-4 text-success" />
                   ) : (
                     <Circle className="size-4 text-muted-foreground/50" />
                   )}
