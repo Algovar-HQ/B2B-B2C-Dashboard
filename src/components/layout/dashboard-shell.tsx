@@ -294,7 +294,11 @@ export function DashboardShell({ portal, children }: DashboardShellProps) {
               <Input
                 type="search"
                 readOnly
-                placeholder="Search users, sellers, documents..."
+                placeholder={
+                  portal === "admin"
+                    ? "Search users, sellers, documents..."
+                    : "Search products, listings, orders..."
+                }
                 className="h-8 rounded-md border-border bg-background pr-12 pl-8 text-xs"
               />
               <kbd className="pointer-events-none absolute top-1.5 right-2 rounded-sm border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">

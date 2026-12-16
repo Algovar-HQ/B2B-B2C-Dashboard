@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/providers/auth-provider";
 import { QueryProvider } from "@/providers/query-provider";
@@ -18,6 +19,7 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
         <AuthProvider>
           <TooltipProvider>{children}</TooltipProvider>
         </AuthProvider>
+        <Toaster />
       </QueryProvider>
     </ThemeProvider>
   );

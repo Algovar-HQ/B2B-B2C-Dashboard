@@ -115,16 +115,16 @@ export function SellerOnboardingForm() {
           title="Store Onboarding"
           description="Your seller store is registered and linked to your account."
           actions={
-            <Button asChild className="rounded-md">
+            <Button asChild size="sm" className="rounded-md text-xs">
               <Link href="/seller">
                 <span>Open Seller Dashboard</span>
-                <ArrowRight className="size-4" />
+                <ArrowRight className="size-3.5" />
               </Link>
             </Button>
           }
         />
 
-        <Card className="rounded-md shadow-none">
+        <Card className="rounded-md border-border bg-card shadow-none">
           <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
             <div className="flex items-start gap-3">
               <div className="flex size-10 shrink-0 items-center justify-center rounded-md bg-success/15 text-success">
@@ -289,7 +289,7 @@ export function SellerOnboardingForm() {
         noValidate
       >
         <div className="space-y-4 lg:col-span-8">
-          <Card className="rounded-md shadow-none">
+          <Card className="rounded-md border-border bg-card shadow-none">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Store className="size-4 text-primary" />
@@ -429,7 +429,7 @@ export function SellerOnboardingForm() {
             </CardContent>
           </Card>
 
-          <Card className="rounded-md shadow-none">
+          <Card className="rounded-md border-border bg-card shadow-none">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <Building2 className="size-4 text-primary" />
@@ -619,7 +619,7 @@ export function SellerOnboardingForm() {
         </div>
 
         <div className="space-y-4 lg:col-span-4">
-          <Card className="rounded-md shadow-none">
+          <Card className="rounded-md border-border bg-card shadow-none">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-base">
                 <FileUp className="size-4 text-primary" />

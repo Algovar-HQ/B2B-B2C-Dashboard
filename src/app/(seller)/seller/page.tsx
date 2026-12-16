@@ -65,7 +65,7 @@ const sellerTrendTabs: MetricTrendTab[] = [
   {
     key: "revenue",
     label: "Revenue",
-    value: "$128,420",
+    value: "৳128,420",
     delta: "+18.4%",
     series: [
       { label: "Sep 1", current: 28, previous: 78 },
@@ -93,7 +93,7 @@ const sellerTrendTabs: MetricTrendTab[] = [
   {
     key: "aov",
     label: "Avg. order value",
-    value: "$70.41",
+    value: "৳70.41",
     delta: "+5.6%",
     series: [
       { label: "Sep 1", current: 54, previous: 62 },
@@ -107,11 +107,11 @@ const sellerTrendTabs: MetricTrendTab[] = [
 ];
 
 const sellerBreakdownItems: BreakdownItem[] = [
-  { label: "Website (B2C)", sharePercent: 58.0, value: "$74,480" },
-  { label: "B2B Wholesale", sharePercent: 18.0, value: "$23,120" },
-  { label: "Marketplace", sharePercent: 13.0, value: "$16,690" },
-  { label: "Direct RFQ", sharePercent: 7.0, value: "$8,990" },
-  { label: "Physical Store", sharePercent: 4.0, value: "$5,140" },
+  { label: "Website (B2C)", sharePercent: 58.0, value: "৳74,480" },
+  { label: "B2B Wholesale", sharePercent: 18.0, value: "৳23,120" },
+  { label: "Marketplace", sharePercent: 13.0, value: "৳16,690" },
+  { label: "Direct RFQ", sharePercent: 7.0, value: "৳8,990" },
+  { label: "Physical Store", sharePercent: 4.0, value: "৳5,140" },
 ];
 
 export default function SellerOverviewPage() {
@@ -152,8 +152,6 @@ export default function SellerOverviewPage() {
         </div>
       </div>
 
-      <SellerOverviewStatus />
-
       <div className="grid gap-4 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <MetricTrendCard tabs={sellerTrendTabs} />
@@ -163,7 +161,7 @@ export default function SellerOverviewPage() {
             title="Sales by channel"
             periodLabel="Last 30 days"
             metricCaption="Net sales"
-            headlineValue="$128,420"
+            headlineValue="৳128,420"
             items={sellerBreakdownItems}
             footerLabel="Manage store profile"
             footerHref="/seller/profile"

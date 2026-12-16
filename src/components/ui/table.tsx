@@ -103,6 +103,30 @@ function TableCaption({
   )
 }
 
+function TableEmptyRow({
+  colSpan,
+  message = "No data found.",
+  className,
+}: {
+  colSpan: number;
+  message?: string;
+  className?: string;
+}) {
+  return (
+    <TableRow className="hover:bg-transparent">
+      <TableCell
+        colSpan={colSpan}
+        className={cn(
+          "h-24 text-center text-sm text-muted-foreground",
+          className
+        )}
+      >
+        {message}
+      </TableCell>
+    </TableRow>
+  )
+}
+
 export {
   Table,
   TableHeader,
@@ -112,4 +136,5 @@ export {
   TableRow,
   TableCell,
   TableCaption,
+  TableEmptyRow,
 }

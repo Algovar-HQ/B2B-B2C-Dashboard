@@ -3,7 +3,15 @@ import { z } from "zod";
 export const reviewDocumentSchema = z
   .object({
     decision: z.enum(["approved", "rejected"]),
-    review_note: z.string().trim().max(500).optional(),
+    review_note: z
+      .string()
+      .trim()
+      .max(500)
+      .optional()
+      .refine(
+        (val) => !val || val.length >= 3,
+        "Review note must be at least 3 characters",
+      ),
   })
   .superRefine((data, ctx) => {
     if (
@@ -36,6 +44,7 @@ export interface DocumentRecord {
   seller_id: string | null;
   company_id: string | null;
   user_id: string | null;
+  product_id: string | null;
   status: "pending" | "approved" | "rejected" | string;
   reference_number: string | null;
   file_name: string;
@@ -58,6 +67,7 @@ export interface ListDocumentsQuery {
   seller_id?: string;
   company_id?: string;
   user_id?: string;
+  product_id?: string;
   document_type_code?: string;
   status?: "pending" | "approved" | "rejected";
   page?: number;
