@@ -168,7 +168,15 @@ export const verifySellerSchema = z
   .object({
     decision: z.enum(["approved", "rejected"]),
     payout_hold: z.boolean().optional(),
-    review_note: z.string().trim().max(500).optional(),
+    review_note: z
+      .string()
+      .trim()
+      .max(500)
+      .optional()
+      .refine(
+        (val) => !val || val.length >= 3,
+        "Review note must be at least 3 characters",
+      ),
   })
   .superRefine((data, ctx) => {
     if (

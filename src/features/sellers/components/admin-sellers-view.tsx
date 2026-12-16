@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { hasAllPermissions } from "@/lib/auth/permissions";
+import { COUNTRY_OPTIONS } from "@/lib/data/intl-options";
 import { useAuthContext } from "@/providers/auth-provider";
 import {
   useSellerDetail,
@@ -241,8 +242,11 @@ export function AdminSellersView() {
                 className={QUEUE_SELECT_CLASS}
               >
                 <option value="all">All Countries</option>
-                <option value="BD">Bangladesh (BD)</option>
-                <option value="US">United States (US)</option>
+                {COUNTRY_OPTIONS.map((c) => (
+                  <option key={c.value} value={c.value}>
+                    {c.label} ({c.value})
+                  </option>
+                ))}
               </select>
 
               <select

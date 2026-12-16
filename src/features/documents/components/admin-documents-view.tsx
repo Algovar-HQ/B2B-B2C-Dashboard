@@ -10,7 +10,7 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
-import { isPlatformAdmin } from "@/lib/auth/permissions";
+import { hasAllPermissions, isPlatformAdmin } from "@/lib/auth/permissions";
 import { useAuthContext } from "@/providers/auth-provider";
 import { documentsApi } from "@/features/documents/api/documents.api";
 import {
@@ -66,7 +66,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type StatusFilter = "all" | "pending" | "approved" | "rejected";
-type OwnerKindFilter = "all" | "seller" | "company" | "user";
+type OwnerKindFilter = "all" | "seller" | "company" | "user" | "product";
 
 function formatFileSize(sizeBytes: string): string {
   const bytes = Number(sizeBytes);
@@ -80,12 +80,15 @@ function formatOwnerTarget(doc: DocumentRecord): string {
   if (doc.seller_id) return `Seller #${doc.seller_id}`;
   if (doc.company_id) return `Company #${doc.company_id}`;
   if (doc.user_id) return `User #${doc.user_id}`;
+  if (doc.product_id) return `Product #${doc.product_id}`;
   return `Uploader #${doc.uploaded_by_user_id}`;
 }
 
 export function AdminDocumentsView() {
   const { user } = useAuthContext();
-  const canReview = isPlatformAdmin(user?.roles);
+  const canReview =
+    isPlatformAdmin(user?.roles) &&
+    hasAllPermissions(user?.permissions, ["documents:write"]);
 
   const [page, setPage] = React.useState(1);
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>("all");
@@ -118,7 +121,9 @@ export function AdminDocumentsView() {
           ? { company_id: sanitizedOwnerId }
           : ownerKind === "user" && sanitizedOwnerId
             ? { user_id: sanitizedOwnerId }
-            : {}),
+            : ownerKind === "product" && sanitizedOwnerId
+              ? { product_id: sanitizedOwnerId }
+              : {}),
     }),
     [page, statusFilter, docTypeFilter, ownerKind, sanitizedOwnerId],
   );
@@ -283,6 +288,7 @@ export function AdminDocumentsView() {
                 <option value="seller">Seller ID</option>
                 <option value="company">Company ID</option>
                 <option value="user">User ID</option>
+                <option value="product">Product ID</option>
               </select>
 
               {ownerKind !== "all" ? (
@@ -680,6 +686,13 @@ function DocumentReviewForm({
           Approve verified compliance records or reject illegible/expired files.
         </p>
       </div>
+
+      {!canReview ? (
+        <p className="rounded-md border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
+          Read-only access: your role does not include{" "}
+          <span className="font-mono">documents:write</span>.
+        </p>
+      ) : null}
 
       <div className="grid grid-cols-2 gap-2">
         <Button
