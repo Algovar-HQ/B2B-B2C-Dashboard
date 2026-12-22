@@ -126,6 +126,13 @@ export const adminNavGroups: NavGroup[] = [
         permissions: ["taxonomy:read"],
       },
       {
+        title: "Products Moderation",
+        href: "/admin/products",
+        icon: Package,
+        roles: ["super_admin", "platform_admin"],
+        permissions: ["catalog:read"],
+      },
+      {
         title: "Listings Moderation",
         href: "/admin/listings",
         icon: Tags,

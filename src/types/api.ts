@@ -29,6 +29,8 @@ export type PermissionCode =
   | "tax_registrations:write"
   | "taxonomy:read"
   | "taxonomy:write"
+  | "catalog:read"
+  | "catalog:write"
   | "settings:read"
   | "settings:write"
   | "locales:read"

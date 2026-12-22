@@ -5,9 +5,89 @@ import { queryKeys } from "@/lib/api/query-keys";
 import {
   adminCatalogApi,
   type ListingStatus,
+  type ProductStatus,
   type QuestionStatus,
   type ReviewStatus,
 } from "@/features/admin-catalog/api/admin-catalog.api";
+
+export function useAdminProducts(params?: {
+  page?: number;
+  page_size?: number;
+  search?: string;
+  status?: ProductStatus;
+  category_id?: string;
+  brand_id?: string;
+}) {
+  return useQuery({
+    queryKey: queryKeys.admin.products(params as Record<string, unknown>),
+    queryFn: () => adminCatalogApi.listProducts(params),
+  });
+}
+
+export function useAdminProductDetail(id: string | undefined) {
+  return useQuery({
+    queryKey: queryKeys.admin.productDetail(id ?? ""),
+    queryFn: () => adminCatalogApi.getProduct(id!),
+    enabled: Boolean(id),
+  });
+}
+
+export function useReviewProduct() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: Parameters<typeof adminCatalogApi.reviewProduct>[1];
+    }) => adminCatalogApi.reviewProduct(id, payload),
+    onSuccess: (_data, vars) => {
+      void qc.invalidateQueries({ queryKey: queryKeys.admin.products() });
+      void qc.invalidateQueries({
+        queryKey: queryKeys.admin.productDetail(vars.id),
+      });
+    },
+  });
+}
+
+export function useCreateAdminProductVariant() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      productId,
+      payload,
+    }: {
+      productId: string;
+      payload: Parameters<typeof adminCatalogApi.createVariant>[1];
+    }) => adminCatalogApi.createVariant(productId, payload),
+    onSuccess: (_data, vars) => {
+      void qc.invalidateQueries({ queryKey: queryKeys.admin.products() });
+      void qc.invalidateQueries({
+        queryKey: queryKeys.admin.productDetail(vars.productId),
+      });
+    },
+  });
+}
+
+export function useDeleteAdminProductVariant() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({
+      productId,
+      variantId,
+    }: {
+      productId: string;
+      variantId: string;
+    }) => adminCatalogApi.deleteVariant(productId, variantId),
+    onSuccess: (_data, vars) => {
+      void qc.invalidateQueries({ queryKey: queryKeys.admin.products() });
+      void qc.invalidateQueries({
+        queryKey: queryKeys.admin.productDetail(vars.productId),
+      });
+    },
+  });
+}
 
 export function useAdminListings(params?: {
   page?: number;
