@@ -64,6 +64,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let active = true;
 
     async function bootstrapSession() {
+      if (tokenStorage.getAccessToken()) {
+        setHasToken(true);
+        setIsBootstrapped(true);
+        return;
+      }
+
       try {
         const res = await authApi.refresh();
         if (!active) return;
