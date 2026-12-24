@@ -1,5 +1,4 @@
-import { apiRequest } from "@/lib/api/client";
-import { env } from "@/lib/env";
+import { apiRequest, getApiBaseUrl } from "@/lib/api/client";
 import { tokenStorage } from "@/lib/auth/token-storage";
 import type { PaginatedResponse } from "@/types/api";
 import type {
@@ -48,7 +47,7 @@ export const documentsApi = {
   },
 
   async downloadDocument(id: string, fileName: string): Promise<void> {
-    const base = env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
+    const base = getApiBaseUrl();
     const accessToken = tokenStorage.getAccessToken();
     const response = await fetch(
       `${base}/documents/${encodeURIComponent(id)}/download`,

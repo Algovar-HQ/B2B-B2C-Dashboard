@@ -23,8 +23,17 @@ export function setOnUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+export function getApiBaseUrl(): string {
+  // Route browser requests through the same-origin /api/v1 proxy so HttpOnly
+  // refresh cookies remain first-party across Vercel and Render deployments.
+  if (typeof window !== "undefined") {
+    return `${window.location.origin}/api/v1`;
+  }
+  return env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
+}
+
 function buildUrl(path: string, query?: Record<string, QueryValue>): string {
-  const normalizedBase = env.NEXT_PUBLIC_API_URL.replace(/\/+$/, "");
+  const normalizedBase = getApiBaseUrl();
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = new URL(`${normalizedBase}${normalizedPath}`);
 
