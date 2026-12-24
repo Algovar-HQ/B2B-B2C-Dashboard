@@ -1,4 +1,4 @@
-import { apiRequest } from "@/lib/api/client";
+import { apiRequest, refreshSession } from "@/lib/api/client";
 import { tokenStorage } from "@/lib/auth/token-storage";
 import type { SessionSummary, UserProfile } from "@/types/api";
 import type {
@@ -106,16 +106,7 @@ export const authApi = {
   },
 
   async refresh(): Promise<AuthResponse> {
-    const response = await apiRequest<AuthResponse>("/auth/refresh", {
-      method: "POST",
-      body: {},
-      skipAuth: true,
-      skipRefresh: true,
-    });
-    if (response.tokens?.access_token) {
-      tokenStorage.setAccessToken(response.tokens.access_token);
-    }
-    return response;
+    return refreshSession<AuthResponse>();
   },
 
   async logout(): Promise<void> {

@@ -12,7 +12,11 @@ export interface ApiRequestOptions extends Omit<RequestInit, "body"> {
   timeoutMs?: number;
 }
 
-let refreshInFlight: Promise<string | null> | null = null;
+interface RefreshTokenPayload {
+  tokens?: { access_token?: string } | null;
+}
+
+let refreshInFlight: Promise<RefreshTokenPayload> | null = null;
 let unauthorizedHandler: (() => void) | null = null;
 
 export function setOnUnauthorizedHandler(handler: (() => void) | null): void {
@@ -35,41 +39,39 @@ function buildUrl(path: string, query?: Record<string, QueryValue>): string {
   return url.toString();
 }
 
-export async function refreshAccessToken(): Promise<string | null> {
-  if (refreshInFlight) return refreshInFlight;
+export async function refreshSession<
+  T extends RefreshTokenPayload = RefreshTokenPayload,
+>(): Promise<T> {
+  if (refreshInFlight) return refreshInFlight as Promise<T>;
 
   refreshInFlight = (async () => {
-    try {
-      const response = await fetch(buildUrl("/auth/refresh"), {
-        method: "POST",
-        credentials: "include",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({}),
-      });
+    const data = await apiRequest<T>("/auth/refresh", {
+      method: "POST",
+      body: {},
+      skipAuth: true,
+      skipRefresh: true,
+    });
+    const nextToken = data.tokens?.access_token ?? null;
+    tokenStorage.setAccessToken(nextToken);
+    return data;
+  })().finally(() => {
+    refreshInFlight = null;
+  });
 
-      if (!response.ok) {
-        tokenStorage.clear();
-        unauthorizedHandler?.();
-        return null;
-      }
+  return refreshInFlight as Promise<T>;
+}
 
-      const data = (await response.json()) as {
-        tokens?: { access_token?: string } | null;
-      };
-      const nextToken = data.tokens?.access_token ?? null;
-      tokenStorage.setAccessToken(nextToken);
-      return nextToken;
-    } catch {
-      tokenStorage.clear();
-      return null;
-    } finally {
-      refreshInFlight = null;
+export async function refreshAccessToken(): Promise<string | null> {
+  try {
+    const data = await refreshSession();
+    return data.tokens?.access_token ?? null;
+  } catch (error) {
+    tokenStorage.clear();
+    if (error instanceof ApiError) {
+      unauthorizedHandler?.();
     }
-  })();
-
-  return refreshInFlight;
+    return null;
+  }
 }
 
 export async function apiRequest<T>(

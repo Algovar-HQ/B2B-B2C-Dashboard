@@ -77,6 +77,12 @@ export const queryKeys = {
       params
         ? ([...queryKeys.admin.all, "attributes", attributeId, "options", params] as const)
         : ([...queryKeys.admin.all, "attributes", attributeId, "options"] as const),
+    products: (params?: Record<string, unknown>) =>
+      params
+        ? ([...queryKeys.admin.all, "products", params] as const)
+        : ([...queryKeys.admin.all, "products"] as const),
+    productDetail: (id: string) =>
+      [...queryKeys.admin.all, "products", "detail", id] as const,
     listings: (params?: Record<string, unknown>) =>
       params
         ? ([...queryKeys.admin.all, "listings", params] as const)
