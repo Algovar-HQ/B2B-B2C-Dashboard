@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { resolveMediaUrl } from "@/components/common/image-upload-field";
 import { apiRequest } from "@/lib/api/client";
 import { queryKeys } from "@/lib/api/query-keys";
 
@@ -378,12 +379,7 @@ export function useDeleteSellerProductMediaMutation(sellerId: string | undefined
 }
 
 export function getProductMediaFullUrl(url: string): string {
-  if (url.startsWith("http://") || url.startsWith("https://")) {
-    return url;
-  }
-  const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
-  const origin = apiBase.replace(/\/api\/v\d+\/?$/, "");
-  return `${origin}${url}`;
+  return resolveMediaUrl(url) ?? url;
 }
 
 export function useProductDocumentTypesQuery() {
