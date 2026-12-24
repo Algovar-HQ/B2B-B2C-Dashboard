@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { resolveMediaUrl } from "@/components/common/image-upload-field";
 import { PageHeader } from "@/components/common/page-header";
 import { StatusBadge } from "@/components/common/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -59,12 +60,7 @@ import {
 import { SellerPriceTiersDialog } from "./seller-price-tiers-dialog";
 
 function resolveImageUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  if (url.startsWith("http://") || url.startsWith("https://")) return url;
-  const base =
-    process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/api\/v1\/?$/, "") ??
-    "http://localhost:3000";
-  return `${base}${url.startsWith("/") ? "" : "/"}${url}`;
+  return resolveMediaUrl(url) ?? null;
 }
 
 export function SellerListingDetailView({ listingId }: { listingId: string }) {
