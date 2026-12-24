@@ -1,5 +1,4 @@
-import { apiRequest } from "@/lib/api/client";
-import { env } from "@/lib/env";
+import { apiRequest, getApiBaseUrl } from "@/lib/api/client";
 import { tokenStorage } from "@/lib/auth/token-storage";
 
 export type VerificationStatus = "pending" | "approved" | "rejected";
@@ -203,7 +202,7 @@ export const adminVerificationsApi = {
 
   downloadDocumentBlob: async (id: string): Promise<Blob> => {
     const token = tokenStorage.getAccessToken();
-    const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/documents/${id}/download`, {
+    const res = await fetch(`${getApiBaseUrl()}/documents/${id}/download`, {
       headers: token ? { Authorization: `Bearer ${token}` } : undefined,
       credentials: "include",
     });
